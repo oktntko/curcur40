@@ -742,7 +742,7 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
     ax.text(tb_x + 76, tb_y + 24, "FINISH: Blackening (Black Oxide)", fontsize=7.2, fontweight="bold", color="#B91C1C")
     ax.text(tb_x + 3, tb_y + 13.5, "GEN. TOL: ISO 2768-m", fontsize=7.4, color="#1E293B")
     ax.text(tb_x + 76, tb_y + 13.5, "CENTER BORE: ⌀2.00 H7 (+0.010/0)", fontsize=7.1, fontweight="bold", color="#B91C1C")
-    ax.text(tb_x + 3, tb_y + 3.5, f"UNITS: mm | 4.5:1 | {mass_g:.2f} g (J={j_inertia:.0f} g·mm²)", fontsize=6.9, color="#334155")
+    ax.text(tb_x + 3, tb_y + 3.5, f"UNITS: mm | 4.2:1 | {mass_g:.2f} g (J={j_inertia:.0f} g·mm²)", fontsize=6.9, color="#334155")
     ax.text(tb_x + 76, tb_y + 3.5, "FILE: steel-flywheel.step/.pdf", fontsize=6.9, fontweight="bold", color="#0F172A")
 
     # Notes block (bottom left)
@@ -762,21 +762,86 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
         ax.text(12.5, 44.5 - idx * 5.4, line, fontsize=6.4, fontweight=fw, color=col)
 
     # =========================================================================
-    # VIEW 1: Axial Section View A-A (Scale s = 4.5x, centered at cx=82, cy=124)
+    # Precompute exact 24-flute outer profile radii `(vy, vz, r_val)`
     # =========================================================================
-    s = 4.5
-    cx, cy = 82.0, 124.0
-    ax.text(cx, 196, "SECTION VIEW A-A (SCALE 4.5:1)", ha="center", fontsize=8.8, fontweight="bold", color="#0F172A")
-
-    # Short ISO axis centerline (minimal overhang so it cannot be mistaken for a shaft)
-    ax.plot([cx - 3.2 * s, cx + 3.2 * s], [cy, cy], color="#DC2626", lw=0.7, ls="-.")
-
-    x0 = cx - 0.5 * WHEEL_RIM_W * s
-    w_px = WHEEL_RIM_W * s
+    r_c = WHEEL_R + 1.05
     r_crest = 10.95  # actual crest radius after 24x R1.50 flutes
     r_bore = WHEEL_BORE_R
+    profile_vr = []
+    for k in range(720):
+        th = math.radians(k * 0.5)
+        vy, vz = math.cos(th), math.sin(th)
+        r_val = WHEEL_R
+        for m in range(N_FLUTES):
+            ang_m = math.radians(m * 15.0)
+            cy_m, cz_m = r_c * math.cos(ang_m), r_c * math.sin(ang_m)
+            b_dot = vy * cy_m + vz * cz_m
+            if b_dot > 0.0:
+                disc = b_dot * b_dot - (r_c * r_c - FLUTE_CUTTER_R * FLUTE_CUTTER_R)
+                if disc > 0.0:
+                    r_cand = b_dot - math.sqrt(disc)
+                    if r_cand < r_val:
+                        r_val = r_cand
+        profile_vr.append((vy, vz, r_val))
 
-    # Upper & lower sectioned steel blocks with 45-deg cross-hatching
+    # =========================================================================
+    # VIEW 1 (LEFT): Front Axial View (Scale 4.2:1 at cx1=68, cy=122)
+    # =========================================================================
+    s = 4.2
+    cx1, cy = 66.0, 122.0
+    cx2 = 146.0  # Section A-A aligned on exact same horizontal center `cy = 122.0`
+    ax.text(cx1, 196, "FRONT VIEW (SCALE 4.2:1)", ha="center", fontsize=8.6, fontweight="bold", color="#0F172A")
+    ax.plot([cx1 - 12.6 * s, cx1 + 12.6 * s], [cy, cy], color="#DC2626", lw=0.6, ls="-.")
+    ax.plot([cx1, cx1], [cy - 12.8 * s, cy + 12.8 * s], color="#1D4ED8", lw=0.9, ls="--")
+    # JIS / ISO Third-Angle Section A-A viewing arrows
+    for sgn, y_off in ((+1, 12.3 * s), (-1, -12.3 * s)):
+        ax.annotate("", xy=(cx1, cy + y_off), xytext=(cx1 + 3.2 * s, cy + y_off), arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=1.2), zorder=10)
+        ax.text(cx1 + 3.5 * s, cy + y_off - 1.0, "A", fontsize=8.0, fontweight="bold", color="#1D4ED8", zorder=10)
+
+    pts_front = [(cx1 + rv * vy * s, cy + rv * vz * s) for vy, vz, rv in profile_vr]
+    ax.add_patch(Polygon(pts_front, closed=True, facecolor="#CBD5E1", edgecolor="#0F172A", lw=1.2, zorder=4))
+    ax.add_patch(Circle((cx1, cy), r_bore * s, facecolor="#FFFFFF", edgecolor="#B91C1C", lw=1.2, zorder=5))
+
+    ax.annotate(
+        "⌀22.00 Blank (Crest ⌀21.90)\n24× R1.50 Flutes @ 15°\n(Root ⌀21.10)",
+        xy=(cx1 - 10.8 * math.cos(0.75) * s, cy + 10.8 * math.sin(0.75) * s),
+        xytext=(9, 173),
+        fontsize=6.9,
+        fontweight="bold",
+        color="#0F172A",
+        arrowprops=dict(arrowstyle="->", color="#0F172A", lw=0.9),
+        zorder=10,
+    )
+    ax.annotate(
+        "⌀2.00 H7 THRU",
+        xy=(cx1 - r_bore * 0.75 * s, cy - r_bore * 0.75 * s),
+        xytext=(10, 68),
+        fontsize=7.3,
+        fontweight="bold",
+        color="#B91C1C",
+        arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=1.0),
+        zorder=10,
+    )
+
+    # =========================================================================
+    # Horizontal Orthographic Projection Lines (Front View <--> Section A-A)
+    # =========================================================================
+    x0 = cx2 - 0.5 * WHEEL_RIM_W * s
+    w_px = WHEEL_RIM_W * s
+    for y_proj, x_start in (
+        (cy + r_crest * s, cx1),
+        (cy + r_bore * s, cx1),
+        (cy - r_bore * s, cx1),
+        (cy - r_crest * s, cx1),
+    ):
+        ax.plot([x_start, x0], [y_proj, y_proj], color="#64748B", lw=0.65, ls=":", zorder=2)
+
+    # =========================================================================
+    # VIEW 2 (CENTER): Section A-A — Side Thickness of Same Wheel (Scale 4.2:1)
+    # =========================================================================
+    ax.text(cx2, 196, "SECTION A-A (SIDE THICKNESS)", ha="center", fontsize=8.6, fontweight="bold", color="#0F172A")
+    ax.plot([cx2 - 3.1 * s, cx2 + 3.1 * s], [cy, cy], color="#DC2626", lw=0.7, ls="-.")
+
     for sgn in (+1, -1):
         y_bot = cy + r_bore * s if sgn > 0 else cy - r_crest * s
         h_blk = (r_crest - r_bore) * s
@@ -792,91 +857,81 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
                 zorder=4,
             )
         )
-    # Bore vertical boundary lines connecting upper & lower halves
     ax.plot([x0, x0], [cy - r_bore * s, cy + r_bore * s], color="#0F172A", lw=1.1, zorder=5)
     ax.plot([x0 + w_px, x0 + w_px], [cy - r_bore * s, cy + r_bore * s], color="#0F172A", lw=1.1, zorder=5)
-    # Flute root dashed lines at R = 10.55
     for sgn in (-1, +1):
         ax.plot([x0, x0 + w_px], [cy + sgn * 10.55 * s, cy + sgn * 10.55 * s], color="#1E293B", lw=0.8, ls="--", zorder=6)
 
-    # Width callout (4.65 ±0.05)
-    y_dim_w = 182.0
+    # Thickness callout (4.65 ±0.05)
+    y_dim_w = 178.0
     ax.plot([x0, x0], [cy + r_crest * s + 1.0, y_dim_w + 2.0], color="#0F172A", lw=0.6, ls=":")
     ax.plot([x0 + w_px, x0 + w_px], [cy + r_crest * s + 1.0, y_dim_w + 2.0], color="#0F172A", lw=0.6, ls=":")
-    ax.annotate("", xy=(x0 - 8, y_dim_w), xytext=(x0, y_dim_w), arrowprops=dict(arrowstyle="<-", color="#0F172A", lw=0.9))
-    ax.annotate("", xy=(x0 + w_px + 8, y_dim_w), xytext=(x0 + w_px, y_dim_w), arrowprops=dict(arrowstyle="<-", color="#0F172A", lw=0.9))
+    ax.annotate("", xy=(x0 - 7, y_dim_w), xytext=(x0, y_dim_w), arrowprops=dict(arrowstyle="<-", color="#0F172A", lw=0.9))
+    ax.annotate("", xy=(x0 + w_px + 7, y_dim_w), xytext=(x0 + w_px, y_dim_w), arrowprops=dict(arrowstyle="<-", color="#0F172A", lw=0.9))
     ax.plot([x0, x0 + w_px], [y_dim_w, y_dim_w], color="#0F172A", lw=0.8)
-    ax.text(cx, y_dim_w + 2.2, f"{WHEEL_RIM_W:.2f} ±0.05 (Flat Rim Width)", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#0F172A")
+    ax.text(cx2, y_dim_w + 2.2, f"{WHEEL_RIM_W:.2f} ±0.05\n(Wheel Thickness)", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#0F172A")
 
-    # Bore callout on Section View
     ax.annotate(
-        "CRITICAL CENTER BORE\n⌀2.00 H7 (+0.010 / 0.000) THRU\n(2.000 - 2.010 mm After Finish)",
+        "CRITICAL CENTER BORE\n⌀2.00 H7 (+0.010 / 0.000)\n(2.000 - 2.010 mm After Finish)",
         xy=(x0 + w_px, cy + r_bore * s),
-        xytext=(104, 134),
-        fontsize=7.4,
-        fontweight="bold",
-        color="#B91C1C",
-        arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=1.1),
-    )
-    ax.annotate(
-        "2× Outer Edge Chamfer\n0.25 × 45°",
-        xy=(x0 + w_px, cy - r_crest * s),
-        xytext=(104, 76),
-        fontsize=7.1,
-        color="#0F172A",
-        arrowprops=dict(arrowstyle="->", color="#0F172A", lw=0.9),
-    )
-
-    # =========================================================================
-    # VIEW 2: Front Axial View (24x R1.50 Flutes + ⌀2.00 H7 Bore, Scale 4.5x at cx2=222, cy2=124)
-    # =========================================================================
-    s2 = 4.5
-    cx2, cy2 = 222.0, 124.0
-    ax.text(cx2, 196, "FRONT AXIAL VIEW (SCALE 4.5:1)", ha="center", fontsize=8.8, fontweight="bold", color="#0F172A")
-    ax.plot([cx2 - 13 * s2, cx2 + 13 * s2], [cy2, cy2], color="#DC2626", lw=0.6, ls="-.")
-    ax.plot([cx2, cx2], [cy2 - 13 * s2, cy2 + 13 * s2], color="#1D4ED8", lw=0.8, ls="--")
-    ax.text(cx2 + 2.0, cy2 + 12.6 * s2, "A", fontsize=8.0, fontweight="bold", color="#1D4ED8")
-    ax.text(cx2 + 2.0, cy2 - 13.4 * s2, "A", fontsize=8.0, fontweight="bold", color="#1D4ED8")
-
-    # Draw exact 24-flute outer profile polygon
-    pts = []
-    r_c = WHEEL_R + 1.05
-    for k in range(720):
-        th = math.radians(k * 0.5)
-        vy, vz = math.cos(th), math.sin(th)
-        r_val = WHEEL_R
-        for m in range(N_FLUTES):
-            ang_m = math.radians(m * 15.0)
-            cy_m, cz_m = r_c * math.cos(ang_m), r_c * math.sin(ang_m)
-            b_dot = vy * cy_m + vz * cz_m
-            if b_dot > 0.0:
-                disc = b_dot * b_dot - (r_c * r_c - FLUTE_CUTTER_R * FLUTE_CUTTER_R)
-                if disc > 0.0:
-                    r_cand = b_dot - math.sqrt(disc)
-                    if r_cand < r_val:
-                        r_val = r_cand
-        pts.append((cx2 + r_val * vy * s2, cy2 + r_val * vz * s2))
-    ax.add_patch(Polygon(pts, closed=True, facecolor="#CBD5E1", edgecolor="#0F172A", lw=1.2))
-    ax.add_patch(Circle((cx2, cy2), WHEEL_BORE_R * s2, facecolor="#FFFFFF", edgecolor="#B91C1C", lw=1.2))
-
-    ax.annotate(
-        "⌀22.00 Nominal Blank\n(Crest ⌀21.90 / Root ⌀21.10)\n24× R1.50 Flutes @ 15°",
-        xy=(cx2 + 10.8 * math.cos(0.72) * s2, cy2 + 10.8 * math.sin(0.72) * s2),
-        xytext=(236, 172),
-        fontsize=7.2,
-        fontweight="bold",
-        color="#0F172A",
-        arrowprops=dict(arrowstyle="->", color="#0F172A", lw=0.9),
-    )
-    ax.annotate(
-        "⌀2.00 H7 THRU",
-        xy=(cx2 + WHEEL_BORE_R * 0.7 * s2, cy2 - WHEEL_BORE_R * 0.7 * s2),
-        xytext=(244, 78),
-        fontsize=7.4,
+        xytext=(159, 136),
+        fontsize=6.6,
         fontweight="bold",
         color="#B91C1C",
         arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=1.0),
+        zorder=10,
     )
+    ax.annotate(
+        "2× Outer Chamfer\n0.25 × 45°",
+        xy=(x0 + w_px, cy - r_crest * s),
+        xytext=(159, 76),
+        fontsize=6.8,
+        color="#0F172A",
+        arrowprops=dict(arrowstyle="->", color="#0F172A", lw=0.9),
+        zorder=10,
+    )
+
+    # =========================================================================
+    # VIEW 3 (RIGHT): 3D Isometric Reference Box (1 Single Part — Wheel Only)
+    # =========================================================================
+    ax.add_patch(FancyBboxPatch((218, 66), 69, 128, boxstyle="round,pad=1.2", facecolor="#F8FAFC", edgecolor="#64748B", linewidth=0.9))
+    ax.text(252.5, 187, "3D ISOMETRIC VIEW", ha="center", fontsize=8.0, fontweight="bold", color="#0F172A")
+    ax.text(252.5, 180, "(Reference — Same 1 Part)", ha="center", fontsize=6.6, color="#475569")
+
+    # Isometric projection of tilted fluted disc `(X, Y, Z)` at scale s3 = 2.65
+    s3 = 2.65
+    cx3, cy3 = 252.5, 134.0
+    tilt = math.radians(38.0)
+    h_w = WHEEL_RIM_W * s3 * math.cos(tilt)  # vertical thickness offset in 2D screen
+
+    # Draw visible front-lower fluted side skirt (`vz < 0` in tilted view)
+    for m in range(N_FLUTES):
+        k0 = m * 30
+        k1 = (m + 1) * 30
+        seg = [profile_vr[k % 720] for k in range(k0, k1 + 1)]
+        # Mid-angle visibility check (`vz < 0.15` faces viewer)
+        if seg[15][1] < 0.22:
+            top_edge = [(cx3 + rv * vy * s3, cy3 + rv * vz * s3 * math.sin(tilt) + 0.5 * h_w) for vy, vz, rv in seg]
+            bot_edge = [(cx3 + rv * vy * s3, cy3 + rv * vz * s3 * math.sin(tilt) - 0.5 * h_w) for vy, vz, rv in reversed(seg)]
+            shade = "#94A3B8" if (m % 2 == 0) else "#7E8FA6"
+            ax.add_patch(Polygon(top_edge + bot_edge, closed=True, facecolor=shade, edgecolor="#1E293B", lw=0.6, zorder=4))
+
+    # Top flat wheel face + center `⌀2.00 H7` bore
+    pts_iso_top = [(cx3 + rv * vy * s3, cy3 + rv * vz * s3 * math.sin(tilt) + 0.5 * h_w) for vy, vz, rv in profile_vr]
+    ax.add_patch(Polygon(pts_iso_top, closed=True, facecolor="#CBD5E1", edgecolor="#0F172A", lw=1.1, zorder=6))
+    pts_iso_bore = [
+        (
+            cx3 + r_bore * math.cos(math.radians(k * 5)) * s3,
+            cy3 + r_bore * math.sin(math.radians(k * 5)) * s3 * math.sin(tilt) + 0.5 * h_w,
+        )
+        for k in range(72)
+    ]
+    ax.add_patch(Polygon(pts_iso_bore, closed=True, facecolor="#FFFFFF", edgecolor="#B91C1C", lw=1.1, zorder=7))
+
+    ax.add_patch(FancyBboxPatch((222, 71), 61, 21, boxstyle="round,pad=0.8", facecolor="#DCFCE7", edgecolor="#15803D", linewidth=0.9, zorder=8))
+    ax.text(252.5, 85.5, "1 SINGLE PART ONLY", ha="center", fontsize=7.2, fontweight="bold", color="#14532D", zorder=9)
+    ax.text(252.5, 79.0, "Wheel Disc Only (No Shaft)", ha="center", fontsize=6.5, fontweight="bold", color="#166534", zorder=9)
+    ax.text(252.5, 73.2, "Qty: 1 pc  (Ø22 × 4.65 mm)", ha="center", fontsize=6.3, color="#15803D", zorder=9)
 
     out_pdf = PARTS_DIR / "steel-flywheel.pdf"
     fig.savefig(str(out_pdf), format="pdf")
