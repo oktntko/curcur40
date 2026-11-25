@@ -14,12 +14,12 @@ Strictly adheres to Official JLC3DP & JLCCNC Guidelines:
   - JLCCNC 45# Steel + Blackening (Black Oxide):
       * Zero protruding pins/shafts/bosses < 4.0 mm (JLCCNC metal pin diameter >= 4.0 mm rule)
       * 24 outer flutes cut with R = 1.50 mm (>= Table Row 1 Minimum R = 1.5 mm)
-      * Center ⌀2.00 H7 (+0.010 / 0 mm) reamed through-hole (h/Φ = 2.33 <= 10) specified on
+      * Center ⌀2.00 (+0.10 / 0.00 mm) through-hole (h/Φ = 2.33 <= 4.0, 0.10 mm JLCCNC tolerance band) specified on
         accompanying same-name 2D drawing `cases/inertia_wheel/steel-flywheel.pdf`
 
 Outputs:
   Manufacturing Parts (`cases/inertia_wheel/`):
-    1. steel-flywheel.step / .pdf  (JLCCNC 45# Steel + Blackening, Ø22.00 x 4.65 mm fluted wheel + ⌀2.00 H7 center bore)
+    1. steel-flywheel.step / .pdf  (JLCCNC 45# Steel + Blackening, Ø22.00 x 4.65 mm fluted wheel + ⌀2.00 +0.10/0 center bore)
     2. magnet-holder.step          (JLC3DP MJF/SLS PA12, Ø6.64 x 5.05 mm >= 5x5x5 mm press-fit D4x1mm magnet sleeve)
     3. wheel-rocker.step           (JLC3DP MJF/SLS PA12, >= 1.50 mm C-clip jaws, Ø3.20 mm trunnions, open-top captive detent boss)
     4. wheel-cradle.step           (JLC3DP MJF/SLS PA12, open-South U-frame, >= 1.55 mm decoupled C-clip hinge, blind h/Φ<=3.0 bores)
@@ -79,7 +79,7 @@ N_FLUTES = 24                           # 24 smooth R=1.50 mm flutes (15 deg pit
 FLUTE_CUTTER_R = 1.50                   # Exact match to JLCCNC Design Guideline Table Row 1 (Minimum R = 1.5 mm)
 
 # Commercial JIS B 1354 Type B (h7) 2.0x12 mm Parallel Pin + SUS304 ⌀2x⌀3 mm Shims + DDL-520ZZ Stack along u:
-WHEEL_BORE_R = 1.000                    # Exact ⌀2.000 mm nominal center bore (⌀2.00 H7: 2.000..2.010 mm on steel-flywheel.pdf)
+WHEEL_BORE_R = 1.000                    # Exact ⌀2.000 mm nominal center bore (⌀2.00 +0.10/0.00 mm = 2.00..2.10 mm on steel-flywheel.pdf)
 SHIM_OD_R = 1.50                        # Commercial Iwata BRS002003xxx SUS304 shim OD ⌀3.00 mm (contacts DDL-520ZZ Li=2.90 mm inner ring only)
 SHIM_ID_R = 1.005                       # Commercial Iwata BRS002003xxx SUS304 shim ID ⌀2.01 mm
 STEP_U_WEST = -3.70                     # West bearing inner-race face (`0.45 mm` gap to wheel -3.25 -> 2x 0.20 mm shims = 0.40 mm + 0.05 mm play)
@@ -229,7 +229,7 @@ def build_steel_flywheel_local() -> bd.Solid:
     """
     Build Center-Bore Fluted Flywheel (`45# Steel + Blackening`) in `(u, v, w)` frame:
       - Ø22.00 x 4.65 mm solid rim (`u in [-3.25, +1.40]`) with 24 rounded outer flutes (`R = 1.50 mm` >= JLCCNC Min R 1.5 mm)
-      - Exact ⌀2.000 mm (`R = 1.000 mm`, specified as `⌀2.00 H7` = `2.000..2.010 mm` on `steel-flywheel.pdf`) center through-hole
+      - Exact ⌀2.000 mm (`R = 1.000 mm`, specified as `⌀2.00 +0.10/0.00` = `2.00..2.10 mm` on `steel-flywheel.pdf`) center through-hole
       - ZERO protruding shafts, pins, or shoulders < 4.00 mm (100% compliant with JLCCNC >= 4.0 mm pin diameter rule!)
     """
     rim = bd.extrude(
@@ -709,8 +709,8 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
     """
     Generate same-name 2D CNC Tolerance Engineering Drawing `cases/inertia_wheel/steel-flywheel.pdf`
     per JLCCNC Ordering Guideline Section 3 ("3Dファイルと2Dファイルには同じ名前を付けてください"):
-      - Orthographic Axial Section View A-A & Front Fluted View (zero < 4 mm bosses/pins)
-      - Explicit reamed center-bore tolerance `⌀2.00 H7 (+0.010 / 0.000 mm)` for ⌀2.0 h7 parallel pin
+      - Orthographic Front View, Section A-A, and 3D Isometric Reference (zero < 4 mm bosses/pins)
+      - Explicit JLCCNC-compatible unilateral center-bore tolerance `⌀2.00 (+0.10 / 0.00 mm)` (`0.10 mm` band == `±0.05 mm` grade)
       - Explicit `24x R1.50` flute cutter callout (JLCCNC Design Guideline Table Row 1 Minimum R = 1.5 mm)
       - Material `45# Steel (S45C)` & Surface Finish `Blackening (黒染め / Black Oxide)`
     """
@@ -735,15 +735,15 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
     ax.add_patch(Rectangle((tb_x, tb_y), tb_w, tb_h, facecolor="#F8FAFC", edgecolor="#111111", linewidth=1.0))
     for dy in (10, 20, 31):
         ax.plot([tb_x, tb_x + tb_w], [tb_y + dy, tb_y + dy], color="#111111", lw=0.6)
-    ax.plot([tb_x + 74, tb_x + 74], [tb_y, tb_y + 31], color="#111111", lw=0.6)
+    ax.plot([tb_x + 70, tb_x + 70], [tb_y, tb_y + 31], color="#111111", lw=0.6)
 
     ax.text(tb_x + 3, tb_y + 35, "PART NAME:  steel-flywheel  (Center-Bore Fluted Wheel)", fontsize=8.0, fontweight="bold", color="#0F172A")
     ax.text(tb_x + 3, tb_y + 24, "MATERIAL: 45# Steel (S45C)", fontsize=7.4, fontweight="bold", color="#0F172A")
-    ax.text(tb_x + 76, tb_y + 24, "FINISH: Blackening (Black Oxide)", fontsize=7.2, fontweight="bold", color="#B91C1C")
-    ax.text(tb_x + 3, tb_y + 13.5, "GEN. TOL: ISO 2768-m", fontsize=7.4, color="#1E293B")
-    ax.text(tb_x + 76, tb_y + 13.5, "CENTER BORE: ⌀2.00 H7 (+0.010/0)", fontsize=7.1, fontweight="bold", color="#B91C1C")
-    ax.text(tb_x + 3, tb_y + 3.5, f"UNITS: mm | 4.2:1 | {mass_g:.2f} g (J={j_inertia:.0f} g·mm²)", fontsize=6.9, color="#334155")
-    ax.text(tb_x + 76, tb_y + 3.5, "FILE: steel-flywheel.step/.pdf", fontsize=6.9, fontweight="bold", color="#0F172A")
+    ax.text(tb_x + 72, tb_y + 24, "FINISH: Blackening (Black Oxide)", fontsize=7.2, fontweight="bold", color="#B91C1C")
+    ax.text(tb_x + 3, tb_y + 13.5, "GEN. TOL: ISO 2768-m", fontsize=7.3, color="#1E293B")
+    ax.text(tb_x + 72, tb_y + 13.5, "CENTER BORE: ⌀2.00 (+0.10 / 0)", fontsize=7.1, fontweight="bold", color="#B91C1C")
+    ax.text(tb_x + 3, tb_y + 3.5, f"UNITS: mm | 4.2:1 | {mass_g:.2f} g (J={j_inertia:.0f} g·mm²)", fontsize=6.8, color="#334155")
+    ax.text(tb_x + 72, tb_y + 3.5, "FILE: steel-flywheel.step/.pdf", fontsize=6.9, fontweight="bold", color="#0F172A")
 
     # Notes block (bottom left)
     ax.add_patch(FancyBboxPatch((10, 9), 139, 40, boxstyle="round,pad=1.2", facecolor="#FFFBEB", edgecolor="#B45309", linewidth=0.8))
@@ -751,8 +751,8 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
         "MANUFACTURING & INSPECTION NOTES (JLCCNC):",
         "1. Material: Ferromagnetic 45# Steel (JIS S45C). Do NOT substitute SUS304 or Aluminum.",
         "2. Finish: Blackening (Black Oxide, <= 2 µm).",
-        "3. CRITICAL TOLERANCE: Center through-hole MUST be reamed ⌀2.00 H7",
-        "   (+0.010 / 0.000 mm, i.e., 2.000 - 2.010 mm AFTER Blackening finish).",
+        "3. CRITICAL TOLERANCE: Center through-hole tolerance is ⌀2.00 +0.10 / 0.00 mm",
+        "   (0 / +0.1 mm, i.e., 2.00 - 2.10 mm AFTER Blackening finish).",
         "4. 24x outer axial flutes use R1.50 mm profile (standard ⌀2.0 - ⌀3.0 mm end mill).",
         "5. Flat parallel faces (4.65 ±0.05 mm); wheel disc ONLY (no shaft). Deburr C0.1 - C0.25 max.",
     ]
@@ -813,10 +813,10 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
         zorder=10,
     )
     ax.annotate(
-        "⌀2.00 H7 THRU",
+        "⌀2.00 (+0.10 / 0.00) THRU",
         xy=(cx1 - r_bore * 0.75 * s, cy - r_bore * 0.75 * s),
-        xytext=(10, 68),
-        fontsize=7.3,
+        xytext=(8, 68),
+        fontsize=7.1,
         fontweight="bold",
         color="#B91C1C",
         arrowprops=dict(arrowstyle="->", color="#B91C1C", lw=1.0),
@@ -872,7 +872,7 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
     ax.text(cx2, y_dim_w + 2.2, f"{WHEEL_RIM_W:.2f} ±0.05\n(Wheel Thickness)", ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#0F172A")
 
     ax.annotate(
-        "CRITICAL CENTER BORE\n⌀2.00 H7 (+0.010 / 0.000)\n(2.000 - 2.010 mm After Finish)",
+        "CRITICAL CENTER BORE\n⌀2.00 (+0.10 / 0.00)\n(2.00 - 2.10 mm After Finish)",
         xy=(x0 + w_px, cy + r_bore * s),
         xytext=(159, 136),
         fontsize=6.6,
@@ -916,7 +916,7 @@ def generate_flywheel_2d_drawing_pdf(mass_g: float, j_inertia: float):
             shade = "#94A3B8" if (m % 2 == 0) else "#7E8FA6"
             ax.add_patch(Polygon(top_edge + bot_edge, closed=True, facecolor=shade, edgecolor="#1E293B", lw=0.6, zorder=4))
 
-    # Top flat wheel face + center `⌀2.00 H7` bore
+    # Top flat wheel face + center `⌀2.00 (+0.10 / 0.00)` bore
     pts_iso_top = [(cx3 + rv * vy * s3, cy3 + rv * vz * s3 * math.sin(tilt) + 0.5 * h_w) for vy, vz, rv in profile_vr]
     ax.add_patch(Polygon(pts_iso_top, closed=True, facecolor="#CBD5E1", edgecolor="#0F172A", lw=1.1, zorder=6))
     pts_iso_bore = [

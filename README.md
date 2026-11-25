@@ -147,7 +147,7 @@ Eucalyn 系をベースにした 40入力レイアウトに、右手内側のマ
 | **[ケース・プレート設計仕様書 (`docs/case_spec.md`)](./docs/case_spec.md)** | **内部設計**: 垂直 Z軸スタックアップ、全 19箇所インサート座標、トッププレート、ボトムケース・スタンドポケット・USB-C 受け棚の設計根拠 |
 | **[PCB・回路設計仕様書 (`docs/pcb_spec.md`)](./docs/pcb_spec.md)** | **内部設計**: 全3基板＋3-in-1 パネル仕様、電源/ESD/左右判定/センサー回路の設計根拠、RP2040 ピンアサイン、SMD 部品（LCSC）一覧 |
 | **[トラックボール設計仕様書 (`docs/trackball_spec.md`)](./docs/trackball_spec.md)** | **内部設計**: PMW3360 + LM19 光学距離（`2.40 mm`）設計、55° セラミック支持球の乗り上げ防止力学、2D慣性ドラッグスクロール FW 処理 |
-| **[慣性ホイール設計仕様書 (`docs/wheel_spec.md`)](./docs/wheel_spec.md)** | **内部設計**: `⌀2.00 H7` 中心貫通穴 `45# Steel` フライホイール、平行ピン＆シム内輪支持、Cクリップシーソー機構、無段階磁気デテント、オンボード 3Dホール角度復調 FW 処理 |
+| **[慣性ホイール設計仕様書 (`docs/wheel_spec.md`)](./docs/wheel_spec.md)** | **内部設計**: `⌀2.00 (+0.10 / 0.00 mm)` 中心貫通穴 `45# Steel` フライホイール、平行ピン＆シム内輪支持、Cクリップシーソー機構、無段階磁気デテント、オンボード 3Dホール角度復調 FW 処理 |
 | **[キャリングボックス設計仕様書 (`docs/carrying_box_spec.md`)](./docs/carrying_box_spec.md)** | **内部設計**: 互い違いウェッジ相殺配置、ゴム足フローティングレール、長スパン浅角カム式スナップフタの力学設計 |
 | **[体験型 HTML 図解: 慣性ホイール (`docs/wheel_mechanism_guide.html`)](./docs/wheel_mechanism_guide.html)** | ブラウザで動かせる慣性スピン・磁気ノッチ調整・シーソークリックのインタラクティブ解説 |
 | **[体験型 HTML 図解: スナップフタ (`docs/carrying_box_lid_guide.html`)](./docs/carrying_box_lid_guide.html)** | ブラウザで動かせるキャリングボックス浅角カムスナップフタの開閉力学解説 |

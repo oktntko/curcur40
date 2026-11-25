@@ -163,7 +163,7 @@ def _draw_spec_diagram():
     ax1.add_patch(patches.Rectangle((1.40, z_axle - 1.50), 0.30, 3.00, fc="#94a3b8", ec="#0f172a", lw=0.9, zorder=6))
     ax1.add_patch(patches.Rectangle((-3.25, z_axle - 11.00), 4.65, 22.00, fc="#334155", ec="#0f172a", lw=1.5, zorder=7))
     ax1.add_patch(patches.Rectangle((-3.25, z_axle - 1.00), 4.65, 2.00, fc="#cbd5e1", ec="#0f172a", lw=0.9, zorder=8))
-    ax1.text(-0.92, -1.2, "#01 中心穴H7\n45#鋼+黒染め\nØ22×4.65\n(13.20g)", ha="center", va="center", fontsize=6.2, fontweight="bold", color="#f8fafc", zorder=9)
+    ax1.text(-0.92, -1.2, "#01 中心穴+0.10/0\n45#鋼+黒染め\nØ22×4.65\n(13.20g)", ha="center", va="center", fontsize=6.0, fontweight="bold", color="#f8fafc", zorder=9)
 
     # #07 2x NMB DDL-520ZZ Bearings (Ø2 x Ø5 x 2.30 mm at [-6.00, -3.70] & [+1.70, +4.00])
     for bu in (-6.00, 1.70):
@@ -183,7 +183,7 @@ def _draw_spec_diagram():
     ax1.add_patch(patches.Rectangle((11.00, -10.10), 2.60, 0.95, fc="#e63946", ec="#6a040f", lw=1.0, zorder=6))
 
     # Callouts on Panel 1 — Explicitly labeling #01, #02, #03, #04, #05, #06, #07, #08, #12!
-    ax1.annotate("#01 45#鋼+黒染めホイール (13.20g)\n中心穴 Ø2.00 H7 (4mm未満突起ゼロ)\n＋ B種h7 2×12mmピン ＆ Ø2×Ø3シム",
+    ax1.annotate("#01 45#鋼+黒染めホイール (13.20g)\n中心穴 Ø2.00 +0.10/0 (4mm未満突起ゼロ)\n＋ B種h7 2×12mmピン ＆ Ø2×Ø3シム",
                  xy=(-0.92, 3.62), xytext=(-5.9, 6.45), ha="center", va="center",
                  arrowprops=dict(arrowstyle="->", color="#1e293b", lw=1.15),
                  fontsize=6.0, fontweight="bold", color="#0f172a",
@@ -1038,7 +1038,7 @@ def _draw_parts_guide_diagram():
                 "JLCCNC 切削 (45#鋼+黒染め+PDF)",
                 "#0f766e",
                 "p01",
-                "steel-flywheel.step ＋ 同名2D図面 .pdf\nØ22.0×幅4.65mm・R1.50×24溝・13.20g\n中心貫通穴 Ø2.00 H7（4mm未満突起ゼロ!）",
+                "steel-flywheel.step ＋ 同名2D図面 .pdf\nØ22.0×幅4.65mm・R1.50×24溝・13.20g\n中心貫通穴 Ø2.00 +0.10/0（4mm未満突起ゼロ!）",
             ),
             (
                 "#02 マグネットホルダー ×1",

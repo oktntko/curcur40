@@ -48,7 +48,7 @@
 2. **JLC3DP（3Dプリント造形：必須 6種 ＋ 任意 2種）**:
    - 左右ボトムケース、トラックボールカップ、慣性ホイール樹脂パーツ 3種を造形します（JLC3DP と JLCCNC は JLCPCB と共通アカウントで利用可能）。
 3. **JLCCNC（CNC 金属切削：1個）**:
-   - `⌀2.00 H7` 中心貫通穴付きの `45# Steel` フライホイール（`Blackening` 黒染め仕上げ）を、同梱の同名 2D 公差図面 PDF とセットで発注します。
+   - `⌀2.00 (+0.10 / 0.00 mm)` 中心貫通穴付きの `45# Steel` フライホイール（`Blackening` 黒染め仕上げ）を、同梱の同名 2D 公差図面 PDF とセットで発注します。
 4. **市販購入パーツ（通販）**:
    - キースイッチ・キーキャップ、25 mm 球、セラミック支持球、PMW3360＋レンズ、JST SH ケーブル、ベアリング 2個、B種 `h7` `2.0 × 12 mm` 平行ピン 1本、`⌀2 × ⌀3 mm` SUS シムリング 3枚（`0.2 mm`×2・`0.3 mm`×1）、磁石 2個、静音スイッチ 1個、真鍮インサート 19個、統一 `M2 × 6.0 mm` ネジ 19本を揃えます。手ハンダ作業も `rEXSW1`（2ピン）と `PMW3360`（16ピン）の 2部品のみです。
 
@@ -121,7 +121,7 @@ JLC3DP（[https://jlc3dp.com/](https://jlc3dp.com/)）にて、以下の STEP �
 
 ## 1-4. JLCCNC 発注ガイド（スチールホイール切削：1個）
 
-JLCCNC（[https://jlccnc.com/](https://jlccnc.com/)）にて、以下の **STEP ファイルと同名 2D 公差図面 PDF の 2点** をアップロードします（`4.0 mm` 未満の突起軸を排した `⌀2.00 H7` 中心貫通穴形状のため、JLCCNC の最小軸径ルールに引っかからず発注できます）。
+JLCCNC（[https://jlccnc.com/](https://jlccnc.com/)）にて、以下の **STEP ファイルと同名 2D 公差図面 PDF の 2点** をアップロードします（`4.0 mm` 未満の突起軸を排した `⌀2.00 (+0.10 / 0.00 mm)` 中心貫通穴形状のため、JLCCNC の最小軸径ルールおよび最小公差幅 `0.10 mm` ルールにそのまま適合します）。
 
 - **3D モデル**: [`cases/inertia_wheel/steel-flywheel.step`](../cases/inertia_wheel/steel-flywheel.step)（数量: **1個**）
 - **2D 公差図面**: [`cases/inertia_wheel/steel-flywheel.pdf`](../cases/inertia_wheel/steel-flywheel.pdf)（`Tightest Tolerance` 下の `+ Upload Drawing` に添付）
@@ -130,9 +130,9 @@ JLCCNC（[https://jlccnc.com/](https://jlccnc.com/)）にて、以下の **STEP 
 - **Material / Type of Steel Alloy**: `Steel Alloy` → **`45# Steel`**（外周 24溝で磁気デテントを発生させるため強磁性炭素鋼が必須です。非磁性のアルミや `SUS304` は不可）
 - **Surface Finish**: `Yes` → **`Blackening`**（黒染め：膜厚 `≤ 2 µm` のためめっき太りせず防錆できます）
 - **Tightest Tolerance ＆ CNC Remark（★最重要）**:
-  - 画面上の選択肢は上限の **`±0.05mm`** を選択し、`+ Upload Drawing` に **`steel-flywheel.pdf`** をアップロードします。
-  - 標準ドリル穴のままだと平行ピン（`1.990 〜 2.000 mm`）がきつくなる恐れがあるため、**`CNC Remark` 欄に以下を必ずコピー＆ペースト**して `⌀2.00 H7` リーマ仕上げを指定してください（※組立用のピン等に関する記述を入れると加工対象か確認が入るため、純粋な穴加工指示のみ記載します）：
-    > `Please ream the center through-hole to Ø2.00 H7 (+0.010 / 0.000 mm after Blackening finish) as specified in steel-flywheel.pdf.`
+  - 画面上の選択肢は **`±0.05mm`**（＝公差バンド幅 `0.10 mm` クラス）を選択し、`+ Upload Drawing` に **`steel-flywheel.pdf`** をアップロードします。
+  - マイナス公差（`< 2.00 mm`）になって平行ピンが入らなくなるのを防ぎつつ、JLCCNC の最小保証公差幅（`0.10 mm` 幅：`H7` 等の `0.01 mm` 幅は受付不可）に合わせるため、図面側で **`⌀2.00 +0.10 / 0.00 mm`（`2.00 〜 2.10 mm`）** を指定しています。**`CNC Remark` 欄に以下をコピー＆ペースト**してください（※組立用のピン等に関する記述を入れると加工対象か確認が入るため、純粋な穴公差指示のみ記載します）：
+    > `Please machine the center through-hole to Ø2.00 (+0.10 / 0.00 mm after Blackening finish, i.e., 2.00 - 2.10 mm) as specified in steel-flywheel.pdf.`
 - **Appearance / Threads / Sub-assembly**: `Standard` / `No` / `No`
 - **Product Desc（通関用分類）**: `Gear / Wheel` または `Shaft Category`（**`HS Code 732690`**）
 
@@ -181,7 +181,7 @@ JLCCNC（[https://jlccnc.com/](https://jlccnc.com/)）にて、以下の **STEP 
 
 - [ ] **JLCPCB**: `curcur40-panel-3in1`（`Different Design: 3` / `1.6mm` / `LeadFree HASL` / `Standard PCBA` / `Bottom Side` / `Added by Customer` / ベーキング Confirm）＋ 左右トッププレート 2種（`1.6mm` / `Remove Mark`）
 - [ ] **JLC3DP**: ケース 2種（白なら `SLS 3301PA`、黒系なら `MJF PA12-HP`）＋ カップ 1個（SLA なら `Surface Finish: No`）＋ ホイール樹脂 3種（`PA12` 必須・`Surface Finish: No`）
-- [ ] **JLCCNC**: `steel-flywheel.step` ＋ `steel-flywheel.pdf`（`45# Steel` / `Blackening` / `±0.05mm` ＋ `CNC Remark` で中心穴 **`Ø2.00 H7`** 指定）
+- [ ] **JLCCNC**: `steel-flywheel.step` ＋ `steel-flywheel.pdf`（`45# Steel` / `Blackening` / `±0.05mm` ＋ `CNC Remark` で中心穴 **`Ø2.00 (+0.10 / 0.00 mm)`** 指定）
 - [ ] **市販パーツ**: Choc V2 スイッチ 39個・ロープロ 1u キャップ 39個、`Kailh Square Silent` 1個、`DDL-520ZZ` 2個（＋パーツクリーナー）、B種 `h7` `2.0×12mm` 平行ピン 1本、岩田 `⌀2×⌀3mm` シム（`0.2mm`×2 ＋ `0.3mm`×1）、`D4×1mm` **径方向着磁**磁石 1個、デテント用磁石（ハイキューパーツ `MGN2010` `⌀2×1mm`×2枚重ね または `NE280` `⌀2×2mm`×1個）、25mm球 1個、`⌀2.0mm` セラミック球 3個、`PMW3360＋LM19` 1組、JST SH 6P **同方向 100mm** ケーブル 1本、真鍮インサート（`M2×L3.0×OD3.0` or `3.2`）19個、**鉄製** JIS `M2×6.0mm` なべ小ねじ（頭径 `⌀3.5mm`）19本、ゴム足、USB-C ケーブル 2本
 
 ---
