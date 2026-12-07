@@ -5,6 +5,8 @@
 #pragma once
 
 #define SERIAL_USART_TX_PIN GP12
+#define SERIAL_USART_SPEED 115200
+#define SERIAL_USART_TIMEOUT 5
 #define USB_VBUS_PIN GP13
 
 /* SPI1 & PMW3360 25mm Trackball Sensor Configuration (Right Half, rJ3) */
@@ -14,6 +16,7 @@
 #define SPI_MISO_PIN GP8
 #define POINTING_DEVICE_CS_PIN GP6
 #define PMW33XX_CS_PIN GP6
+#define PMW33XX_SPI_DIVISOR 128
 
 /*
  * I2C0 & 3D Hall Passive Magnetic Inertia Wheel Configuration (Right Half B.Cu, rU6):
@@ -43,11 +46,12 @@
  * - Rolling Right (+X_kicad) moves the ball's bottom surface West (Pin 9..16 -> Pin 1..8 = +X_report, naturally aligned).
  * - Rolling Up (-Y_kicad) moves the ball's bottom surface South (Pin 8/9 -> Pin 1/16 = +Y_report, inverted vs -Y_report = Up):
  */
-// #define POINTING_DEVICE_INVERT_X
-#define POINTING_DEVICE_INVERT_Y
-// #define POINTING_DEVICE_ROTATION_90
-// #define POINTING_DEVICE_ROTATION_180
-// #define POINTING_DEVICE_ROTATION_270
+/*
+ * Note: Y-axis inversion is applied directly inside `pointing_device_driver_get_report()`
+ * (`CURCUR40_TRACKBALL_INVERT_Y` in `curcur40_scroll.c`) prior to cumulative split counter
+ * encoding so Master-side `pointing_device_adjust_by_defines()` does not mutate running totals.
+ */
+#define CURCUR40_TRACKBALL_INVERT_Y 1
 
 /* Tap-Hold Configuration */
 #define PERMISSIVE_HOLD

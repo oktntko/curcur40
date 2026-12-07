@@ -6,7 +6,11 @@
 #include "gpio.h"
 #include "i2c_master.h"
 #include "pointing_device.h"
+#include "split_util.h"
 #include "timer.h"
+#ifdef RGB_MATRIX_ENABLE
+#    include "rgb_matrix.h"
+#endif
 
 /* -------------------------------------------------------------------------
  * Lightweight Cortex-M0+ helpers (no libm / powf / atan2f dependency)
@@ -70,6 +74,16 @@ typedef struct {
 } wheel_cal_t;
 
 static bool                s_pmw3360_online     = false;
+static uint16_t            s_pmw3360_cpi        = PMW33XX_CPI;
+static uint16_t            s_slave_tot_x        = 0;
+static uint16_t            s_slave_tot_y        = 0;
+static uint8_t             s_slave_tot_v        = 0;
+static uint8_t             s_slave_tot_h        = 0;
+static bool                s_master_tot_seeded  = false;
+static uint16_t            s_master_prev_tot_x  = 0;
+static uint16_t            s_master_prev_tot_y  = 0;
+static uint8_t             s_master_prev_tot_v  = 0;
+static uint8_t             s_master_prev_tot_h  = 0;
 static wheel_sensor_kind_t s_wheel_sensor       = WHEEL_SENSOR_NONE;
 static uint8_t             s_wheel_addr8        = 0;
 static bool                s_wheel_online       = false;
@@ -595,6 +609,7 @@ void pointing_device_driver_init(void) {
     if (is_keyboard_left()) {
         return;
     }
+    s_pmw3360_cpi    = PMW33XX_CPI;
     s_pmw3360_online = pmw33xx_init(0);
     curcur40_wheel_init();
 }
@@ -603,6 +618,7 @@ bool pointing_device_driver_init(void) {
     if (is_keyboard_left()) {
         return true;
     }
+    s_pmw3360_cpi    = PMW33XX_CPI;
     s_pmw3360_online = pmw33xx_init(0);
     curcur40_wheel_init();
     /* Keep driver active so either sensor works independently and supports hot-plug */
@@ -616,21 +632,43 @@ report_mouse_t pointing_device_driver_get_report(report_mouse_t mouse_report) {
     }
     if (s_pmw3360_online) {
         mouse_report = pmw33xx_get_report(mouse_report);
+#if defined(CURCUR40_TRACKBALL_INVERT_Y) && CURCUR40_TRACKBALL_INVERT_Y
+        mouse_report.y = (mouse_xy_report_t)negate_sat_i16((int16_t)mouse_report.y);
+#endif
     }
     mouse_report = curcur40_wheel_poll(mouse_report);
+
+    /*
+     * When running as Right-Slave (`!is_keyboard_master()`), encode motion as monotonic
+     * modular running totals `(tot_x, tot_y, tot_v, tot_h)` inside `split_shmem->pointing.report`
+     * so upstream QMK's `SPLIT_POINTING_ENABLE` neither drops 1 ms samples between serial polls
+     * nor double-sends stale `shared_mouse_report` frames on Left-Master.
+     */
+    if (!is_keyboard_master()) {
+        s_slave_tot_x      = (uint16_t)(s_slave_tot_x + (uint16_t)mouse_report.x);
+        s_slave_tot_y      = (uint16_t)(s_slave_tot_y + (uint16_t)mouse_report.y);
+        s_slave_tot_v      = (uint8_t)(s_slave_tot_v + (uint8_t)mouse_report.v);
+        s_slave_tot_h      = (uint8_t)(s_slave_tot_h + (uint8_t)mouse_report.h);
+        report_mouse_t tot = {0};
+        tot.buttons        = mouse_report.buttons;
+        tot.x              = (mouse_xy_report_t)s_slave_tot_x;
+        tot.y              = (mouse_xy_report_t)s_slave_tot_y;
+        tot.v              = (mouse_hv_report_t)s_slave_tot_v;
+        tot.h              = (mouse_hv_report_t)s_slave_tot_h;
+        return tot;
+    }
     return mouse_report;
 }
 
 uint16_t pointing_device_driver_get_cpi(void) {
-    if (is_keyboard_left() || !s_pmw3360_online) {
-        return PMW33XX_CPI;
-    }
-    return pmw33xx_get_cpi(0);
+    /* Return RAM-cached CPI to prevent 1000 Hz blocking REG_Config1 SPI read/write on Right-Slave */
+    return s_pmw3360_cpi;
 }
 
 void pointing_device_driver_set_cpi(uint16_t cpi) {
-    if (!is_keyboard_left() && s_pmw3360_online) {
+    if (!is_keyboard_left() && s_pmw3360_online && cpi != s_pmw3360_cpi) {
         pmw33xx_set_cpi(0, cpi);
+        s_pmw3360_cpi = cpi;
     }
 }
 
@@ -737,7 +775,49 @@ layer_state_t layer_state_set_kb(layer_state_t state) {
     return state;
 }
 
+void housekeeping_task_kb(void) {
+#if defined(RGB_MATRIX_ENABLE) && defined(RGB_MATRIX_MAXIMUM_BRIGHTNESS)
+    /* Clamp Slave RGB brightness to protect 1N4148WS series diode (D1/rD1, 150 mA continuous max) */
+    if (!is_keyboard_master() && rgb_matrix_config.hsv.v > RGB_MATRIX_MAXIMUM_BRIGHTNESS) {
+        rgb_matrix_config.hsv.v = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+    }
+#endif
+    housekeeping_task_user();
+}
+
 report_mouse_t pointing_device_task_kb(report_mouse_t mouse_report) {
+    /* Decode Right-Slave monotonic running totals into exact 1:1 per-frame deltas on Left-Master */
+    if (is_keyboard_left()) {
+        if (!is_transport_connected()) {
+            s_master_tot_seeded = false;
+            mouse_report.x      = 0;
+            mouse_report.y      = 0;
+            mouse_report.v      = 0;
+            mouse_report.h      = 0;
+        } else {
+            const uint16_t cur_x = (uint16_t)mouse_report.x;
+            const uint16_t cur_y = (uint16_t)mouse_report.y;
+            const uint8_t  cur_v = (uint8_t)mouse_report.v;
+            const uint8_t  cur_h = (uint8_t)mouse_report.h;
+            if (!s_master_tot_seeded) {
+                s_master_tot_seeded = true;
+                mouse_report.x      = 0;
+                mouse_report.y      = 0;
+                mouse_report.v      = 0;
+                mouse_report.h      = 0;
+            } else {
+                mouse_report.x = (mouse_xy_report_t)(int16_t)(cur_x - s_master_prev_tot_x);
+                mouse_report.y = (mouse_xy_report_t)(int16_t)(cur_y - s_master_prev_tot_y);
+                mouse_report.v = (mouse_hv_report_t)(int8_t)(cur_v - s_master_prev_tot_v);
+                mouse_report.h = (mouse_hv_report_t)(int8_t)(cur_h - s_master_prev_tot_h);
+            }
+            s_master_prev_tot_x = cur_x;
+            s_master_prev_tot_y = cur_y;
+            s_master_prev_tot_v = cur_v;
+            s_master_prev_tot_h = cur_h;
+        }
+    }
+
     uint32_t now          = timer_read32();
     bool     inertia_mode = curcur40_is_inertia_mode();
     bool     prec_mode    = scroll_sl_held;

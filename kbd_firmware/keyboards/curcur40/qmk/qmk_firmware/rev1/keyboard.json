@@ -6,7 +6,7 @@
     "usb": {
         "vid": "0x4653",
         "pid": "0x0140",
-        "device_version": "1.0.0",
+        "device_version": "2.0.0",
         "suspend_wakeup_delay": 200
     },
     "processor": "RP2040",
