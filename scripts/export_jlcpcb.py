@@ -457,6 +457,224 @@ def verify_panel_mousebite_clearances(board, proj_name: str, min_clr_mm: float =
     )
 
 
+def _seg_seg_dist_2d(
+    ax: float, ay: float, bx: float, by: float,
+    cx: float, cy: float, dx: float, dy: float,
+) -> float:
+    """Exact 2D Euclidean distance between closed line segments AB and CD (0.0 if intersecting)."""
+    def _ccw(p1x: float, p1y: float, p2x: float, p2y: float, p3x: float, p3y: float) -> float:
+        return (p2x - p1x) * (p3y - p1y) - (p2y - p1y) * (p3x - p1x)
+
+    d1 = _ccw(ax, ay, bx, by, cx, cy)
+    d2 = _ccw(ax, ay, bx, by, dx, dy)
+    d3 = _ccw(cx, cy, dx, dy, ax, ay)
+    d4 = _ccw(cx, cy, dx, dy, bx, by)
+    if ((d1 > 0.0 and d2 < 0.0) or (d1 < 0.0 and d2 > 0.0)) and (
+        (d3 > 0.0 and d4 < 0.0) or (d3 < 0.0 and d4 > 0.0)
+    ):
+        return 0.0
+    return min(
+        _pt_seg_dist(ax, ay, cx, cy, dx, dy),
+        _pt_seg_dist(bx, by, cx, cy, dx, dy),
+        _pt_seg_dist(cx, cy, ax, ay, bx, by),
+        _pt_seg_dist(dx, dy, ax, ay, bx, by),
+    )
+
+
+# Explicit v2 baseline caps for known grandfathered PCB routing limitations (AGENTS.md Sec. 3.7).
+# Never add new entries or loosen caps here; any re-spin / new PCB must satisfy the strict SI targets!
+V2_KNOWN_SI_WAIVERS = {
+    "curcur40-left": {
+        "xosc_max_len_mm": 19.0,   # strict target <= 15.0 mm (actual XIN=18.26 mm)
+        "xosc_max_vias": 2,        # strict target == 0 vias
+        "qspi_max_vias": 5,        # strict target <= 2 vias (actual /QSPI_SS=5)
+    },
+    "curcur40-right": {
+        "usb_max_len_mm": 230.0,   # strict target <= 60.0 mm (known v2 Right-Master erratum: 228.78 mm)
+        "xosc_max_len_mm": 31.0,   # strict target <= 15.0 mm (actual XOUT=30.57 mm)
+        "xosc_max_vias": 2,        # strict target == 0 vias
+        "xosc_min_hs_clr_mm": 0.0, # strict target >= 2.0 mm (known v2 /QSPI_SS layer crossing)
+        "qspi_max_len_mm": 40.0,   # strict target <= 30.0 mm (actual /QSPI_SS=39.24 mm)
+        "qspi_max_vias": 3,        # strict target <= 2 vias
+        "decap_max_dist_mm": 7.0,  # strict target <= 5.0 mm (actual rU1->rC7=6.56 mm)
+    },
+    "curcur40-pmw3360": {
+        "decap_max_dist_mm": 7.5,  # strict target <= 5.0 mm (actual U2->C3=7.15 mm)
+    },
+}
+
+
+def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
+    """
+    Automated PCB routing & Signal-Integrity (SI) preflight verification (AGENTS.md Sec. 3.7):
+      1) USB 2.0 Full-Speed (12 Mbps) differential path length (<= 60 mm), P/N skew (<= 5.5 mm), via count (<= 2)
+      2) 12 MHz XOSC (XIN/XOUT) trace length (<= 15 mm), 0 vias, >= 2.0 mm XY separation from high-speed lines,
+         and crystal load-cap DNP enforcement with C91749 (18 pF, ESR <= 100 ohm) + 1k R_d
+      3) 62.5 MHz QSPI Flash trace length (<= 30 mm), via count (<= 2), and filled GND reference zone
+      4) Sensor & Split buses: SPI1 length/vias, I2C0 400 kHz RC rise time (<= 300 ns) + pull-ups + ~INT strap,
+         and Cold Split USB-C (J2/rJ2) CC1/CC2 unconnected fail-safe
+      5) IC local decoupling capacitor pad-to-pad proximity (<= 5.0 mm)
+    """
+    waivers = V2_KNOWN_SI_WAIVERS.get(proj_name, {})
+    si_errors = []
+    si_warnings = []
+
+    segs_by_net = {}
+    len_by_net = {}
+    vias_by_net = {}
+    for t in board.GetTracks():
+        nn = t.GetNetname()
+        if t.Type() == pcbnew.PCB_VIA_T:
+            vias_by_net[nn] = vias_by_net.get(nn, 0) + 1
+        else:
+            len_by_net[nn] = len_by_net.get(nn, 0.0) + pcbnew.ToMM(t.GetLength())
+            segs_by_net.setdefault(nn, []).append(
+                (
+                    pcbnew.ToMM(t.GetStart().x),
+                    pcbnew.ToMM(t.GetStart().y),
+                    pcbnew.ToMM(t.GetEnd().x),
+                    pcbnew.ToMM(t.GetEnd().y),
+                    pcbnew.ToMM(t.GetWidth()),
+                )
+            )
+
+    fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
+
+    def _check_max(metric_desc: str, val: float, strict_lim: float, waiver_key: str, unit: str):
+        hard_lim = waivers.get(waiver_key, strict_lim)
+        if val > hard_lim + 1e-6:
+            si_errors.append(
+                f"{metric_desc}: {val:.2f} {unit} > allowed {hard_lim:.2f} {unit} (strict target <= {strict_lim:.2f} {unit})"
+            )
+        elif val > strict_lim + 1e-6:
+            si_warnings.append(
+                f"{metric_desc}: {val:.2f} {unit} > strict {strict_lim:.2f} {unit} (within v2 waiver <= {hard_lim:.2f} {unit})"
+            )
+
+    def _check_min(metric_desc: str, val: float, strict_min: float, waiver_key: str, unit: str):
+        hard_min = waivers.get(waiver_key, strict_min)
+        if val < hard_min - 1e-6:
+            si_errors.append(
+                f"{metric_desc}: {val:.2f} {unit} < allowed {hard_min:.2f} {unit} (strict target >= {strict_min:.2f} {unit})"
+            )
+        elif val < strict_min - 1e-6:
+            si_warnings.append(
+                f"{metric_desc}: {val:.2f} {unit} < strict {strict_min:.2f} {unit} (within v2 waiver >= {hard_min:.2f} {unit})"
+            )
+
+    if not is_pmw:
+        pfx = "r" if f"rU1" in fps else ""
+
+        # 1. Filled GND/GNDR copper reference plane check
+        cu_zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
+        if not cu_zones or not all(z.IsFilled() for z in cu_zones):
+            si_errors.append("Missing or unfilled GND/GNDR copper reference plane zone")
+
+        # 2. USB 2.0 Full-Speed (12 Mbps) Host differential pair
+        dp_mcu = f"Net-({pfx}U1-USB_DP)"
+        dm_mcu = f"Net-({pfx}U1-USB_DM)"
+        l_dp = len_by_net.get("/D+", 0.0) + len_by_net.get(dp_mcu, 0.0)
+        l_dm = len_by_net.get("/D-", 0.0) + len_by_net.get(dm_mcu, 0.0)
+        v_dp = vias_by_net.get("/D+", 0) + vias_by_net.get(dp_mcu, 0)
+        v_dm = vias_by_net.get("/D-", 0) + vias_by_net.get(dm_mcu, 0)
+        _check_max("USB Host max(D+, D-) length", max(l_dp, l_dm), 60.0, "usb_max_len_mm", "mm")
+        _check_max("USB Host |D+ - D-| skew", abs(l_dp - l_dm), 5.5, "usb_max_skew_mm", "mm")
+        _check_max("USB Host max vias/line", float(max(v_dp, v_dm)), 2.0, "usb_max_vias", "vias")
+
+        # 3. 12 MHz XOSC (XIN / XOUT) length, vias, high-speed separation & DNP load caps
+        xin_net = f"Net-({pfx}U1-XIN)"
+        xout_net = f"Net-({pfx}U1-XOUT)"
+        l_xin = len_by_net.get(xin_net, 0.0)
+        l_xout = len_by_net.get(xout_net, 0.0)
+        v_xosc = max(vias_by_net.get(xin_net, 0), vias_by_net.get(xout_net, 0))
+        _check_max("XOSC max(XIN, XOUT) length", max(l_xin, l_xout), 15.0, "xosc_max_len_mm", "mm")
+        _check_max("XOSC max vias/line", float(v_xosc), 0.0, "xosc_max_vias", "vias")
+
+        xosc_segs = segs_by_net.get(xin_net, []) + segs_by_net.get(xout_net, [])
+        min_hs_clr = float("inf")
+        nearest_hs = ""
+        for nn, slist in segs_by_net.items():
+            if nn.startswith("/QSPI") or nn in ("/D+", "/D-", dp_mcu, dm_mcu, "/SCLK", "/MOSI", "/MISO"):
+                for ax, ay, bx, by, w1 in xosc_segs:
+                    for cx, cy, dx, dy, w2 in slist:
+                        clr = max(0.0, _seg_seg_dist_2d(ax, ay, bx, by, cx, cy, dx, dy) - 0.5 * (w1 + w2))
+                        if clr < min_hs_clr:
+                            min_hs_clr = clr
+                            nearest_hs = nn
+        if min_hs_clr != float("inf"):
+            _check_min(f"XOSC-to-HighSpeed XY clearance ({nearest_hs})", min_hs_clr, 2.0, "xosc_min_hs_clr_mm", "mm")
+
+        for cap_ref in (f"{pfx}C1", f"{pfx}C2"):
+            if cap_ref in fps and not (fps[cap_ref].GetAttributes() & pcbnew.FP_DNP):
+                si_errors.append(f"Crystal load cap {cap_ref} MUST be DNP when pairing C91749 (18pF/100ohm) with 1k R_d")
+
+        # 4. 62.5 MHz QSPI Flash nets
+        qspi_nets = [nn for nn in len_by_net if nn.startswith("/QSPI_")]
+        if len(qspi_nets) < 6:
+            si_errors.append(f"Expected 6 /QSPI_* nets, found {len(qspi_nets)}")
+        else:
+            _check_max("QSPI max trace length", max(len_by_net[n] for n in qspi_nets), 30.0, "qspi_max_len_mm", "mm")
+            _check_max("QSPI max vias/line", float(max(vias_by_net.get(n, 0) for n in qspi_nets)), 2.0, "qspi_max_vias", "vias")
+
+        # 5. Cold Split USB-C (J2 / rJ2) CC1/CC2 fail-safe & Right Sensor Buses (SPI1 / I2C0)
+        split_j = fps.get(f"{pfx}J2")
+        if split_j is not None:
+            for pad in split_j.Pads():
+                if pad.GetNumber() in ("A5", "B5") and not pad.GetNetname().startswith("unconnected-"):
+                    si_errors.append(f"Split USB-C {pfx}J2 pad {pad.GetNumber()} ({pad.GetNetname()}) must remain NC for PD cold-socket safety")
+
+        if pfx == "r":
+            for spi_net in ("/SCLK", "/MOSI", "/MISO", "/NCS"):
+                _check_max(f"SPI1 {spi_net} length", len_by_net.get(spi_net, 0.0), 45.0, "spi_max_len_mm", "mm")
+                _check_max(f"SPI1 {spi_net} vias", float(vias_by_net.get(spi_net, 0)), 2.0, "spi_max_vias", "vias")
+
+            for pu_ref in ("rR11", "rR12", "rR13"):
+                if pu_ref not in fps or (fps[pu_ref].GetAttributes() & pcbnew.FP_DNP):
+                    si_errors.append(f"Wheel I2C0/INT resistor {pu_ref} missing or marked DNP")
+            max_i2c_mm = max(len_by_net.get("/WHEEL_SDA", 0.0), len_by_net.get("/WHEEL_SCL", 0.0))
+            est_c_pf = 0.12 * max_i2c_mm + 10.0  # ~0.12 pF/mm microstrip + ~10 pF RP2040+TMAG5273 pin capacitance
+            est_tr_ns = 0.8473 * 4.7 * est_c_pf  # t_r (10%..90%) = ln(9) * R_pu(kOhm) * C(pF) [ns]
+            if est_tr_ns > 300.0:
+                si_errors.append(f"Wheel I2C0 400 kHz estimated rise time {est_tr_ns:.1f} ns > 300.0 ns Fast-Mode spec")
+
+    # 6. IC local decoupling capacitor proximity check
+    cap_fps = [
+        fp
+        for fp in board.GetFootprints()
+        if (fp.GetReference().startswith("C") or fp.GetReference().startswith("rC"))
+        and not (fp.GetAttributes() & pcbnew.FP_DNP)
+    ]
+    target_ics = ("U1", "U2") if is_pmw else tuple(r for r in ("U1", "U2", "U4", "rU1", "rU2", "rU4", "rU6") if r in fps)
+    for ic_ref in target_ics:
+        ic_fp = fps.get(ic_ref)
+        if ic_fp is None:
+            continue
+        pwr_pads = [
+            p
+            for p in ic_fp.Pads()
+            if any(k in p.GetNetname() for k in ("+3V3", "+1V1", "VBUS", "+5V", "VDD", "1.8V"))
+        ]
+        best_d = float("inf")
+        for p in pwr_pads:
+            px, py = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
+            pnet = p.GetNetname()
+            for cf in cap_fps:
+                for cp in cf.Pads():
+                    if cp.GetNetname() == pnet:
+                        d = math.hypot(px - pcbnew.ToMM(cp.GetPosition().x), py - pcbnew.ToMM(cp.GetPosition().y))
+                        if d < best_d:
+                            best_d = d
+        if best_d != float("inf"):
+            _check_max(f"IC {ic_ref} decoupling distance", best_d, 5.0, "decap_max_dist_mm", "mm")
+
+    for wmsg in si_warnings:
+        print(f"  [SI WARN v2-erratum] [{proj_name}] {wmsg}")
+    assert not si_errors, (
+        f"[{proj_name}] PCB Routing & Signal-Integrity (SI) check FAILED ({len(si_errors)} error(s)):\n  - "
+        + "\n  - ".join(si_errors)
+    )
+
+
 def verify_jlcpcb_preflight(
     pcb_path: str,
     proj_name: str,
@@ -596,6 +814,8 @@ def verify_jlcpcb_preflight(
         verify_pcb_3d_step_models(board, pcb_path, proj_name, is_pmw=is_pmw, is_panel=is_panel)
         verify_screw_hole_copper_keepouts(board, proj_name, is_pmw=is_pmw, is_panel=is_panel)
         verify_zero_via_in_pad(board, proj_name)
+        if not is_panel:
+            verify_pcb_routing_and_si(board, proj_name, is_pmw=is_pmw)
     if is_panel:
         verify_panel_mousebite_clearances(board, proj_name, min_clr_mm=0.48)
 
