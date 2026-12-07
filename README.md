@@ -71,9 +71,13 @@
 | **テンティング角度** | ・標準（ケース単体 / スタンド収納時）: **`11.80°`** ビルトインテンティング<br>・底面埋め込み折りたたみスタンド展開時（任意）: **約 `24°`（1段目）／ 約 `34°`（2段目）** |
 | **トラックボール（右手親指）** | **直径 `⌀25.0 mm` 光学式**（`800 CPI` / `1000 Hz` ポーリング、3点セラミック球支持、素手着脱可能な 3本爪スナップ保持） |
 | **スクロールホイール（右手内側）** | **外径 `⌀22.0 mm × 幅 4.65 mm` 炭素鋼フライホイール**（質量 `13.20 g`、1周 **24ノッチ** 非接触磁気ラチェット［無段階強弱調整可］、長時間慣性フリースピン・指触れ即停止、静音ミドルクリック対応） |
-| **接続インターフェース** | ・**PC接続**: 左右どちらでも接続可能な北面 USB Type-C（マスター自動認識）<br>・**左右間接続**: 内側側面 USB Type-C（パッシブ USB 2.0 C-to-C ケーブル使用、PC/充電器誤挿し保護付） |
+| **接続インターフェース** | ・**PC接続**: **左手北面 USB Type-C（`J1`：左手マスター標準）** ※ファームウェア書き込み時は左右各ポート単独接続可<br>・**左右間接続**: 内側側面 USB Type-C（E-Marker 非搭載のパッシブ USB 2.0 C-to-C ケーブル使用、PC/充電器誤挿し保護付） |
 | **LED ライティング** | 各キー独立 RGB バックライト（計 39灯、QMK RGB Matrix 対応） |
 | **キャリングボックス（任意）** | 外寸 **`140.20 × 110.44 × 80.25 mm`**（上下リバーシブル 6面フルカバー直方体、トラックボール・折りたたみスタンド・高さ `≤ 3.0 mm` ゴム足・USB-C マグネット端子を装着したまま収納可能） |
+
+> [!WARNING]
+> **既知の不具合・制限事項（`v2` 基板における右手マスター接続時の不安定挙動）**
+> 現行リビジョン（`v2`：`v1.1` 基板銅箔パターン共通・水晶負荷コンデンサ `C1, C2, rC1, rC2` 未実装版）では、右メイン基板内の PC 側 USB `D+/D-` 長配線（約 `220 mm`）および周辺配線結合の影響により、**右手北面ポート（`rJ1`）を PC に直結して右手マスター運用した場合、キー入力やトラックボールが数秒間詰まる不安定挙動** が発生します。通常使用時は必ず **左手北面ポート（`J1`）を PC へ接続（左手マスター運用）** してください。
 
 ---
 
@@ -135,7 +139,7 @@ Eucalyn 系をベースにした 40入力レイアウトに、右手内側のマ
 | **基板・プレート・ケース・ホイール・ドキュメント・スクリプト**<br>(`pcbs/`, `plates/`, `cases/`, `docs/`, `scripts/`) | **[foostan/crkbd](https://github.com/foostan/crkbd)**<br>(`foostan` / Kosuke Adachi) | **[MIT License](./LICENSE_MIT)** ＆<br>**[CC BY 4.0](./LICENSE_CC)** | `2026-10`〜`2026-11`: Corne v4 をベースに 39キー＋中クリック配列化、右手 25mm トラックボール（低プロファイル分離サブ基板）＆アンダープレート パッシブ磁気慣性ホイール（`45# Steel` ローター＋オンボード `TMAG5273`）統合、KiCad 10.0 対応、ヒートセット密閉テンティングケース・キャリングボックス新規設計 |
 | **KiCad カスタムライブラリ**<br>(`pcbs/common/kbd/` 内 `kbd.*`) | **[foostan/kbd](https://github.com/foostan/kbd)**<br>(`foostan`) | **[MIT License](./pcbs/common/kbd/LICENSE)** | `2026-10`: 未使用定義の整理、KiCad 10.0 標準シンボル整合、`YS-SK6812MINI-E` Pin 2 (`DOUT`) 電気属性修正、`Kailh_Square_Silent_6.2x6.2mm` 追加、相対 3Dモデルパス化 |
 | **PMW3360 シンボル・フットプリント**<br>(`pmw3360_pcb.kicad_sym`, `PMW3360DM-T2QU_16Pin.kicad_mod`) | **[siderakb/pmw3360-pcb](https://github.com/siderakb/pmw3360-pcb)**<br>(`siderakb` / `ziteh`) | **[CERN-OHL-P v2](./LICENSE_CERN_OHL_P_V2)** | `2026-10`: 未使用の `TXS0108E-QPWRQ1` シンボル削除、`PMW3360DM-T2QU` Pin 3 (`VDDPIX`) を `power_out` へ修正、KiCad 10.0 スルーホールパッド層補完、専用サブ基板 `curcur40-pmw3360` へ統合 |
-| **ファームウェア (`kbd_firmware/`)**<br>(`kbd_firmware/keyboards/curcur40/`) | **[foostan/kbd_firmware](https://github.com/foostan/kbd_firmware)**<br>**[QMK](https://github.com/qmk/qmk_firmware)** / **[Vial-QMK](https://github.com/vial-kb/vial-qmk)** | **GPL-2.0-or-later** | `2026-10`〜`2026-11`: 40入力マトリクス、`I2C0` `TMAG5273`/`TLV493D-A1B6` 3Dホール慣性ホイール駆動 ＆ `SPI1` `PMW3360` 2D慣性ドラッグスクロール複合ポインティングドライバへ改変 |
+| **ファームウェア (`kbd_firmware/`)**<br>(`kbd_firmware/keyboards/curcur40/`) | **[foostan/kbd_firmware](https://github.com/foostan/kbd_firmware)**<br>**[QMK](https://github.com/qmk/qmk_firmware)** / **[Vial-QMK](https://github.com/vial-kb/vial-qmk)** | **GPL-2.0-or-later** | `2026-10`〜`2026-12`: 40入力マトリクス、RP2040 半二重 PIO シリアルドライバ（`115.2 kbps` Push-Pull TX / Hi-Z RX）＆ 1:1 ロスレス分割ポインティング、`I2C0` `TMAG5273`/`TLV493D-A1B6` 3Dホール慣性ホイール駆動 ＆ `SPI1` `PMW3360` 2D慣性ドラッグスクロール複合ポインティングドライバへ改変 |
 
 ---
 
