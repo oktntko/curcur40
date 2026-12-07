@@ -617,7 +617,17 @@ def verify_jlcpcb_preflight(
             bom_refs.update(refs)
         cpl_refs = {row[0] for row in cpl_rows}
         assert bom_refs == cpl_refs, f"[{proj_name}] BOM/CPL mismatch: {bom_refs ^ cpl_refs}"
-        forbidden_dnp = {"J4", "rJ4", "rEXSW1", "U1" if is_pmw else "", "JP1"}
+        forbidden_dnp = {
+            "J4",
+            "rJ4",
+            "rEXSW1",
+            "C1" if not is_pmw else "",
+            "C2" if not is_pmw else "",
+            "rC1",
+            "rC2",
+            "U1" if is_pmw else "",
+            "JP1",
+        }
         if extra_forbidden_refs:
             forbidden_dnp |= set(extra_forbidden_refs)
         assert not (bom_refs & forbidden_dnp), f"[{proj_name}] DNP/THT ref found in BOM/CPL: {bom_refs & forbidden_dnp}"
@@ -1110,7 +1120,7 @@ def build_and_export_panel_3in1():
 
     for lyr, mir in [(pcbnew.F_SilkS, False), (pcbnew.B_SilkS, True)]:
         txt = pcbnew.PCB_TEXT(panel)
-        txt.SetText("curcur40 v1.1 3-in-1 PCBA Panel (Left + Right + PMW3360)")
+        txt.SetText("curcur40 v2 3-in-1 PCBA Panel (Left + Right + PMW3360)")
         txt.SetLayer(lyr)
         txt.SetPosition(_v2i_mm(w_pan / 2.0, 2.50))
         txt.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.2), pcbnew.FromMM(1.2)))

@@ -518,7 +518,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "curcur40-panel-3in1.kicad_pro",
+    "filename": "curcur40-left.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -711,12 +711,7 @@
     "used_designators": "",
     "variants": []
   },
-  "sheets": [
-    [
-      "5d636ecb-124e-4eb3-8682-4273aa9c70aa",
-      "curcur40-left"
-    ]
-  ],
+  "sheets": [],
   "text_variables": {},
   "tuning_profiles": {
     "meta": {

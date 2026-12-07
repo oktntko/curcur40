@@ -225,7 +225,16 @@ def min_surface_clearance(solids_list, target_solid) -> float:
     ordered = sorted(solids_list, key=lambda s: -abs(s.bounding_box().center().X))
     for s in ordered:
         sb = s.bounding_box()
-        cand_tfaces = [fw for fw, fb in target_faces if _aabb_min_dist(sb, fb) < best]
+        if math.isinf(best) and target_faces:
+            fw_seed = min(target_faces, key=lambda tf: _aabb_min_dist(sb, tf[1]))[0]
+            cmp_seed_s = TopoDS_Compound()
+            builder.MakeCompound(cmp_seed_s)
+            for sf in s.faces():
+                builder.Add(cmp_seed_s, sf.wrapped)
+            dss_seed = BRepExtrema_DistShapeShape(cmp_seed_s, fw_seed)
+            if dss_seed.IsDone() and dss_seed.NbSolution() > 0:
+                best = min(best, dss_seed.Value())
+        cand_tfaces = [fw for fw, fb in target_faces if _aabb_min_dist(sb, fb) <= best + 1e-6]
         if not cand_tfaces:
             continue
         cmp_s = TopoDS_Compound()
@@ -1204,6 +1213,7 @@ def main(export_only: bool = False):
     verify_case_wall_thickness_and_gaps(right_case, is_right=True)
     verify_cup_wall_thickness_and_gaps(cup_local.solids()[0])
     _check_timeout("before_clearances")
+    print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Minimum Surface Clearances Verification ---", flush=True)
 
     clr_j1_case = min(closest_points(s, right_case).distance for s in j1_solids)
     clr_rj3_case = min(closest_points(s, right_case).distance for s in rj3_solids)
@@ -1300,7 +1310,7 @@ def main(export_only: bool = False):
                 f"{clr_desc} clearance NG: {clr_val:.4f} mm < req {clr_req:.2f} mm"
             )
 
-    print("\n--- Full-Assembly 6-DOF Retention Verification (Switch-Retained Plate + Boss-Clamped PCBs) ---")
+    print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Full-Assembly 6-DOF Retention Verification (Switch-Retained Plate + Boss-Clamped PCBs) ---", flush=True)
     verify_6dof_constraints()
     for part, anchors, d_xy, d_z, lock_desc in (
         (left_plate, left_switches, 0.15, 0.05, "21x Kailh Choc V2 switch snap-fit"),
@@ -1324,7 +1334,7 @@ def main(export_only: bool = False):
                 verification_failures.append(
                     f"[6-DOF FAIL] {part.label} NOT mechanically locked along {axis_tag}!"
                 )
-        print(f"  [PASS] {part.label}: mechanically locked in ±X, ±Y, ±Z by {lock_desc}")
+        print(f"  [PASS] {part.label}: mechanically locked in ±X, ±Y, ±Z by {lock_desc}", flush=True)
 
     assert not verification_failures, (
         f"\n[ASSEMBLY VERIFICATION NG] {len(verification_failures)} check(s) failed "

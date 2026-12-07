@@ -13363,7 +13363,7 @@
 			)
 		)
 		(path "/746d0988-da02-4a96-836b-0206524bb8e4")
-		(attr smd)
+		(attr smd exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.107836 -0.36)
@@ -17621,7 +17621,7 @@
 			)
 		)
 		(path "/048a77b6-b4df-4fc1-93e7-e5d177b09659")
-		(attr smd)
+		(attr smd exclude_from_pos_files exclude_from_bom dnp)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -0.107836 0.36)

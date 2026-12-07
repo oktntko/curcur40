@@ -1,5 +1,4 @@
 Designator,Val,Package,Mid X,Mid Y,Rotation,Layer
-rC1,27p,C_0402_1005Metric,-107.0145,37.1,0.0,bottom
 rC10,100n,C_0402_1005Metric,-86.3845,43.5,90.0,bottom
 rC11,10u,C_0402_1005Metric,-153.9645,38.25,0.0,bottom
 rC12,100n,C_0402_1005Metric,-86.3845,45.8,90.0,bottom
@@ -9,7 +8,6 @@ rC15,100n,C_0402_1005Metric,-86.3845,52.7,90.0,bottom
 rC16,1u,C_0402_1005Metric,-153.9645,35.05,0.0,bottom
 rC17,1u,C_0402_1005Metric,-156.0145,49.25,90.0,bottom
 rC18,100n,C_0402_1005Metric,-141.8845,89.3,0.0,bottom
-rC2,27p,C_0402_1005Metric,-107.0145,42.55,0.0,bottom
 rC3,100n,C_0402_1005Metric,-86.3845,38.8,90.0,bottom
 rC4,100n,C_0402_1005Metric,-86.3845,41.1,90.0,bottom
 rC5,1u,C_0402_1005Metric,-86.3845,36.5,90.0,bottom
