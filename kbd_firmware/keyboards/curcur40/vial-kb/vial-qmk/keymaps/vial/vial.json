@@ -24,6 +24,21 @@
             "name": "Wheel Horizontal Hold",
             "title": "Hold to Convert Passive Magnetic Inertia Wheel Rotation to Horizontal Scroll",
             "shortName": "WHL_HRZ"
+        },
+        {
+            "name": "Auto Mouse Toggle",
+            "title": "Toggle Auto-Mouse Layer (Layer 4) ON/OFF (saved to EEPROM)",
+            "shortName": "AML_TOG"
+        },
+        {
+            "name": "Auto Mouse +100ms",
+            "title": "Increase Auto-Mouse Layer Timeout by +100ms (150..2500ms, saved to EEPROM)",
+            "shortName": "AML_INC"
+        },
+        {
+            "name": "Auto Mouse -100ms",
+            "title": "Decrease Auto-Mouse Layer Timeout by -100ms (150..2500ms, saved to EEPROM)",
+            "shortName": "AML_DEC"
         }
     ],
     "layouts": {

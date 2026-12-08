@@ -6,14 +6,17 @@
 #include QMK_KEYBOARD_H
 
 /*
- * curcur40 Custom Keycodes (mapped to QK_KB_0..3 = 0x7E00..0x7E03 for full
- * compatibility across QMK, VIA USER00..03, and Vial customKeycodes).
+ * curcur40 Custom Keycodes (mapped to QK_KB_0..6 = 0x7E00..0x7E06 for full
+ * compatibility across QMK, VIA USER00..06, and Vial customKeycodes).
  */
 enum curcur40_keycodes {
     SCRL_MO = QK_KB_0, // Hold: 2D trackball inertia high-speed drag-scroll (release brakes & restores cursor)
     SCRL_TG = QK_KB_1, // Toggle: hands-free 2D trackball inertia high-speed drag-scroll
     SCRL_SL = QK_KB_2, // Hold: precision slow 2D trackball drag-scroll (inertia disabled)
     WHL_HRZ = QK_KB_3, // Hold: convert passive magnetic inertia wheel rotation to horizontal scroll
+    AML_TOG = QK_KB_4, // Toggle: enable/disable Auto-Mouse Layer (Layer 4), persisted in EEPROM
+    AML_INC = QK_KB_5, // Adjust: increase Auto-Mouse Layer timeout by +100 ms (up to 2500 ms), persisted
+    AML_DEC = QK_KB_6, // Adjust: decrease Auto-Mouse Layer timeout by -100 ms (down to 150 ms), persisted
 };
 
 /* =========================================================================
@@ -67,15 +70,13 @@ enum curcur40_keycodes {
 
 /* =========================================================================
  * 2. PMW3360 25mm Trackball 2D Inertia Drag-Scroll (Kinetic Flick & Brake)
- *    - Activated by holding SCRL_MO, toggling SCRL_TG, or entering
- *      CURCUR40_SCROLL_LAYER (Layer 3 by default).
+ *    - Activated explicitly via Vial-visible keycodes (`SCRL_MO`, `SCRL_TG`, `SCRL_SL`)
+ *      or any Vial Tap Dance (`TD(n)`) with `On Hold` set to `SCRL_MO` / `SCRL_SL`
+ *      (which resolves immediately to scroll upon the first trackball count).
  *    - Flicking and lifting the thumb launches exponential-decay coasting;
- *      touching the ball (micro-motion / reverse nudge) or releasing the
- *      scroll layer brakes immediately to zero.
+ *      touching the ball (micro-motion / reverse nudge) or releasing `SCRL_MO`
+ *      brakes immediately to zero.
  * ========================================================================= */
-#ifndef CURCUR40_SCROLL_LAYER
-#    define CURCUR40_SCROLL_LAYER 3
-#endif
 #ifndef CURCUR40_DRAGSCROLL_DIVISOR
 #    define CURCUR40_DRAGSCROLL_DIVISOR 24.0f
 #endif

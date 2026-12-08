@@ -46,7 +46,9 @@ make update-all
      - `SCRL_TG` (`QK_KB_1` / `USER01`): Toggle hands-free 2D inertia high-speed scroll.
      - `SCRL_SL` (`QK_KB_2` / `USER02`): Hold for slow precision 2D drag-scroll (inertia disabled).
      - `WHL_HRZ` (`QK_KB_3` / `USER03`): Hold to convert passive magnetic inertia wheel rotation to horizontal scroll.
-   - **Layer Activation**: Entering `CURCUR40_SCROLL_LAYER` (default Layer `3`) also enables 2D inertia scroll automatically.
+     - `AML_TOG` (`QK_KB_4` / `USER04`): Toggle Auto-Mouse Layer (`Layer 4`, default ON) and save to EEPROM.
+     - `AML_INC` / `AML_DEC` (`QK_KB_5..6` / `USER05..06`): Adjust Auto-Mouse Layer timeout by `+100 ms` / `-100 ms` (`150..2500 ms`, default `650 ms`) and save to EEPROM.
+   - **Auto-Mouse Layer & Instant Tap-Dance Scroll**: Physical trackball motion activates `Layer 4` (`650 ms` default timeout; wheel free-spin and 2D inertia coasting do not false-trigger). Any Vial `Tap Dance` (`TD(n)`) configured with `On Hold = SCRL_MO / SCRL_SL / WHL_HRZ` resolves immediately into Hold on the very first ball/wheel count (`0 ms` delay, zero cursor jump, zero tap misfire).
    - **Touch-to-Stop & Zoom Guard**: Touching the trackball (or clicking a mouse button) during inertia coasting immediately stops movement; pressing `Ctrl`/`Alt`/`GUI` during coasting cancels inertia to prevent accidental OS zoom.
    - Tuning parameters can be overridden in `rev1/config.h` (see `rev1/curcur40_scroll.h`).
 3. **v2 Split Serial Driver & Host Connection Notes (`rev1/curcur40_serial_rp2040.c`)**:

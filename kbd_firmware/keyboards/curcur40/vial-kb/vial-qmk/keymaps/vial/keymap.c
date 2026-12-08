@@ -76,12 +76,14 @@ void eeconfig_init_user(void) {
     }
 #    endif
 
+    vial_init();
+
 #    ifdef QMK_SETTINGS
-    uint8_t enabled = 1;
+    uint8_t  enabled = 1;
+    uint16_t zero16  = 0;
     qmk_settings_set(22, &enabled, sizeof(enabled)); /* Permissive Hold */
     qmk_settings_set(23, &enabled, sizeof(enabled)); /* Hold On Other Key Press */
+    qmk_settings_set(25, &zero16, sizeof(zero16));   /* Quick Tap Term = 0 ms */
 #    endif
-
-    vial_init();
 }
 #endif

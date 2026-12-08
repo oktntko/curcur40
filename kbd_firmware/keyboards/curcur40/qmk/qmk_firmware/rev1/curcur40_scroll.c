@@ -3,13 +3,24 @@
 
 #include "curcur40_scroll.h"
 #include "drivers/sensors/pmw33xx_common.h"
+#include "eeconfig.h"
 #include "gpio.h"
 #include "i2c_master.h"
 #include "pointing_device.h"
 #include "split_util.h"
 #include "timer.h"
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+#    include "pointing_device_auto_mouse.h"
+#endif
 #ifdef RGB_MATRIX_ENABLE
 #    include "rgb_matrix.h"
+#endif
+#ifdef VIAL_ENABLE
+#    include "vial.h"
+#    include "dynamic_keymap.h"
+#endif
+#ifdef QMK_SETTINGS
+#    include "qmk_settings.h"
 #endif
 
 /* -------------------------------------------------------------------------
@@ -673,12 +684,23 @@ void pointing_device_driver_set_cpi(uint16_t cpi) {
 }
 
 /* -------------------------------------------------------------------------
- * 2. PMW3360 Trackball 2D Inertia Drag-Scroll & Wheel Axis State (Master)
+ * 2. PMW3360 Trackball 2D Inertia Drag-Scroll, Auto-Mouse & Tap-Dance State
  * ------------------------------------------------------------------------- */
+#define CURCUR40_EECONFIG_MAGIC_MASK 0xFFFFF000UL
+#define CURCUR40_EECONFIG_MAGIC_VAL  0x43521000UL
+#define CURCUR40_EECONFIG_AML_EN_BIT (1UL << 11)
+#define CURCUR40_EECONFIG_AML_T_MASK 0x000007FFUL
+#define CURCUR40_AML_MIN_MS          150U
+#define CURCUR40_AML_MAX_MS          2500U
+#define CURCUR40_AML_STEP_MS         100U
+
 static bool     scroll_mo_held       = false;
+static bool     td_scroll_mo_held    = false;
 static bool     scroll_tg_active     = false;
 static bool     scroll_sl_held       = false;
+static bool     td_scroll_sl_held    = false;
 static bool     wheel_horiz_held     = false;
+static bool     td_wheel_horiz_held  = false;
 static bool     prev_scroll_active   = false;
 static bool     motion_seen          = false;
 static bool     is_coasting          = false;
@@ -691,6 +713,30 @@ static float    ema_vel_v            = 0.0f;
 static float    ema_vel_h            = 0.0f;
 static float    inertia_vel_v        = 0.0f;
 static float    inertia_vel_h        = 0.0f;
+
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+static int16_t  s_aml_accum_x        = 0;
+static int16_t  s_aml_accum_y        = 0;
+static uint16_t s_aml_last_ball_ms   = 0;
+static bool     s_aml_cfg_enabled    = true;
+static uint16_t s_aml_cfg_timeout_ms = AUTO_MOUSE_TIME;
+#endif
+
+#ifdef VIAL_TAP_DANCE_ENABLE
+void vial_keycode_tap(uint16_t keycode);
+
+typedef struct {
+    bool     active;
+    bool     held_resolved;
+    uint8_t  td_idx;
+    uint16_t on_tap;
+    uint16_t on_hold;
+    uint16_t term_ms;
+    uint16_t press_ms;
+} curcur40_td_scroll_t;
+
+static curcur40_td_scroll_t s_td_scroll = {false, false, 0, KC_NO, KC_NO, TAPPING_TERM, 0};
+#endif
 
 static void curcur40_stop_coasting(void) {
     inertia_vel_v = 0.0f;
@@ -708,20 +754,221 @@ static void curcur40_reset_scroll_state(void) {
 }
 
 static inline bool curcur40_is_inertia_mode(void) {
-    return scroll_mo_held || scroll_tg_active || layer_state_is(CURCUR40_SCROLL_LAYER);
+    return scroll_mo_held || td_scroll_mo_held || scroll_tg_active;
+}
+
+static inline bool curcur40_is_prec_mode(void) {
+    return scroll_sl_held || td_scroll_sl_held;
+}
+
+static inline bool curcur40_is_wheel_horiz(void) {
+    return wheel_horiz_held || td_wheel_horiz_held;
 }
 
 static inline bool curcur40_is_scroll_active(void) {
-    return curcur40_is_inertia_mode() || scroll_sl_held;
+    return curcur40_is_inertia_mode() || curcur40_is_prec_mode();
 }
+
+static inline bool curcur40_is_scroll_hold_keycode(uint16_t kc) {
+    return kc == SCRL_MO || kc == SCRL_SL || kc == WHL_HRZ;
+}
+
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+static void curcur40_save_aml_eeconfig(void) {
+    uint32_t ticks10 = (uint32_t)(s_aml_cfg_timeout_ms / 10U);
+    if (ticks10 > CURCUR40_EECONFIG_AML_T_MASK) {
+        ticks10 = CURCUR40_EECONFIG_AML_T_MASK;
+    }
+    uint32_t raw = CURCUR40_EECONFIG_MAGIC_VAL | ticks10;
+    if (s_aml_cfg_enabled) {
+        raw |= CURCUR40_EECONFIG_AML_EN_BIT;
+    }
+    eeconfig_update_kb(raw);
+}
+
+static void curcur40_apply_aml_runtime(void) {
+    set_auto_mouse_layer(AUTO_MOUSE_DEFAULT_LAYER);
+    set_auto_mouse_timeout(s_aml_cfg_timeout_ms);
+    if (!s_aml_cfg_enabled) {
+        auto_mouse_layer_off();
+    }
+    set_auto_mouse_enable(s_aml_cfg_enabled);
+}
+#endif
+
+static void curcur40_sync_persistent_defaults(void) {
+    uint32_t raw = eeconfig_read_kb();
+    if ((raw & CURCUR40_EECONFIG_MAGIC_MASK) != CURCUR40_EECONFIG_MAGIC_VAL) {
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+        s_aml_cfg_enabled    = true;
+        s_aml_cfg_timeout_ms = AUTO_MOUSE_TIME;
+        curcur40_save_aml_eeconfig();
+#else
+        eeconfig_update_kb(CURCUR40_EECONFIG_MAGIC_VAL);
+#endif
+#if defined(VIAL_ENABLE) && defined(QMK_SETTINGS)
+        /* Apply recommended Tap-Hold defaults once after Vial EEPROM initialization */
+        uint8_t  one    = 1;
+        uint16_t zero16 = 0;
+        qmk_settings_set(22, &one, sizeof(one));       /* Permissive Hold = ON */
+        qmk_settings_set(23, &one, sizeof(one));       /* Hold On Other Key Press = ON */
+        qmk_settings_set(25, &zero16, sizeof(zero16)); /* Quick Tap Term = 0 ms */
+#endif
+    } else {
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+        s_aml_cfg_enabled = ((raw & CURCUR40_EECONFIG_AML_EN_BIT) != 0UL);
+        uint16_t t_ms     = (uint16_t)((raw & CURCUR40_EECONFIG_AML_T_MASK) * 10UL);
+        if (t_ms < CURCUR40_AML_MIN_MS || t_ms > CURCUR40_AML_MAX_MS) {
+            t_ms = AUTO_MOUSE_TIME;
+        }
+        s_aml_cfg_timeout_ms = t_ms;
+#endif
+    }
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    curcur40_apply_aml_runtime();
+#endif
+}
+
+#ifdef VIAL_TAP_DANCE_ENABLE
+static void curcur40_apply_td_hold(uint16_t hold_kc, bool pressed) {
+    switch (hold_kc) {
+        case SCRL_MO:
+            td_scroll_mo_held = pressed;
+            if (!curcur40_is_scroll_active()) {
+                curcur40_reset_scroll_state();
+            }
+            break;
+        case SCRL_SL:
+            td_scroll_sl_held = pressed;
+            curcur40_stop_coasting();
+            if (!curcur40_is_scroll_active()) {
+                curcur40_reset_scroll_state();
+            }
+            break;
+        case WHL_HRZ:
+            td_wheel_horiz_held = pressed;
+            break;
+        default:
+            break;
+    }
+}
+
+static void curcur40_emit_td_tap(uint16_t tap_kc) {
+    if (tap_kc == KC_NO) {
+        return;
+    }
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    if (!IS_MOUSEKEY(tap_kc) && !curcur40_is_scroll_hold_keycode(tap_kc) && tap_kc != SCRL_TG) {
+        auto_mouse_reset_trigger(true);
+        auto_mouse_reset_trigger(false);
+    }
+#endif
+    vial_keycode_tap(tap_kc);
+}
+
+static bool curcur40_lookup_scroll_td(uint8_t idx, vial_tap_dance_entry_t *out) {
+    if (idx >= VIAL_TAP_DANCE_ENTRIES) {
+        return false;
+    }
+    if (dynamic_keymap_get_tap_dance(idx, out) != 0) {
+        return false;
+    }
+    return curcur40_is_scroll_hold_keycode(out->on_hold) && out->on_double_tap == KC_NO && out->on_tap_hold == KC_NO;
+}
+#endif
 
 /* -------------------------------------------------------------------------
  * QMK Keyboard-Level Hooks (always chain to *_user)
  * ------------------------------------------------------------------------- */
+void pointing_device_init_kb(void) {
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    curcur40_apply_aml_runtime();
+#endif
+    pointing_device_init_user();
+}
+
+void keyboard_post_init_kb(void) {
+    curcur40_sync_persistent_defaults();
+    keyboard_post_init_user();
+}
+
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+bool auto_mouse_activation(report_mouse_t mouse_report) {
+    (void)mouse_report;
+    if (s_aml_accum_x != 0 || s_aml_accum_y != 0) {
+        if (timer_elapsed(s_aml_last_ball_ms) > 80U) {
+            s_aml_accum_x = 0;
+            s_aml_accum_y = 0;
+        }
+    }
+    const int32_t l1   = (int32_t)abs_i16(s_aml_accum_x) + (int32_t)abs_i16(s_aml_accum_y);
+    const bool    trig = layer_state_is(AUTO_MOUSE_TARGET_LAYER) ? (l1 > 0) : (l1 >= AUTO_MOUSE_THRESHOLD);
+    if (trig) {
+        s_aml_accum_x = 0;
+        s_aml_accum_y = 0;
+    }
+    return trig;
+}
+
+bool is_mouse_record_kb(uint16_t keycode, keyrecord_t *record) {
+    switch (keycode) {
+        case SCRL_MO:
+        case SCRL_TG:
+        case SCRL_SL:
+        case WHL_HRZ:
+        case AML_TOG:
+        case AML_INC:
+        case AML_DEC:
+            return true;
+#ifdef VIAL_TAP_DANCE_ENABLE
+        case QK_TAP_DANCE ... QK_TAP_DANCE_MAX: {
+            vial_tap_dance_entry_t td;
+            uint8_t                idx = (uint8_t)(keycode - QK_TAP_DANCE);
+            if (idx < VIAL_TAP_DANCE_ENTRIES && dynamic_keymap_get_tap_dance(idx, &td) == 0) {
+                if (curcur40_is_scroll_hold_keycode(td.on_hold) || IS_MOUSEKEY(td.on_hold) || IS_MOUSEKEY(td.on_tap)) {
+                    return true;
+                }
+            }
+            break;
+        }
+#endif
+        default:
+            break;
+    }
+    return is_mouse_record_user(keycode, record);
+}
+#endif
+
 bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
+#ifdef VIAL_TAP_DANCE_ENABLE
+    /* If a pending Scroll Tap-Dance key is awaiting Tap/Hold decision and ANOTHER key is pressed: */
+    if (s_td_scroll.active && !s_td_scroll.held_resolved && record->event.pressed) {
+        const bool is_same_td = (keycode >= QK_TAP_DANCE && keycode <= QK_TAP_DANCE_MAX &&
+                                 (uint8_t)(keycode - QK_TAP_DANCE) == s_td_scroll.td_idx);
+        if (!is_same_td) {
+            if (timer_elapsed(s_td_scroll.press_ms) >= s_td_scroll.term_ms ||
+                IS_MOUSEKEY(keycode) || curcur40_is_scroll_hold_keycode(keycode) || keycode == SCRL_TG) {
+                s_td_scroll.held_resolved = true;
+                curcur40_apply_td_hold(s_td_scroll.on_hold, true);
+            } else {
+                uint16_t tap_kc    = s_td_scroll.on_tap;
+                s_td_scroll.active = false;
+                curcur40_emit_td_tap(tap_kc);
+            }
+        }
+    }
+#endif
+
     if (!process_record_user(keycode, record)) {
         return false;
     }
+
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    if (record->event.pressed && !is_mouse_record_kb(keycode, record) && !IS_MOUSEKEY(keycode)) {
+        s_aml_accum_x = 0;
+        s_aml_accum_y = 0;
+    }
+#endif
 
     switch (keycode) {
         case SCRL_MO:
@@ -752,6 +999,75 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
             wheel_horiz_held = record->event.pressed;
             return false;
 
+        case AML_TOG:
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+            if (record->event.pressed) {
+                s_aml_cfg_enabled = !s_aml_cfg_enabled;
+                curcur40_apply_aml_runtime();
+                curcur40_save_aml_eeconfig();
+            }
+#endif
+            return false;
+
+        case AML_INC:
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+            if (record->event.pressed) {
+                uint16_t next = (uint16_t)(s_aml_cfg_timeout_ms + CURCUR40_AML_STEP_MS);
+                s_aml_cfg_timeout_ms = (next > CURCUR40_AML_MAX_MS) ? CURCUR40_AML_MAX_MS : next;
+                curcur40_apply_aml_runtime();
+                curcur40_save_aml_eeconfig();
+            }
+#endif
+            return false;
+
+        case AML_DEC:
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+            if (record->event.pressed) {
+                s_aml_cfg_timeout_ms = (s_aml_cfg_timeout_ms > (CURCUR40_AML_MIN_MS + CURCUR40_AML_STEP_MS))
+                                           ? (uint16_t)(s_aml_cfg_timeout_ms - CURCUR40_AML_STEP_MS)
+                                           : CURCUR40_AML_MIN_MS;
+                curcur40_apply_aml_runtime();
+                curcur40_save_aml_eeconfig();
+            }
+#endif
+            return false;
+
+#ifdef VIAL_TAP_DANCE_ENABLE
+        case QK_TAP_DANCE ... QK_TAP_DANCE_MAX: {
+            uint8_t                idx = (uint8_t)(keycode - QK_TAP_DANCE);
+            vial_tap_dance_entry_t td;
+            if (record->event.pressed) {
+                if (curcur40_lookup_scroll_td(idx, &td)) {
+                    if (s_td_scroll.active) {
+                        if (s_td_scroll.held_resolved) {
+                            curcur40_apply_td_hold(s_td_scroll.on_hold, false);
+                        } else {
+                            curcur40_emit_td_tap(s_td_scroll.on_tap);
+                        }
+                    }
+                    s_td_scroll.active        = true;
+                    s_td_scroll.held_resolved = false;
+                    s_td_scroll.td_idx        = idx;
+                    s_td_scroll.on_tap        = td.on_tap;
+                    s_td_scroll.on_hold       = td.on_hold;
+                    s_td_scroll.term_ms       = (td.custom_tapping_term > 0U) ? td.custom_tapping_term : TAPPING_TERM;
+                    s_td_scroll.press_ms      = timer_read();
+                    return false;
+                }
+            } else if (s_td_scroll.active && s_td_scroll.td_idx == idx) {
+                curcur40_td_scroll_t done = s_td_scroll;
+                s_td_scroll.active        = false;
+                if (done.held_resolved) {
+                    curcur40_apply_td_hold(done.on_hold, false);
+                } else if (timer_elapsed(done.press_ms) < done.term_ms) {
+                    curcur40_emit_td_tap(done.on_tap);
+                }
+                return false;
+            }
+            break;
+        }
+#endif
+
         case QK_MOUSE_BUTTON_1 ... QK_MOUSE_BUTTON_8:
             /* Clicking while coasting acts as an immediate brake */
             if (record->event.pressed && is_coasting) {
@@ -768,8 +1084,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 
 layer_state_t layer_state_set_kb(layer_state_t state) {
     state = layer_state_set_user(state);
-    bool layer_scroll = ((state & ((layer_state_t)1 << CURCUR40_SCROLL_LAYER)) != 0);
-    if (!scroll_mo_held && !scroll_tg_active && !scroll_sl_held && !layer_scroll) {
+    if (!curcur40_is_scroll_active()) {
         curcur40_reset_scroll_state();
     }
     return state;
@@ -780,6 +1095,13 @@ void housekeeping_task_kb(void) {
     /* Clamp Slave RGB brightness to protect 1N4148WS series diode (D1/rD1, 150 mA continuous max) */
     if (!is_keyboard_master() && rgb_matrix_config.hsv.v > RGB_MATRIX_MAXIMUM_BRIGHTNESS) {
         rgb_matrix_config.hsv.v = RGB_MATRIX_MAXIMUM_BRIGHTNESS;
+    }
+#endif
+#ifdef VIAL_TAP_DANCE_ENABLE
+    if (s_td_scroll.active && !s_td_scroll.held_resolved &&
+        timer_elapsed(s_td_scroll.press_ms) >= s_td_scroll.term_ms) {
+        s_td_scroll.held_resolved = true;
+        curcur40_apply_td_hold(s_td_scroll.on_hold, true);
     }
 #endif
     housekeeping_task_user();
@@ -818,9 +1140,34 @@ report_mouse_t pointing_device_task_kb(report_mouse_t mouse_report) {
         }
     }
 
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    if (mouse_report.x != 0 || mouse_report.y != 0) {
+        if (timer_elapsed(s_aml_last_ball_ms) > 80U) {
+            s_aml_accum_x = 0;
+            s_aml_accum_y = 0;
+        }
+        s_aml_accum_x      = clamp_i16((int16_t)(s_aml_accum_x + (int16_t)mouse_report.x), -1000, 1000);
+        s_aml_accum_y      = clamp_i16((int16_t)(s_aml_accum_y + (int16_t)mouse_report.y), -1000, 1000);
+        s_aml_last_ball_ms = timer_read();
+    }
+#endif
+
+#ifdef VIAL_TAP_DANCE_ENABLE
+    /* Immediately resolve pending Scroll Tap-Dance into HOLD on first physical ball/wheel count (0 ms lag) */
+    if (s_td_scroll.active && !s_td_scroll.held_resolved) {
+        const bool ball_moved  = (mouse_report.x != 0 || mouse_report.y != 0) &&
+                                 (s_td_scroll.on_hold == SCRL_MO || s_td_scroll.on_hold == SCRL_SL);
+        const bool wheel_moved = (mouse_report.v != 0) && (s_td_scroll.on_hold == WHL_HRZ);
+        if (ball_moved || wheel_moved || timer_elapsed(s_td_scroll.press_ms) >= s_td_scroll.term_ms) {
+            s_td_scroll.held_resolved = true;
+            curcur40_apply_td_hold(s_td_scroll.on_hold, true);
+        }
+    }
+#endif
+
     uint32_t now          = timer_read32();
     bool     inertia_mode = curcur40_is_inertia_mode();
-    bool     prec_mode    = scroll_sl_held;
+    bool     prec_mode    = curcur40_is_prec_mode();
     bool     scroll_mode  = inertia_mode || prec_mode;
 
     if (!scroll_mode && prev_scroll_active) {
@@ -843,7 +1190,7 @@ report_mouse_t pointing_device_task_kb(report_mouse_t mouse_report) {
     mouse_report.h      = 0;
 
     if (wheel_ticks != 0) {
-        if (wheel_horiz_held) {
+        if (curcur40_is_wheel_horiz()) {
             out_h = (int16_t)(out_h + wheel_ticks);
         } else {
             out_v = (int16_t)(out_v + wheel_ticks);
