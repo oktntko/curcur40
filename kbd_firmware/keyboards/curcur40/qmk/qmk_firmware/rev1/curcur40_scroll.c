@@ -715,11 +715,13 @@ static float    inertia_vel_v        = 0.0f;
 static float    inertia_vel_h        = 0.0f;
 
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-static int16_t  s_aml_accum_x        = 0;
-static int16_t  s_aml_accum_y        = 0;
-static uint16_t s_aml_last_ball_ms   = 0;
-static bool     s_aml_cfg_enabled    = true;
-static uint16_t s_aml_cfg_timeout_ms = AUTO_MOUSE_TIME;
+static int16_t  s_aml_accum_x          = 0;
+static int16_t  s_aml_accum_y          = 0;
+static uint16_t s_aml_last_ball_ms     = 0;
+static bool     s_aml_cfg_enabled      = true;
+static uint16_t s_aml_cfg_timeout_ms   = AUTO_MOUSE_TIME;
+static uint64_t s_aml_manual_hold_mask = 0ULL;
+static uint64_t s_aml_mod_hold_mask    = 0ULL;
 #endif
 
 #ifdef VIAL_TAP_DANCE_ENABLE
@@ -728,6 +730,7 @@ void vial_keycode_tap(uint16_t keycode);
 typedef struct {
     bool     active;
     bool     held_resolved;
+    bool     from_aml;
     uint8_t  td_idx;
     uint16_t on_tap;
     uint16_t on_hold;
@@ -735,7 +738,7 @@ typedef struct {
     uint16_t press_ms;
 } curcur40_td_scroll_t;
 
-static curcur40_td_scroll_t s_td_scroll = {false, false, 0, KC_NO, KC_NO, TAPPING_TERM, 0};
+static curcur40_td_scroll_t s_td_scroll = {false, false, false, 0, KC_NO, KC_NO, TAPPING_TERM, 0};
 #endif
 
 static void curcur40_stop_coasting(void) {
@@ -790,9 +793,51 @@ static void curcur40_apply_aml_runtime(void) {
     set_auto_mouse_layer(AUTO_MOUSE_DEFAULT_LAYER);
     set_auto_mouse_timeout(s_aml_cfg_timeout_ms);
     if (!s_aml_cfg_enabled) {
+        s_aml_mod_hold_mask = 0ULL;
         auto_mouse_layer_off();
     }
     set_auto_mouse_enable(s_aml_cfg_enabled);
+}
+
+static inline bool curcur40_is_aml_configured_key(keypos_t key) {
+    if (key.row >= MATRIX_ROWS || key.col >= MATRIX_COLS) {
+        return false;
+    }
+    const uint16_t aml_kc = keymap_key_to_keycode(AUTO_MOUSE_TARGET_LAYER, key);
+    return aml_kc != KC_TRNS && aml_kc != KC_NO;
+}
+
+static inline bool curcur40_is_manual_aml_hold_kc(uint16_t keycode) {
+    const uint8_t target = AUTO_MOUSE_TARGET_LAYER;
+    if (keycode >= QK_MOMENTARY && keycode <= QK_MOMENTARY_MAX) {
+        return QK_MOMENTARY_GET_LAYER(keycode) == target;
+    }
+    if (keycode >= QK_LAYER_MOD && keycode <= QK_LAYER_MOD_MAX) {
+        return QK_LAYER_MOD_GET_LAYER(keycode) == target;
+    }
+    if (keycode >= QK_LAYER_TAP_TOGGLE && keycode <= QK_LAYER_TAP_TOGGLE_MAX) {
+        return QK_LAYER_TAP_TOGGLE_GET_LAYER(keycode) == target;
+    }
+    if (keycode >= QK_LAYER_TAP && keycode <= QK_LAYER_TAP_MAX) {
+        return QK_LAYER_TAP_GET_LAYER(keycode) == target;
+    }
+    return false;
+}
+
+static inline bool curcur40_is_manual_aml_toggle_kc(uint16_t keycode) {
+    const uint8_t target = AUTO_MOUSE_TARGET_LAYER;
+    if (keycode >= QK_TO && keycode <= QK_TO_MAX) {
+        return QK_TO_GET_LAYER(keycode) == target;
+    }
+    if (keycode >= QK_TOGGLE_LAYER && keycode <= QK_TOGGLE_LAYER_MAX) {
+        return QK_TOGGLE_LAYER_GET_LAYER(keycode) == target;
+    }
+    return false;
+}
+
+static inline bool curcur40_is_aml_skipped_mod_kc(uint16_t keycode) {
+    return (keycode >= KC_LEFT_CTRL && keycode <= KC_RIGHT_GUI) ||
+           (keycode >= QK_MODS && keycode <= QK_MODS_MAX);
 }
 #endif
 
@@ -853,15 +898,17 @@ static void curcur40_apply_td_hold(uint16_t hold_kc, bool pressed) {
     }
 }
 
-static void curcur40_emit_td_tap(uint16_t tap_kc) {
+static void curcur40_emit_td_tap(uint16_t tap_kc, bool from_aml) {
     if (tap_kc == KC_NO) {
         return;
     }
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-    if (!IS_MOUSEKEY(tap_kc) && !curcur40_is_scroll_hold_keycode(tap_kc) && tap_kc != SCRL_TG) {
+    if (!from_aml && !IS_MOUSEKEY(tap_kc) && !curcur40_is_scroll_hold_keycode(tap_kc) && tap_kc != SCRL_TG) {
         auto_mouse_reset_trigger(true);
         auto_mouse_reset_trigger(false);
     }
+#else
+    (void)from_aml;
 #endif
     vial_keycode_tap(tap_kc);
 }
@@ -911,33 +958,52 @@ bool auto_mouse_activation(report_mouse_t mouse_report) {
 }
 
 bool is_mouse_record_kb(uint16_t keycode, keyrecord_t *record) {
-    switch (keycode) {
-        case SCRL_MO:
-        case SCRL_TG:
-        case SCRL_SL:
-        case WHL_HRZ:
-        case AML_TOG:
-        case AML_INC:
-        case AML_DEC:
+    if (IS_KEYEVENT(record->event) &&
+        record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS) {
+        if (read_source_layers_cache(record->event.key) == AUTO_MOUSE_TARGET_LAYER &&
+            curcur40_is_aml_configured_key(record->event.key)) {
             return true;
-#ifdef VIAL_TAP_DANCE_ENABLE
-        case QK_TAP_DANCE ... QK_TAP_DANCE_MAX: {
-            vial_tap_dance_entry_t td;
-            uint8_t                idx = (uint8_t)(keycode - QK_TAP_DANCE);
-            if (idx < VIAL_TAP_DANCE_ENTRIES && dynamic_keymap_get_tap_dance(idx, &td) == 0) {
-                if (curcur40_is_scroll_hold_keycode(td.on_hold) || IS_MOUSEKEY(td.on_hold) || IS_MOUSEKEY(td.on_tap)) {
-                    return true;
-                }
-            }
-            break;
         }
-#endif
-        default:
-            break;
+        return is_mouse_record_user(keycode, record);
+    }
+    if (IS_COMBOEVENT(record->event) && layer_state_is(AUTO_MOUSE_TARGET_LAYER)) {
+        if (curcur40_is_scroll_hold_keycode(keycode) || keycode == SCRL_TG) {
+            return true;
+        }
     }
     return is_mouse_record_user(keycode, record);
 }
 #endif
+
+bool pre_process_record_kb(uint16_t keycode, keyrecord_t *record) {
+#ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+    if (IS_KEYEVENT(record->event) &&
+        record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS) {
+        const uint8_t  bit_idx = (uint8_t)(record->event.key.row * MATRIX_COLS + record->event.key.col);
+        const uint64_t bit     = (1ULL << bit_idx);
+        if (record->event.pressed) {
+            if (curcur40_is_manual_aml_hold_kc(keycode)) {
+                s_aml_manual_hold_mask |= bit;
+            } else if ((AUTO_MOUSE_ENABLED) &&
+                       layer_state_is(AUTO_MOUSE_TARGET_LAYER) &&
+                       !get_auto_mouse_toggle() &&
+                       s_aml_manual_hold_mask == 0ULL &&
+                       !curcur40_is_manual_aml_toggle_kc(keycode) &&
+                       keycode != AML_TOG && keycode != AML_INC && keycode != AML_DEC &&
+                       !curcur40_is_aml_configured_key(record->event.key)) {
+                /* Immediately exit Layer 4 before Tap-Hold / Combo processing on any key not configured on Layer 4 */
+                s_aml_accum_x       = 0;
+                s_aml_accum_y       = 0;
+                s_aml_mod_hold_mask = 0ULL;
+                auto_mouse_reset_trigger(true);
+            }
+        } else {
+            s_aml_manual_hold_mask &= ~bit;
+        }
+    }
+#endif
+    return pre_process_record_user(keycode, record);
+}
 
 bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
 #ifdef VIAL_TAP_DANCE_ENABLE
@@ -952,8 +1018,9 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
                 curcur40_apply_td_hold(s_td_scroll.on_hold, true);
             } else {
                 uint16_t tap_kc    = s_td_scroll.on_tap;
+                bool     from_aml  = s_td_scroll.from_aml;
                 s_td_scroll.active = false;
-                curcur40_emit_td_tap(tap_kc);
+                curcur40_emit_td_tap(tap_kc, from_aml);
             }
         }
     }
@@ -964,9 +1031,43 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     }
 
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-    if (record->event.pressed && !is_mouse_record_kb(keycode, record) && !IS_MOUSEKEY(keycode)) {
-        s_aml_accum_x = 0;
-        s_aml_accum_y = 0;
+    if ((AUTO_MOUSE_ENABLED) && IS_KEYEVENT(record->event) &&
+        record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS) {
+        const uint8_t  bit_idx  = (uint8_t)(record->event.key.row * MATRIX_COLS + record->event.key.col);
+        const uint64_t bit      = (1ULL << bit_idx);
+        const bool     from_aml = (read_source_layers_cache(record->event.key) == AUTO_MOUSE_TARGET_LAYER) &&
+                                  curcur40_is_aml_configured_key(record->event.key);
+        if (from_aml) {
+            /* Keep Layer 4 active & refresh timeout for modifiers / QK_MODS shortcuts explicitly configured on Layer 4 */
+            if (curcur40_is_aml_skipped_mod_kc(keycode)) {
+                if (record->event.pressed) {
+                    if (layer_state_is(AUTO_MOUSE_TARGET_LAYER)) {
+                        s_aml_mod_hold_mask |= bit;
+                        auto_mouse_keyevent(true);
+                    }
+                } else if ((s_aml_mod_hold_mask & bit) != 0ULL) {
+                    s_aml_mod_hold_mask &= ~bit;
+                    if (get_auto_mouse_key_tracker() > 0) {
+                        auto_mouse_keyevent(false);
+                    }
+                }
+            }
+        } else {
+            if (record->event.pressed) {
+                s_aml_accum_x = 0;
+                s_aml_accum_y = 0;
+            }
+            /* Prevent non-Layer-4 mouse buttons (e.g. Layer 0 wheel middle click left as KC_TRNS on Layer 4) from holding/activating Layer 4 */
+            if (IS_MOUSEKEY(keycode) && !get_auto_mouse_toggle() && s_aml_manual_hold_mask == 0ULL) {
+                if (record->event.pressed && get_auto_mouse_key_tracker() > 0) {
+                    set_auto_mouse_key_tracker((int8_t)(get_auto_mouse_key_tracker() - 1));
+                }
+                if (record->event.pressed && layer_state_is(AUTO_MOUSE_TARGET_LAYER)) {
+                    s_aml_mod_hold_mask = 0ULL;
+                    auto_mouse_reset_trigger(true);
+                }
+            }
+        }
     }
 #endif
 
@@ -1042,11 +1143,20 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
                         if (s_td_scroll.held_resolved) {
                             curcur40_apply_td_hold(s_td_scroll.on_hold, false);
                         } else {
-                            curcur40_emit_td_tap(s_td_scroll.on_tap);
+                            curcur40_emit_td_tap(s_td_scroll.on_tap, s_td_scroll.from_aml);
                         }
                     }
+                    bool from_aml = false;
+#    ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
+                    if (IS_KEYEVENT(record->event) &&
+                        record->event.key.row < MATRIX_ROWS && record->event.key.col < MATRIX_COLS) {
+                        from_aml = (read_source_layers_cache(record->event.key) == AUTO_MOUSE_TARGET_LAYER) &&
+                                   curcur40_is_aml_configured_key(record->event.key);
+                    }
+#    endif
                     s_td_scroll.active        = true;
                     s_td_scroll.held_resolved = false;
+                    s_td_scroll.from_aml      = from_aml;
                     s_td_scroll.td_idx        = idx;
                     s_td_scroll.on_tap        = td.on_tap;
                     s_td_scroll.on_hold       = td.on_hold;
@@ -1060,7 +1170,7 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
                 if (done.held_resolved) {
                     curcur40_apply_td_hold(done.on_hold, false);
                 } else if (timer_elapsed(done.press_ms) < done.term_ms) {
-                    curcur40_emit_td_tap(done.on_tap);
+                    curcur40_emit_td_tap(done.on_tap, done.from_aml);
                 }
                 return false;
             }
