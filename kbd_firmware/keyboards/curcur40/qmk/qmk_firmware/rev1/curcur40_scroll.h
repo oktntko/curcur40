@@ -19,6 +19,9 @@ enum curcur40_keycodes {
     AML_DEC = QK_KB_6, // Adjust: decrease Auto-Mouse Layer timeout by -100 ms (down to 150 ms), persisted
 };
 
+/* Optional keymap hook called after via_init() whenever EEPROM presets need seeding */
+void curcur40_apply_vial_presets(bool reset_keymap);
+
 /* =========================================================================
  * 1. Under-Plate 3D Hall Passive Magnetic Inertia Wheel
  *    (Right Half Main PCB B.Cu: rU6 on I2C0 GP24 SDA / GP25 SCL + rEXSW1 on GP7)
