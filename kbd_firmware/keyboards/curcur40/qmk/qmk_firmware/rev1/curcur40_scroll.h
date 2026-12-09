@@ -69,7 +69,10 @@ enum curcur40_keycodes {
 #endif
 
 /* =========================================================================
- * 2. PMW3360 25mm Trackball 2D Inertia Drag-Scroll (Kinetic Flick & Brake)
+ * 2. PMW3360 25mm Trackball Optical Tuning & 2D Inertia Drag-Scroll
+ *    - Lowers PMW3360 surface quality (`REG_Min_SQ_Run`) and pixel contrast
+ *      (`REG_Raw_Data_Threshold`) cutoffs so low-SQUAL metallic/silver and
+ *      glossy 25 mm spheres track slow micro-movements without frame drops.
  *    - Activated explicitly via Vial-visible keycodes (`SCRL_MO`, `SCRL_TG`, `SCRL_SL`)
  *      or any Vial Tap Dance (`TD(n)`) with `On Hold` set to `SCRL_MO` / `SCRL_SL`
  *      (which resolves immediately to scroll upon the first trackball count).
@@ -77,6 +80,12 @@ enum curcur40_keycodes {
  *      touching the ball (micro-motion / reverse nudge) or releasing `SCRL_MO`
  *      brakes immediately to zero.
  * ========================================================================= */
+#ifndef CURCUR40_PMW3360_MIN_SQ_RUN
+#    define CURCUR40_PMW3360_MIN_SQ_RUN 0x04U
+#endif
+#ifndef CURCUR40_PMW3360_RAW_DATA_THRESHOLD
+#    define CURCUR40_PMW3360_RAW_DATA_THRESHOLD 0x06U
+#endif
 #ifndef CURCUR40_DRAGSCROLL_DIVISOR
 #    define CURCUR40_DRAGSCROLL_DIVISOR 24.0f
 #endif

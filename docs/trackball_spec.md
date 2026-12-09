@@ -86,9 +86,13 @@ CAD ビューア上で 25 mm ボール最下面（`Trackball_25mm`）との規�
 
 ---
 
-## 4. 2D 慣性ドラッグスクロール ファームウェア設計
+## 4. 光学トラッキング補正・2D 慣性ドラッグスクロール FW 設計
 
-[`curcur40_scroll.c`](../kbd_firmware/keyboards/curcur40/qmk/qmk_firmware/rev1/curcur40_scroll.c) にて、物理的な慣性ホイールとは独立に、25 mm トラックボールを用いた **2D 慣性ドラッグスクロール（Kinetic Flick & Brake）** を実装しています。
+[`curcur40_scroll.c`](../kbd_firmware/keyboards/curcur40/qmk/qmk_firmware/rev1/curcur40_scroll.c) にて、光沢・メタリック球向けの `PMW3360` 光学レジスタ補正と、物理的な慣性ホイールとは独立に動作する **2D 慣性ドラッグスクロール（Kinetic Flick & Brake）** を実装しています。
+
+0. **球面・メタリックボール向け `PMW3360` レジスタ補正と `500 Hz` 分割同期**:
+   - 銀色・メタリック塗装などの低 `SQUAL`（浅い赤外線コントラスト）球でも微小移動・高速回転ともにカウント抜けを起こさないよう、初期化時に `REG_Lift_Config (0x63) = 0x03`（最大 LOD マージン）、`REG_Min_SQ_Run (0x2B) = 0x04`（初期値 `0x10`）、`REG_Raw_Data_Threshold (0x2C) = 0x06`（初期値 `0x0A`）を設定し、さらにカップ保持型トラックボールで球面反射により `Lift_stat`（`is_lifted`）が瞬時発火した際も有効移動フレーム（`is_motion == 1`）を破棄せず採用します。
+   - またポインティングポーリング周期を `2 ms`（`500 Hz`）に設定し、`115.2 kbps` 半二重分割シリアルの 2段階チェックサム読み出し（約 `1.5 ms`）との競合リトライを排除しています。
 
 1. **発動モード・Tap Dance 即時確定・オートマウスレイヤー**:
    - `SCRL_MO`（`QK_KB_0` / `USER00`）ホールド中、または `SCRL_TG`（`QK_KB_1` / `USER01`）トグル中は高速 2D 慣性スクロールとして動作します（分周比 `CURCUR40_DRAGSCROLL_DIVISOR = 24.0`、斜めブレを抑える主軸ロック比 `2.5`）。`SCRL_SL`（`QK_KB_2` / `USER02`）ホールド中は慣性を無効化した低速精密ドラッグスクロール（分周比 `48.0`）となります。

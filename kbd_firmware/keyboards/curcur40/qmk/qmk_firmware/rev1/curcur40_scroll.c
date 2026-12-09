@@ -62,7 +62,7 @@ static inline int16_t clamp_i16(int16_t x, int16_t lo, int16_t hi) {
 #define WHEEL_ANGLE_HALF_LSB   2048
 #define WHEEL_I2C_TIMEOUT_MS   2
 #define WHEEL_RETRY_INTERVAL_MS 200
-#define WHEEL_POLL_INTERVAL_MS 1
+#define WHEEL_POLL_INTERVAL_MS 2
 #define WHEEL_IDLE_RESET_MS    60
 #define WHEEL_BUSY_STREAK_MAX  20
 #define WHEEL_TLV_FRM_MAX      64
@@ -91,6 +91,7 @@ static uint16_t            s_slave_tot_y        = 0;
 static uint8_t             s_slave_tot_v        = 0;
 static uint8_t             s_slave_tot_h        = 0;
 static bool                s_master_tot_seeded  = false;
+static bool                s_master_was_disconn = false;
 static uint16_t            s_master_prev_tot_x  = 0;
 static uint16_t            s_master_prev_tot_y  = 0;
 static uint8_t             s_master_prev_tot_v  = 0;
@@ -615,6 +616,37 @@ static report_mouse_t curcur40_wheel_poll(report_mouse_t mouse_report) {
     return curcur40_wheel_emit_pending(mouse_report);
 }
 
+static void curcur40_pmw3360_tune_for_trackball(void) {
+    /*
+     * Tune PMW3360 optical correlation thresholds for curved/reflective 25 mm trackballs
+     * (especially metallic/silver finishes whose diffuse IR reflection yields lower SQUAL
+     * than flat matte mousepads):
+     * - REG_Lift_Config (0x63)        = PMW33XX_LIFTOFF_DISTANCE (0x03 = max LOD margin)
+     * - REG_Min_SQ_Run (0x2B)         = 0x04 (default 0x10 drops low-SQUAL slow/small rolls)
+     * - REG_Raw_Data_Threshold (0x2C) = 0x06 (default 0x0A misses shallow metallic contrast)
+     */
+    pmw33xx_write(0, REG_Lift_Config, PMW33XX_LIFTOFF_DISTANCE);
+    pmw33xx_write(0, REG_Min_SQ_Run, CURCUR40_PMW3360_MIN_SQ_RUN);
+    pmw33xx_write(0, REG_Raw_Data_Threshold, CURCUR40_PMW3360_RAW_DATA_THRESHOLD);
+}
+
+static report_mouse_t curcur40_pmw3360_get_report(report_mouse_t mouse_report) {
+    pmw33xx_report_t report = pmw33xx_read_burst(0);
+    /*
+     * Unlike a desktop mouse lifted off a mousepad, the 25 mm trackball sits captive at
+     * 2.40 mm on 3 ceramic bearings. Glossy/silver spheres intermittently flicker `is_lifted`
+     * (`Lift_stat`) during valid rotation (`is_motion == 1`), which in upstream
+     * `pmw33xx_get_report()` discards real delta_x/delta_y counts. Accept all valid motion
+     * frames while rejecting 0xFF bus-open reads.
+     */
+    if (report.motion.w == 0xFFU || !report.motion.b.is_motion) {
+        return mouse_report;
+    }
+    mouse_report.x = (mouse_xy_report_t)clamp_i16(report.delta_x, MOUSE_REPORT_XY_MIN, MOUSE_REPORT_XY_MAX);
+    mouse_report.y = (mouse_xy_report_t)clamp_i16(report.delta_y, MOUSE_REPORT_XY_MIN, MOUSE_REPORT_XY_MAX);
+    return mouse_report;
+}
+
 #ifdef VIAL_ENABLE
 void pointing_device_driver_init(void) {
     if (is_keyboard_left()) {
@@ -622,6 +654,9 @@ void pointing_device_driver_init(void) {
     }
     s_pmw3360_cpi    = PMW33XX_CPI;
     s_pmw3360_online = pmw33xx_init(0);
+    if (s_pmw3360_online) {
+        curcur40_pmw3360_tune_for_trackball();
+    }
     curcur40_wheel_init();
 }
 #else
@@ -631,6 +666,9 @@ bool pointing_device_driver_init(void) {
     }
     s_pmw3360_cpi    = PMW33XX_CPI;
     s_pmw3360_online = pmw33xx_init(0);
+    if (s_pmw3360_online) {
+        curcur40_pmw3360_tune_for_trackball();
+    }
     curcur40_wheel_init();
     /* Keep driver active so either sensor works independently and supports hot-plug */
     return true;
@@ -642,7 +680,7 @@ report_mouse_t pointing_device_driver_get_report(report_mouse_t mouse_report) {
         return mouse_report;
     }
     if (s_pmw3360_online) {
-        mouse_report = pmw33xx_get_report(mouse_report);
+        mouse_report = curcur40_pmw3360_get_report(mouse_report);
 #if defined(CURCUR40_TRACKBALL_INVERT_Y) && CURCUR40_TRACKBALL_INVERT_Y
         mouse_report.y = (mouse_xy_report_t)negate_sat_i16((int16_t)mouse_report.y);
 #endif
@@ -1221,25 +1259,30 @@ report_mouse_t pointing_device_task_kb(report_mouse_t mouse_report) {
     /* Decode Right-Slave monotonic running totals into exact 1:1 per-frame deltas on Left-Master */
     if (is_keyboard_left()) {
         if (!is_transport_connected()) {
-            s_master_tot_seeded = false;
-            mouse_report.x      = 0;
-            mouse_report.y      = 0;
-            mouse_report.v      = 0;
-            mouse_report.h      = 0;
+            s_master_was_disconn = true;
+            mouse_report.x       = 0;
+            mouse_report.y       = 0;
+            mouse_report.v       = 0;
+            mouse_report.h       = 0;
         } else {
             const uint16_t cur_x = (uint16_t)mouse_report.x;
             const uint16_t cur_y = (uint16_t)mouse_report.y;
             const uint8_t  cur_v = (uint8_t)mouse_report.v;
             const uint8_t  cur_h = (uint8_t)mouse_report.h;
-            if (!s_master_tot_seeded) {
+            const int16_t  dx    = (int16_t)(cur_x - s_master_prev_tot_x);
+            const int16_t  dy    = (int16_t)(cur_y - s_master_prev_tot_y);
+            const bool     reseed = !s_master_tot_seeded ||
+                                    (s_master_was_disconn && (abs_i16(dx) > 512 || abs_i16(dy) > 512));
+            s_master_was_disconn = false;
+            if (reseed) {
                 s_master_tot_seeded = true;
                 mouse_report.x      = 0;
                 mouse_report.y      = 0;
                 mouse_report.v      = 0;
                 mouse_report.h      = 0;
             } else {
-                mouse_report.x = (mouse_xy_report_t)(int16_t)(cur_x - s_master_prev_tot_x);
-                mouse_report.y = (mouse_xy_report_t)(int16_t)(cur_y - s_master_prev_tot_y);
+                mouse_report.x = (mouse_xy_report_t)clamp_i16(dx, MOUSE_REPORT_XY_MIN, MOUSE_REPORT_XY_MAX);
+                mouse_report.y = (mouse_xy_report_t)clamp_i16(dy, MOUSE_REPORT_XY_MIN, MOUSE_REPORT_XY_MAX);
                 mouse_report.v = (mouse_hv_report_t)(int8_t)(cur_v - s_master_prev_tot_v);
                 mouse_report.h = (mouse_hv_report_t)(int8_t)(cur_h - s_master_prev_tot_h);
             }
