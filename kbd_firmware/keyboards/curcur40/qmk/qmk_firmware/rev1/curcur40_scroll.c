@@ -728,9 +728,10 @@ void pointing_device_driver_set_cpi(uint16_t cpi) {
 /* -------------------------------------------------------------------------
  * 2. PMW3360 Trackball 2D Inertia Drag-Scroll, Auto-Mouse & Tap-Dance State
  * ------------------------------------------------------------------------- */
-#define CURCUR40_EECONFIG_MAGIC_MASK     0xFFFFF000UL
-#define CURCUR40_EECONFIG_PREV_MAGIC_VAL 0x43521000UL
-#define CURCUR40_EECONFIG_MAGIC_VAL      0x43522000UL
+#define CURCUR40_EECONFIG_PREFIX_MASK 0xFFFF0000UL
+#define CURCUR40_EECONFIG_PREFIX_VAL  0x43520000UL
+#define CURCUR40_EECONFIG_MAGIC_MASK  0xFFFFF000UL
+#define CURCUR40_EECONFIG_MAGIC_VAL   0x43523000UL
 #define CURCUR40_EECONFIG_AML_EN_BIT     (1UL << 11)
 #define CURCUR40_EECONFIG_AML_T_MASK     0x000007FFUL
 #define CURCUR40_AML_MIN_MS              150U
@@ -890,7 +891,7 @@ static void curcur40_sync_persistent_defaults(void) {
 
     if (magic_diff) {
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
-        if (magic == CURCUR40_EECONFIG_PREV_MAGIC_VAL) {
+        if ((raw & CURCUR40_EECONFIG_PREFIX_MASK) == CURCUR40_EECONFIG_PREFIX_VAL) {
             s_aml_cfg_enabled = ((raw & CURCUR40_EECONFIG_AML_EN_BIT) != 0UL);
             uint16_t t_ms     = (uint16_t)((raw & CURCUR40_EECONFIG_AML_T_MASK) * 10UL);
             if (t_ms < CURCUR40_AML_MIN_MS || t_ms > CURCUR40_AML_MAX_MS) {
