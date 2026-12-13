@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 /*
- * curcur40 RP2040 Half-Duplex PIO Serial Transport Driver (`GP12` over `J2` <-> `rJ2` `D+`):
+ * curcur40 RP2040 Half-Duplex PIO Serial Transport Driver (`GP12` over `J2` <-> `rJ2` TRRS):
  * - Uses 4 mA push-pull active HIGH/LOW drive ONLY while transmitting (`pindirs = true` set
  *   strictly AFTER `pio_sm_restart()` so `SM_RESTART` does not clear pin-direction ownership),
- *   achieving < 15 ns rising edges across passive USB 2.0 C-to-C cable capacitance.
+ *   achieving < 15 ns rising edges across TRRS cable capacitance.
  * - Switches cleanly to Hi-Z input with internal pull-up (`PAL_RP_PAD_PUE`, `pindirs = false`)
  *   at 10.5 bit-times after the final TX byte enters OSR (peer samples stop bit at 10.25 bits;
- *   peer reply start bit begins >= 11.4 bits), eliminating voltage-divider LOW offset across
- *   the on-board 27 ohm series protection resistors (`R10` + `rR10` = 54 ohm, V_LOW < 5 mV).
+ *   peer reply start bit begins >= 11.4 bits), eliminating bus contention during half-duplex
+ *   direction turnaround.
  * - Linked via `SRC += curcur40_serial_rp2040.c`, taking linker precedence over upstream QMK's
  *   archived `serial_vendor.o` without requiring patches to upstream QMK / Vial-QMK submodules.
  */

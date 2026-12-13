@@ -1,6 +1,6 @@
 # curcur40
 
-A 40-key split ergonomic keyboard based on Corne v4.1 mini (RP2040), featuring Kailh Choc V2 (`CPG1353`) low-profile hotswap switches, an under-plate 1-piece integral-shaft Passive Magnetic Inertia Wheel (`45# Steel` `Ø22.0mm` flywheel + main-PCB `TMAG5273` / `TLV493D-A1B6` 3D Hall angle sensor + main-PCB `Kailh Square Silent` middle click), and a `PMW3360` 25mm trackball sensor with 2D kinetic inertia drag-scrolling (`SCRL_MO` / `SCRL_TG` / `SCRL_SL` / `WHL_HRZ`) on the right half.
+A 40-key split ergonomic keyboard based on Corne v4.1 mini (RP2040), featuring 40x Kailh Choc V2 (`CPG1353`) low-profile hotswap switches with 40x per-key `SK6812MINI-E` RGB LEDs, mid-mount TRRS split interconnect (`PJ-399B-6A`), symmetric Left- or Right-Master USB-C host support, and a `PMW3360` 25mm trackball sensor with 2D kinetic inertia drag-scrolling (`SCRL_MO` / `SCRL_TG` / `SCRL_SL`) on the right half.
 
 ## Build & Flash
 

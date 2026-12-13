@@ -9,27 +9,26 @@
 #define SERIAL_USART_TIMEOUT 5
 #define USB_VBUS_PIN GP13
 
+/*
+ * Per-Half WS2812 RGB Matrix Data Pin (v3 hardware):
+ * - Left Half  (U1):  GP10 (21x SK6812MINI-E)
+ * - Right Half (rU1): GP14 (19x SK6812MINI-E; GP10 reassigned to SPI1_SCK for SI separation)
+ */
+#ifndef __ASSEMBLER__
+#    include <stdbool.h>
+bool is_keyboard_left(void);
+#endif
+#undef WS2812_DI_PIN
+#define WS2812_DI_PIN (is_keyboard_left() ? GP10 : GP14)
+
 /* SPI1 & PMW3360 25mm Trackball Sensor Configuration (Right Half, rJ3) */
 #define SPI_DRIVER SPID1
-#define SPI_SCK_PIN GP14
+#define SPI_SCK_PIN GP10
 #define SPI_MOSI_PIN GP11
 #define SPI_MISO_PIN GP8
 #define POINTING_DEVICE_CS_PIN GP6
 #define PMW33XX_CS_PIN GP6
 #define PMW33XX_SPI_DIVISOR 128
-
-/*
- * I2C0 & 3D Hall Passive Magnetic Inertia Wheel Configuration (Right Half B.Cu, rU6):
- * Primary IC: TI TMAG5273A1QDBVR (0x35, or A2/B/C/D variants 0x22/0x44/0x78)
- * Fallback IC: Infineon TLV493D-A1B6 (0x5E / 0x1F, pin-compatible SOT-23-6)
- * Note: QMK's ChibiOS RP2040 i2c_master driver uses 1-indexed `I2C1_*` config macros
- * regardless of whether `I2C_DRIVER` selects hardware `I2CD0` or `I2CD1`.
- */
-#define I2C_DRIVER I2CD0
-#define I2C1_SDA_PIN GP24
-#define I2C1_SCL_PIN GP25
-#define I2C1_CLOCK_SPEED 400000
-#define F_SCL 400000UL
 
 #define SPLIT_POINTING_ENABLE
 #define POINTING_DEVICE_RIGHT
@@ -45,12 +44,10 @@
  * - Pin 1..8 row is at West (-X), Pin 9..16 row is at East (+X),
  *   with Pin 1/16 (IR LED) at South (+Y_kicad) and Pin 8/9 (Camera) at North (-Y_kicad).
  * - Rolling Right (+X_kicad) moves the ball's bottom surface West (Pin 9..16 -> Pin 1..8 = +X_report, naturally aligned).
- * - Rolling Up (-Y_kicad) moves the ball's bottom surface South (Pin 8/9 -> Pin 1/16 = +Y_report, inverted vs -Y_report = Up):
- */
-/*
- * Note: Y-axis inversion is applied directly inside `pointing_device_driver_get_report()`
- * (`CURCUR40_TRACKBALL_INVERT_Y` in `curcur40_scroll.c`) prior to cumulative split counter
- * encoding so Master-side `pointing_device_adjust_by_defines()` does not mutate running totals.
+ * - Rolling Up (-Y_kicad) moves the ball's bottom surface South (Pin 8/9 -> Pin 1/16 = +Y_report, inverted vs -Y_report = Up).
+ * - Y-axis inversion is applied directly inside `pointing_device_driver_get_report()`
+ *   (`CURCUR40_TRACKBALL_INVERT_Y` in `curcur40_scroll.c`) prior to cumulative split counter
+ *   encoding so Master-side `pointing_device_adjust_by_defines()` does not mutate running totals.
  */
 #define CURCUR40_TRACKBALL_INVERT_Y 1
 
