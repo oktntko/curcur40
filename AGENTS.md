@@ -13,13 +13,11 @@
    - タスクやフェーズが完了した際は、タスクごとに Git コミットを作成し、履歴から差分が明確に追えるようにすること（コミットしない方がよい理由がある場合は事前に確認すること）。
 3. **仕様書ファースト（Single Source of Truth とルーティング）**:
    - 対象領域の作業を行う前に、必ず対応する以下の正本ドキュメントを読み込むこと。また、**同じ数値表や BOM を複数ファイルに重複記載してはならない**：
-     - 全体 Zスタックアップ・19箇所ネジ座標・ケース・トッププレート仕様: [`docs/case_spec.md`](docs/case_spec.md)
+     - 全体 Zスタックアップ・16箇所ネジ座標・ケース・トッププレート仕様: [`docs/case_spec.md`](docs/case_spec.md)
      - 全3基板・3-in-1パネル・回路設計根拠・ピンアサイン・SMD部品表: [`docs/pcb_spec.md`](docs/pcb_spec.md)
      - トラックボールカップ・光学距離・2D慣性スクロール FW 仕様: [`docs/trackball_spec.md`](docs/trackball_spec.md)
-     - アンダープレート慣性ホイール機械設計・3Dホール角度復調 FW 仕様: [`docs/wheel_spec.md`](docs/wheel_spec.md)
-     - 持ち運び用キャリングボックス・浅角カムスナップフタ仕様: [`docs/carrying_box_spec.md`](docs/carrying_box_spec.md)
-     - 購入部材（BOM・URL）・JLC 3社発注手順＆ノウハウ・組立手順: [`docs/buildguide_jp.md`](docs/buildguide_jp.md)
-     - 生成スクリプト一覧（全12本）・DFM / 6-DOF / 干渉ゼロ自動検証基準: [`scripts/README.md`](scripts/README.md)
+     - 購入部材（BOM・URL）・JLCPCB / JLC3DP 発注手順＆ノウハウ・組立手順: [`docs/buildguide_jp.md`](docs/buildguide_jp.md)
+     - 生成スクリプト一覧・DFM / SI / 6-DOF / 干渉ゼロ自動検証基準: [`scripts/README.md`](scripts/README.md)
      - 外部仕様（ギャラリー・ハード仕様・ソフト仕様・キーマップ）: [`README.md`](README.md)
    - エラーや警告を回避するためだけに不要な配線を追加したり、DRC / ERC / DFM ルールを無効化する対症療法は絶対に行わないこと。
 4. **Markdown 記述ルール（LaTeX 単位・記号表記の禁止）**:
@@ -39,7 +37,7 @@
    - 生成・検証処理は [`scripts/`](scripts/) 配下の 12本の公式スクリプトに集約し、パス参照は必ず `WORKSPACE = Path(__file__).resolve().parent.parent` からの相対解決で記述すること。
 3. **STEP 一本化（`.stl`・ボトムプレート作成禁止）と `cases/` 構成**:
    - 重複する `.stl` ファイルおよび廃止済みのボトムプレートは生成・出力しないこと。
-   - `cases/` 直下にはケース・カップ・キャリングボックスの `.step`、`cases/inertia_wheel/` 配下には慣性ホイール 4部品の `.step` と同名 2D 公差図面 `steel-flywheel.pdf`、`cases/assemblies/` 配下には検証・レンダリング用アセンブリ `.step`（8種）を分離して管理すること。
+   - `cases/` 直下にはケース・カップの `.step`、`cases/assemblies/` 配下には検証・レンダリング用アセンブリ `.step` を分離して管理すること。
 4. **ドキュメント・画像アセットの一元管理 (`docs/`)**:
    - 仕様書・体験型 HTML・プレビュー画像はすべて `docs/` および `docs/assets/` 配下に格納すること。
 
@@ -55,7 +53,7 @@
 3. **`pcbnew` Python API の注意事項**:
    - KiCad 10.0 では `PCB_VIA` に対してレイヤー引数なしで `GetWidth()` や `GetEnd()` を呼ぶと C++ アサーション停止する。`board.GetTracks()` 走査時は必ず `PCB_TRACK` と `PCB_VIA` を分岐させ、ビアには `t.GetWidth(pcbnew.F_Cu)` および `t.GetPosition()` を使用すること。
 4. **回路・基板の不変仕様（詳細は [`docs/pcb_spec.md`](docs/pcb_spec.md) 参照）**:
-   - `PMW3360`（`U1`）Pin 3（`VDDPIX`）は内部レギュレータ出力のため外部 `1.8 V` とショートさせず独立ネットに保つこと。`JP1` は銅箔ブリッジ維持、`C1` / `C2` / `rC1` / `rC2`（水晶発振マージン確保のための負荷容量未実装）および `R4` / `C5` / `J4` / `rJ4` は `DNP` 維持、右メイン `rU6`（`TMAG5273`）Pin 5 は `rR13`（`0 Ω`）経由 `GNDR` 接続による `TLV493D-A1B6` 互換設計を維持すること。
+   - `PMW3360`（`U1`）Pin 3（`VDDPIX`）は内部レギュレータ出力のため外部 `1.8 V` とショートさせず独立ネットに保つこと。`JP1` は銅箔ブリッジ維持、`C1` / `C2` / `rC1` / `rC2`（水晶発振マージン確保のための負荷容量未実装）および `R4` / `C5` / `J4` / `rJ4` は `DNP` 維持すること。
 5. **DRC / ERC / プリフライト合格基準（詳細は [`scripts/README.md`](scripts/README.md) 参照）**:
    - 全基板・パネル・トッププレートで DRC 違反 0件・未接続 0件・回路図不一致 0件、ERC エラー 0件（左右メインの `GPIO21` 左右判定ピン直結による `pin_to_pin` 警告 1件のみ許容）を満たすこと。
 6. **PCB・プレート変更時の 3D アセンブリ干渉検証必須化と 3D モデル未設定 NG 時の厳格運用**:
@@ -85,6 +83,5 @@
 ## 5. 確定設計根拠の確認（誤指摘・勝手な仕様変更の防止）
 
 以下の設計は実部品データシート・公差計算・実機検証に基づく確定仕様である。変更やレビューを行う際は誤認による改変を行わず、必ず各仕様書の設計根拠を確認すること：
-- 短胴 USB-C `TYPE-C-31-M-13C` におけるプラグ金属シェル露出と最小ケース開口（`10.20 × 4.40 mm`）、スイッチ嵌合プレート保持、キー谷間 `⌀5.20 mm` フラットボス＋USB-C 内壁受け棚: [`docs/case_spec.md`](docs/case_spec.md)
+- 短胴 USB-C `TYPE-C-31-M-13C` におけるプラグ金属シェル露出と最小ケース開口（`10.20 × 4.40 mm`）、ミッドマウント TRRS `PJ-399B-6A` 開口（`⌀6.80 mm`）、スイッチ嵌合プレート保持、キー谷間 `⌀5.20 mm` フラットボス＋内壁受け棚: [`docs/case_spec.md`](docs/case_spec.md)
 - `PMW3360` / `LM19-LSI` の非対称丸ガイドポスト座標と `55.0°` セラミック支持球配置: [`docs/trackball_spec.md`](docs/trackball_spec.md)
-- `⌀2.00 (+0.10 / 0.00 mm)` 中心貫通穴 `45# Steel + Blackening` ホイール（同名 PDF 図面指定）＋ JIS B 1354 B種 `h7` `2.0 × 12.0 mm` 平行ピン＆ `⌀2 × ⌀3 mm` SUS シム（西 `0.2 mm × 2` / 東 `0.3 mm × 1`）、スリット分離型 Cクリップヒンジ、オンボード `TMAG5273` `XZX` 復調: [`docs/wheel_spec.md`](docs/wheel_spec.md)
