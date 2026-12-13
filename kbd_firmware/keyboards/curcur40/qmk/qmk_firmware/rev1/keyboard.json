@@ -118,7 +118,7 @@
         }
     },
     "ws2812": {
-        "driver": "vendor",
+        "driver": "custom",
         "pin": "GP10"
     },
     "rgblight": {

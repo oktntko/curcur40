@@ -31,7 +31,7 @@
   2. [`YS-SK6812MINI-E.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/YS-SK6812MINI-E.kicad_mod): 逆付け RGB LED。
   3. [`TS-1088R-02026.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/TS-1088R-02026.kicad_mod): SMD タクトスイッチ（BOOT / RESET）。
   4. [`USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod): ミッドマウント USB-C 16ピン。
-  5. [`AudioJack4_PJ-399B-6A_MidMount.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/AudioJack4_PJ-399B-6A_MidMount.kicad_mod): ミッドマウント 3.5 mm TRRS ジャック（`PJ-399B-6A` / `C128994`）。
+  5. [`PJ-398A-5A_PJ-399B-6A.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PJ-398A-5A_PJ-399B-6A.kicad_mod): ミッドマウント 3.5 mm ジャック（`PJ-398A-5A` / `C128994`）。
   6. [`PMW3360DM-T2QU_16Pin.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PMW3360DM-T2QU_16Pin.kicad_mod): 光学センサー 16ピン DIP（角穴 `16.90 × 8.70 mm`・非対称ガイドポスト穴付き）。
 
 ---
@@ -133,7 +133,7 @@
 | **MCU** | `U1` | `rU1` | `RP2040` | `C2040` | `QFN-56-1EP_7x7mm` | 1 | 1 |
 | **QSPI Flash** | `U4` | `rU4` | `W25Q128JVSIQ` (16MB) | `C113767` (Basic互換 `C97521`) | `SOIC-8_5.3x5.3mm` | 1 | 1 |
 | **3.3V LDO** | `U2` | `rU2` | `LDL1117S33R` | `C435835` | `SOT-223-3_TabPin2` | 1 | 1 |
-| **ESD 保護 IC** | `U3` | `rU3` | `USBLC6-2SC6` | `C7519` | `SOT-23-6` | 1 | 1 |
+| **ESD 保護 IC** | `U3, U5` | `rU3, rU5` | `USBLC6-2SC6` | `C7519` | `SOT-23-6` | 2 | 2 |
 | **水晶振動子** | `Y1` | `rY1` | `12MHz 18pF` | `C91749` | `SMD_3225-4Pin` | 1 | 1 |
 | **ショットキーD** | `ZD1` | `rZD1` | `1N5819WS` | `C191023` (Basic) | `D_SOD-323` | 1 | 1 |
 | **スイッチングD** | `D1` | `rD1` | `1N4148WS` | `C2128` (Basic) | `D_SOD-323` | 1 | 1 |

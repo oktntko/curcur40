@@ -10,16 +10,12 @@
 #define USB_VBUS_PIN GP13
 
 /*
- * Per-Half WS2812 RGB Matrix Data Pin (v3 hardware):
+ * Per-Half WS2812 RGB Matrix Data Pin (v3 hardware, handled in curcur40_ws2812_rp2040.c):
  * - Left Half  (U1):  GP10 (21x SK6812MINI-E)
  * - Right Half (rU1): GP14 (19x SK6812MINI-E; GP10 reassigned to SPI1_SCK for SI separation)
  */
-#ifndef __ASSEMBLER__
-#    include <stdbool.h>
-bool is_keyboard_left(void);
-#endif
-#undef WS2812_DI_PIN
-#define WS2812_DI_PIN (is_keyboard_left() ? GP10 : GP14)
+#define CURCUR40_WS2812_PIN_LEFT GP10
+#define CURCUR40_WS2812_PIN_RIGHT GP14
 
 /* SPI1 & PMW3360 25mm Trackball Sensor Configuration (Right Half, rJ3) */
 #define SPI_DRIVER SPID1
