@@ -1,29 +1,29 @@
 # -*- coding: utf-8 -*-
 """
-Generate curcur40 3D-printed Built-in Tented Tray Bottom Cases
-(cases/left.step, left.stl, right.step, right.stl, left-desk.step, left-desk.stl, right-desk.step, right-desk.stl).
-Strictly adheres to docs/case_spec.md:
-- Built-in 11.80 deg Minimum-Envelope Tenting Architecture with Recessed Dual Parallel 20x65x5mm Tenting Stand Pockets, Tilted Interior Floor & Heat-Set Insert Bosses:
-    - Outer Bottom Tenting Plane (theta_tent = 11.80 deg, thickened +4.20 mm vertically / +4.11 mm perpendicularly to house 5.20 mm deep stand pockets while preserving >= 1.09 mm solid wall under TB2/TB4 bores & 1.26 mm sealed pocket ceiling):
-        - Pinky outer edge (|X_step| = 135.8580 mm): Z_bottom = -14.2000 mm (total height 14.20 mm)
-        - Thumb inner edge (|X_step| = 17.0500 mm):  Z_bottom = -39.0203 mm (total height 39.02 mm; narrowed -10.0250 mm/side)
-        - 2x Straight Parallel Recessed Foldable Stand Pockets per half (L-R mirror symmetric, 0 deg X-parallel, pushed to North/South outer edges for maximum anti-tipping span, for 20 x 65 x 5 mm zinc-alloy adhesive stands):
-          65.80 x 20.60 x 5.20 mm blind pockets (R = 1.20 mm corners) at Y = -39.8000 mm (North, 2.01 mm from North wall) & Y = -109.5750 mm (South, 2.01 mm from South wall), u_from_thumb in [8.00, 73.80] mm, with thumb-tip finger-lift scoops (4.50 x 12.00 x 5.20 mm, R = 2.00 mm) at u_from_thumb in [3.50, 8.00] mm; 100% sealed ceiling (>= 1.09..1.26 mm solid PA12, zero through-holes into PCB cavity)
-    - Tilted Interior Floor:
-        - Parallel to outer bottom plane at Z_floor = Z_bottom + 6.60 mm (preserving exact v1.1 interior floor heights: Pinky -7.6000 mm, Thumb -32.4203 mm)
-        - Unbroken smooth 11.80 deg interior plane from pinky to thumb (>= 0.72 mm clearance under pinky Choc V2 sockets, >= 0.71 mm under uncut LM19-LSI lens guide pins, and >= 0.47 mm under Sensor PCB J1 SHR-06V plug with zero thin-wall relief pockets)
-- Fastening & Hidden Support Specifications (Section 2 — Switch-Retained Top Plate Architecture / 案1A + 6-Point Valley Layout):
-    - Top-down unified M2 x 6.0 mm screws threading into M2 brass heat-set inserts (M2 x L=3.0 mm x OD=3.2 mm):
-        - Cylindrical Boss Pillars (pilot bore Ø 2.85 mm, R = 1.425 mm >= Ø 1.50 mm JLC3DP limit):
-            - 12x Compact Flat-Topped Key-Valley PCB Bosses (L1..L6 on Left, R1..R6 on Right, zero outer-margin bosses):
-              Ø 5.20 mm flat boss top at Z = -5.80 mm (supports & clamps Main PCB directly via M2 x 6.0 mm screws passing through Top Plate Ø 4.40 mm screw-head clearance holes; uniform 1.175 mm radial wall >= 0.80 mm, flush insert top at Z = -5.80 mm), blind bores to Z = -11.80 mm
-            - 4x Trackball Bosses (TB1..TB4, 3.00 mm sunken optical stack): Ø 6.00 mm boss top Z = -20.60 mm (Sensor PCB B.Cu), blind bore 3.80 mm deep to Z = -24.40 mm
-        - 3x Hidden Inner-Wall PCB Support Shelves per case (`NW_HostUSB_Shelf`, `NE_HostUSB_Shelf`, `W_SplitUSB_Shelf`):
-            - Full-height vertical pilasters integrated into the North inner wall (`Y = -28.9875 mm`, flanking Host USB-C) and Inner vertical wall (`|X| = 18.5500 mm`, North of Split USB-C) from tilted interior floor up to Z = -5.80 mm (2.00 mm inward protrusion = 1.50 mm solid shelf overlap under Main PCB B.Cu) to prevent downward PCB flexing during cable insertion with zero top/exterior visibility.
-- Cutouts & Ports (Section 3 — Intentional Minimal Aperture for Short-Body `TYPE-C-31-M-13C`):
-    - Note: `TYPE-C-31-M-13C` (`L = 6.50 mm`, internal stop `4.50 mm`) leaves `+0.9..+1.2 mm` of a standard `6.65 mm` USB-C male plug's metal barrel exposed outside the case wall even at 100% full latch, so plastic overmolds NEVER enter the case hole. The aperture is intentionally minimized to **`10.20 x 4.40 mm, R = 1.20 mm`** (hiding 100% of the Top Plate behind a `3.65 mm` solid top rim).
-    - Host USB-C opening (north wall): Width 10.20 mm x Height 4.40 mm, corner fillet R = 1.20 mm, center at X = -60.2375 mm (Left `J1`) / +57.1500 mm (Right `rJ1`), Z = -5.85 mm
-    - Split USB-C opening (inner vertical wall `|X| = 17.0500 mm`): Width 10.20 mm x Height 4.40 mm, corner fillet R = 1.20 mm, center at Y = -95.9000 mm (`y_pcb = 38.7500 mm`), Z = -5.85 mm
+Generate curcur40 v3 3D-printed Flat Compact Sealed-Bottom Tray Cases
+(cases/left.step, right.step, left-desk.step, right-desk.step).
+Strictly adheres to docs/case_spec.md (v3 Flat Compact Architecture):
+- Uniform Flat Compact Envelope (Left & Right identical 24.50 mm height, zero built-in tilt,
+  zero recessed stand pockets; external stick-on tenting stands supported):
+    - Outer Top Rim:    Z = 0.0000 mm (R = 0.95 mm outer top fillet)
+    - Outer Bottom:     Z = -24.5000 mm (100% flat, sealed, hole-free bottom; -14.52 mm lower than v2 thumb edge)
+    - Interior Floor:   Z = -23.0000 mm (uniform 1.50 mm solid bottom wall >= 0.80 mm JLC3DP limit;
+      >= 0.50 mm clearance under uncut LM19-LSI lens guide pins at Z = -22.50 mm,
+      >= 2.35 mm under Sensor PCB J1 SHR-06V plug at Z = -20.65 mm)
+- Fastening & Hidden Support Specifications (Switch-Retained Top Plate + 16x Unified M2 x 6.0 mm Screws):
+    - 12x Compact Flat-Topped Key-Valley PCB Bosses (L1..L6 on Left, R1..R6 on Right):
+        Ø 5.20 mm (R = 2.60 mm) flat boss top at Z = -5.80 mm (Main PCB B.Cu),
+        blind pilot bores Ø 2.85 mm (R = 1.425 mm) to Z = -11.80 mm (6.00 mm deep, h/Φ = 2.11 <= 3.0)
+    - 4x Trackball Bosses (TB1..TB4, cup rim raised +3.00 mm flush with Top Plate Z = -2.00 mm):
+        Ø 6.00 mm (R = 3.00 mm) boss top at Z = -17.60 mm (Sensor PCB B.Cu),
+        blind pilot bores Ø 2.85 mm to Z = -21.40 mm (3.80 mm deep, 3.10 mm solid floor below)
+    - 2x Hidden Inner-Wall PCB Support Shelves per case (`HostUSB_Shelf`, `SplitTRRS_Shelf`):
+        Full-height vertical pilasters from Z = -23.00 mm to Z = -5.80 mm (1.50 mm overlap under Main PCB B.Cu).
+- Cutouts & Ports:
+    - Host USB-C opening (North wall `Y = -30.8375 mm`, `J1 / rJ1` at `X = ∓26.5750 mm`):
+        Minimal aperture `10.20 x 4.40 mm, R = 1.20 mm`, center `Z = -5.8500 mm` (hides 100% of Top Plate)
+    - Split TRRS opening (Inner vertical wall `|X| = 17.0500 mm`, `J2 / rJ2` `PJ-399B-6A` at `Y = -89.1500 mm`):
+        Circular aperture `Ø 6.80 mm (R = 3.40 mm)`, center `Z = -5.8500 mm` (concentric with barrel, top edge Z = -2.45 mm)
 """
 import math
 import sys
@@ -53,83 +53,50 @@ def _check_timeout(phase: str):
         raise TimeoutError(f"[{phase}] Exceeded hard timeout {MAX_RUNTIME_SEC:.0f}s (elapsed={el:.1f}s)!")
 
 
-THETA_TENT_DEG = 11.80
+# v3 Uniform Flat Compact Case Constants (Left & Right identical flat height)
+THETA_TENT_DEG = 0.0
 X_THUMB_OUTER = 17.0500
-X_PINKY_OUTER = 135.8580
-Z_PINKY_BOTTOM = -14.2000      # v1.1 -10.0000 mm shifted -4.2000 mm (-4.11 mm perp) for 5.20 mm stand pockets + >=1.09 mm sealed wall
-Z_THUMB_BOTTOM = round(
-    Z_PINKY_BOTTOM - (X_PINKY_OUTER - X_THUMB_OUTER) * math.tan(math.radians(THETA_TENT_DEG)),
-    4,
-)  # -39.0203 mm
-FLOOR_THICKNESS = 6.6000       # Preserves exact v1.1 interior floor Z (-7.6000 mm at Pinky, -32.4203 mm at Thumb; 6.46 mm perp slab)
-
-# Recessed 20 x 65 x 5 mm Foldable Tenting Stand Pocket Parameters (2x straight parallel 0-deg pockets per half, L-R symmetric)
-STAND_POCKET_LEN = 65.8000     # 65.00 mm stand + 0.40 mm clearance/end
-STAND_POCKET_WID = 20.6000     # 20.00 mm stand + 0.30 mm clearance/side
-STAND_POCKET_DEPTH = 5.2000    # 5.00 mm stand + 0.20 mm adhesive/tolerance flush recess (leaves 1.26 mm ceiling / 1.09 mm at TB2/TB4)
-STAND_POCKET_FILLET = 1.2000   # Ø 2.40 mm >= Ø 1.50 mm JLC3DP concave limit
-STAND_U_MIN = 8.0000           # Distance along sloped bottom from Thumb outer bottom edge (u = 0) to main pocket start
-STAND_SCOOP_U_MIN = 3.5000     # 4.50 mm thumb-tip finger-lift scoop (keeps 2.36 mm solid outer thumb wall, unbroken exterior!)
-STAND_SCOOP_WID = 12.0000      # 12.00 mm finger-lift scoop width
-STAND_SCOOP_FILLET = 2.0000    # Ø 4.00 mm >= Ø 1.50 mm JLC3DP concave limit
-STAND_POCKET_Y_CENTERS = (-39.8000, -109.5750) # Maximized N-S span (2.0125 mm solid outer rim at North -27.4875 & South -121.8875!)
+X_PINKY_OUTER = 135.3500
+Z_BOTTOM = -24.5000            # Uniform flat sealed outer bottom (24.50 mm total height)
+Z_PINKY_BOTTOM = Z_BOTTOM
+Z_THUMB_BOTTOM = Z_BOTTOM
+FLOOR_THICKNESS = 1.5000       # 1.50 mm solid flat bottom wall -> interior floor at Z = -23.0000 mm
+Z_FLOOR = Z_BOTTOM + FLOOR_THICKNESS  # -23.0000 mm
 
 BOSS_OUTER_RADIUS = 3.0000     # Ø 6.00 mm boss pillar for Trackball bosses (TB1..TB4; 1.575 mm radial wall)
-PERIM_BOSS_RADIUS = 2.6000     # Ø 5.20 mm compact flat-topped boss for all 12 key-valley PCB holes (L1..L6, R1..R6; 1.175 mm radial wall)
+PERIM_BOSS_RADIUS = 2.6000     # Ø 5.20 mm compact flat-topped boss for all 12 key-valley PCB holes (1.175 mm radial wall)
 PILOT_BORE_RADIUS = 1.4250     # Ø 2.85 mm pilot bore for M2 x L=3.0 x OD=3.2 mm brass heat-set insert
 
 
 def z_bottom_at_x(x_abs: float) -> float:
-    """
-    Built-in tenting outer bottom Z height at |X_step| (theta_tent = 11.80 deg):
-    - |X| = 17.0500 mm (thumb inner edge):  Z = -34.8203 mm
-    - |X| = 135.8580 mm (pinky outer edge): Z = -10.0000 mm
-    """
-    return Z_THUMB_BOTTOM + (Z_PINKY_BOTTOM - Z_THUMB_BOTTOM) * (
-        x_abs - X_THUMB_OUTER
-    ) / (X_PINKY_OUTER - X_THUMB_OUTER)
+    """Uniform flat outer bottom Z height (`-24.5000 mm`) across all X."""
+    return Z_BOTTOM
 
 
 def get_outer_pts(is_right=True):
-    if is_right:
-        return [
-            ( 17.0500,  -27.4875, 2.0),
-            (135.8580,  -27.4875, 2.0),
-            (135.8580,  -98.2500, 2.0),
-            ( 99.2500,  -98.2500, 1.5),
-            ( 99.2500, -121.8875, 2.0),
-            ( 17.0500, -121.8875, 2.0),
-        ]
-    else:
-        return [
-            (-17.0500,  -27.4875, 2.0),
-            (-135.8580,  -27.4875, 2.0),
-            (-135.8580,  -98.2500, 2.0),
-            (-99.2500,  -98.2500, 1.5),
-            (-99.2500, -121.8875, 2.0),
-            (-17.0500, -121.8875, 2.0),
-        ]
+    """Outer case perimeter in Global STEP coords (0.30 mm plate gap + 1.50 mm wall around v3 Top Plate)."""
+    sgn = 1.0 if is_right else -1.0
+    return [
+        (sgn *  17.0500,  -30.83750, 2.0),
+        (sgn * 135.3500,  -30.83750, 2.0),
+        (sgn * 135.3500, -100.13125, 2.0),
+        (sgn *  98.7500, -100.13125, 1.5),
+        (sgn *  98.7500, -126.65000, 2.0),
+        (sgn *  17.0500, -126.65000, 2.0),
+    ]
 
 
 def get_inner_pts(is_right=True):
-    if is_right:
-        return [
-            ( 18.5500,  -28.9875, 1.0),
-            (134.3580,  -28.9875, 1.0),
-            (134.3580,  -96.7500, 1.0),
-            ( 97.7500,  -96.7500, 1.0),
-            ( 97.7500, -120.3875, 1.0),
-            ( 18.5500, -120.3875, 1.0),
-        ]
-    else:
-        return [
-            (-18.5500,  -28.9875, 1.0),
-            (-134.3580,  -28.9875, 1.0),
-            (-134.3580,  -96.7500, 1.0),
-            (-97.7500,  -96.7500, 1.0),
-            (-97.7500, -120.3875, 1.0),
-            (-18.5500, -120.3875, 1.0),
-        ]
+    """Inner cavity perimeter in Global STEP coords (0.30 mm uniform clearance around v3 Top Plate)."""
+    sgn = 1.0 if is_right else -1.0
+    return [
+        (sgn *  18.5500,  -32.33750, 1.0),
+        (sgn * 133.8500,  -32.33750, 1.0),
+        (sgn * 133.8500,  -98.63125, 1.0),
+        (sgn *  97.2500,  -98.63125, 1.0),
+        (sgn *  97.2500, -125.15000, 1.0),
+        (sgn *  18.5500, -125.15000, 1.0),
+    ]
 
 
 def make_filleted_sketch(pts_and_radii):
@@ -149,107 +116,31 @@ def make_filleted_sketch(pts_and_radii):
     return sk.sketch
 
 
-def _right_bottom_pocket_plane(offset_into_case: float = 0.0) -> bd.Plane:
-    """
-    Orthonormal coordinate frame on the Right case's 11.80-deg outer bottom plane:
-      - origin at Thumb outer bottom edge (X_THUMB_OUTER, 0.0, Z_THUMB_BOTTOM) + offset_into_case * n_in
-      - +X (u) runs from Thumb edge (u = 0) up the slope toward Pinky edge (u = 121.3728 mm)
-      - +Y (v) equals global +Y_step
-      - +Z points perpendicularly INTO the case solid
-    """
-    theta_rad = math.radians(THETA_TENT_DEG)
-    u_dir = (math.cos(theta_rad), 0.0, math.sin(theta_rad))
-    n_in = (-math.sin(theta_rad), 0.0, math.cos(theta_rad))
-    ox = X_THUMB_OUTER + offset_into_case * n_in[0]
-    oz = Z_THUMB_BOTTOM + offset_into_case * n_in[2]
-    return bd.Plane(origin=(ox, 0.0, oz), x_dir=u_dir, z_dir=n_in)
-
-
-def build_tenting_stand_pocket_cutters(is_right: bool = True) -> list[bd.Solid]:
-    """
-    Builds 2 straight parallel X-aligned blind exterior pocket cutters (North & South) for
-    20 x 65 x 5 mm foldable zinc-alloy tenting stands, complete with thumb-tip finger-lift scoops.
-    """
-    p_cut = _right_bottom_pocket_plane(offset_into_case=-1.5000)
-    u0 = STAND_SCOOP_U_MIN
-    u1 = STAND_U_MIN
-    u2 = STAND_U_MIN + STAND_POCKET_LEN
-    hw_p = 0.5 * STAND_POCKET_WID
-    hw_s = 0.5 * STAND_SCOOP_WID
-
-    cutters = []
-    for yc in STAND_POCKET_Y_CENTERS:
-        pts_r = [
-            (u0, yc - hw_s, STAND_SCOOP_FILLET),
-            (u1, yc - hw_s, 0.85),
-            (u1, yc - hw_p, STAND_POCKET_FILLET),
-            (u2, yc - hw_p, STAND_POCKET_FILLET),
-            (u2, yc + hw_p, STAND_POCKET_FILLET),
-            (u1, yc + hw_p, STAND_POCKET_FILLET),
-            (u1, yc + hw_s, 0.85),
-            (u0, yc + hw_s, STAND_SCOOP_FILLET),
-        ]
-        sk_2d = make_filleted_sketch(pts_r)
-        c_solid = bd.extrude(p_cut * sk_2d, amount=STAND_POCKET_DEPTH + 1.5000).solids()[0]
-        if not is_right:
-            c_solid = bd.mirror(c_solid, about=bd.Plane.YZ).solids()[0]
-        cutters.append(c_solid)
-    return cutters
-
-
-def build_tenting_stand_solids(is_right: bool = True) -> list[bd.Solid]:
-    """
-    Builds 2 realistic 65.00 x 20.00 x 5.00 mm (R = 1.00 mm) folded zinc-alloy tenting stand solids
-    seated inside the North & South recessed bottom pockets (0.02 mm numerical B-rep gap from ceiling,
-    sitting 0.18 mm recessed inside the outer bottom plane for 100% flush desk & carrying-box clearance).
-    """
-    stand_len = 65.0000
-    stand_wid = 20.0000
-    stand_thick = 5.0000
-    z_seat = STAND_POCKET_DEPTH - 0.0200 - stand_thick  # 0.1800 mm recessed inside outer bottom plane
-    p_stand = _right_bottom_pocket_plane(offset_into_case=z_seat)
-    u_center = STAND_U_MIN + 0.5 * STAND_POCKET_LEN
-    side_lbl = "Right" if is_right else "Left"
-    pos_tags = ("North", "South")
-
-    stands = []
-    for pos_tag, yc in zip(pos_tags, STAND_POCKET_Y_CENTERS):
-        with bd.BuildSketch() as sk_s:
-            with bd.Locations([(u_center, yc)]):
-                bd.RectangleRounded(stand_len, stand_wid, 1.00)
-        s_solid = bd.extrude(p_stand * sk_s.sketch, amount=stand_thick).solids()[0]
-        if not is_right:
-            s_solid = bd.mirror(s_solid, about=bd.Plane.YZ).solids()[0]
-        s_solid.label = f"{side_lbl}_Tenting_Stand_{pos_tag}"
-        stands.append(s_solid)
-    return stands
-
-
 def get_case_hole_specs(is_right=True):
     """
     Returns list of (tag, cx, cy, z_boss_top, z_bore_bottom, z_insert_top, r_boss) in STEP coordinates:
-    - 12x Compact Flat-Topped Key-Valley PCB Bosses L1..L6, R1..R6 (100% L-R symmetric):
-        Ø 5.20 mm (R = 2.60 mm, 1.175 mm radial wall) flat boss to z_boss_top = -5.80 mm (Main PCB B.Cu),
-        z_insert_top = -5.80 mm (flush press-fit, zero stepped upper shelf),
-        blind bores: -11.80 mm (uniform 6.00 mm blind bore across all 12 bosses)
-    - 4x Trackball Bosses TB1..TB4 (3.00 mm sunken optical stack):
-        Ø 6.00 mm (R = 3.00 mm) boss to z_boss_top = -20.60 mm (Sensor PCB B.Cu),
-        z_bore_bottom = -24.40 mm (3.80 mm blind bore), z_insert_top = -20.60 mm
+    - 12x Compact Flat-Topped Key-Valley PCB Bosses L1..L6, R1..R6:
+        Ø 5.20 mm (R = 2.60 mm) flat boss to z_boss_top = -5.80 mm (Main PCB B.Cu),
+        blind bores to -11.80 mm (6.00 mm deep)
+    - 4x Trackball Bosses TB1..TB4 (raised +3.00 mm so cup rim is flush with Top Plate Z = -2.00 mm):
+        Ø 6.00 mm (R = 3.00 mm) boss to z_boss_top = -17.60 mm (Sensor PCB B.Cu),
+        blind bores to -21.40 mm (3.80 mm deep, 3.10 mm solid floor below)
     """
     if is_right:
         perim_pcb = [
-            ("R1",  42.2500,  -4.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R2", 100.5000,   0.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R3", 100.5000,  19.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R4",  42.2500,  14.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R5",   9.4500,  58.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R6",  60.5000,  35.0000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R1",  42.1500,  0.0000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R2", 100.7500,  2.3500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R3", 100.7500, 21.4000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R4",  42.1500, 19.0500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R5",  53.4875, 62.6000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R6",  60.4500, 38.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
         ]
+        # Trackball center in v3 PCB coords: (20.1500, 52.3875), mounting ears at (+/-12.00, +/-11.30)
         tb_pcb = [
-            ("TB1", 16.5750, 36.3250, -20.60, -24.40, -20.60, BOSS_OUTER_RADIUS),
-            ("TB2", 40.5750, 36.3250, -20.60, -24.40, -20.60, BOSS_OUTER_RADIUS),
-            ("TB3", 16.5750, 58.9250, -20.60, -24.40, -20.60, BOSS_OUTER_RADIUS),
-            ("TB4", 40.5750, 58.9250, -20.60, -24.40, -20.60, BOSS_OUTER_RADIUS),
+            ("TB1",  8.1500, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB2", 32.1500, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB3",  8.1500, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB4", 32.1500, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
         ]
         return [
             (tag, x + 14.2875, -(y + 57.1500), z_top, z_bot, z_ins, r_b)
@@ -257,12 +148,12 @@ def get_case_hole_specs(is_right=True):
         ]
     else:
         perim_pcb = [
-            ("L1",  -42.2500,  -4.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L2", -100.5000,   0.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L3", -100.5000,  19.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L4",  -42.2500,  14.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L5",  -27.0000,  58.8000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L6",  -60.5000,  35.0000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L1",  -42.1500,  0.0000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L2", -100.7500,  2.3500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L3", -100.7500, 21.4000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L4",  -42.1500, 19.0500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L5",  -27.0000, 62.2000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L6",  -60.4500, 39.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
         ]
         return [
             (tag, x - 14.2875, -(y + 57.1500), z_top, z_bot, z_ins, r_b)
@@ -270,30 +161,26 @@ def get_case_hole_specs(is_right=True):
         ]
 
 
-def build_usbc_support_pilasters(is_right: bool, z_ext_bottom: float) -> list[bd.Solid]:
+def build_port_support_pilasters(is_right: bool, z_ext_bottom: float) -> list[bd.Solid]:
     """
-    Build 3 hidden inner-wall PCB support shelves (top face Z = -5.8000 mm = Main PCB B.Cu):
-      1. NW_HostUSB_Shelf: North inner wall (`Y in [-30.9875, -28.2000]`), flanking Host USB-C (`J1`/`rJ1`)
-      2. NE_HostUSB_Shelf: North inner wall (`Y in [-30.9875, -28.2000]`), flanking Host USB-C (`J1`/`rJ1`)
-      3. W_SplitUSB_Shelf: Inner vertical wall (`|X| in [17.8000, 20.5500]`, `Y in [-81.8000, -74.6000]`),
-         North of Split USB-C (`J2`/`rJ2` at `Y = -95.9000`) and clear of `Wheel_Cradle` & `rEXSW2` socket.
-    Each pilaster protrudes 2.00 mm inward from the adjacent inner wall (1.50 mm solid overlap beneath Main PCB),
-    maintains >= 1.85 mm step to the 10.20 mm USB-C apertures, and runs continuously down into the tilted floor
-    (zero overhangs, zero undercuts, R=0.85 mm inner corners >= Ø1.50 mm JLC3DP limit).
+    Build 2 hidden inner-wall PCB support shelves (top face Z = -5.8000 mm = Main PCB B.Cu):
+      1. HostUSB_Shelf: North inner wall (`Y in [-34.3375, -31.5000]`, `|X| in [34.0000, 44.0000]`),
+         adjacent to Host USB-C (`J1`/`rJ1` at `|X| = 26.5750`, aperture `[21.4750, 31.6750]`).
+      2. SplitTRRS_Shelf: Inner vertical wall (`|X| in [17.8000, 20.5500]`, `Y in [-70.5000, -63.0000]`),
+         in the switch valley between EXSW1 (`Y = -57.15`) and EXSW2 (`Y = -76.20`), supporting the inner edge
+         above Split TRRS (`J2`/`rJ2` at `Y = -89.1500`).
     """
     z_shelf_top = -5.8000
     h = z_shelf_top - z_ext_bottom
     if is_right:
         specs = [
-            (40.1500, 50.1500, -30.9875, -28.2000, [(40.1500, -30.9875), (50.1500, -30.9875)]),
-            (64.1500, 74.1500, -30.9875, -28.2000, [(64.1500, -30.9875), (74.1500, -30.9875)]),
-            (17.8000, 20.5500, -81.8000, -74.6000, [(20.5500, -81.8000), (20.5500, -74.6000)]),
+            (34.0000, 44.0000, -34.3375, -31.5000, [(34.0000, -34.3375), (44.0000, -34.3375)]),
+            (17.8000, 20.5500, -70.5000, -63.0000, [(20.5500, -70.5000), (20.5500, -63.0000)]),
         ]
     else:
         specs = [
-            (-77.2000, -67.2000, -30.9875, -28.2000, [(-77.2000, -30.9875), (-67.2000, -30.9875)]),
-            (-53.2000, -43.2000, -30.9875, -28.2000, [(-53.2000, -30.9875), (-43.2000, -30.9875)]),
-            (-20.5500, -17.8000, -81.8000, -74.6000, [(-20.5500, -81.8000), (-20.5500, -74.6000)]),
+            (-44.0000, -34.0000, -34.3375, -31.5000, [(-44.0000, -34.3375), (-34.0000, -34.3375)]),
+            (-20.5500, -17.8000, -70.5000, -63.0000, [(-20.5500, -70.5000), (-20.5500, -63.0000)]),
         ]
     pilasters = []
     for xmin, xmax, ymin, ymax, target_corners in specs:
@@ -321,21 +208,18 @@ def build_usbc_support_pilasters(is_right: bool, z_ext_bottom: float) -> list[bd
 
 def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
     """
-    Automated JLC3DP (SLA / MJF / SLS) pre-order DFM & B-rep check on the case solid
-    (in Top-Plate-horizontal coordinates, Z in [-34.82, 0.00] mm):
+    Automated JLC3DP (SLA / MJF / SLS) pre-order DFM & B-rep check on the flat v3 case solid:
       1) Watertight manifold single solid (`is_valid`, `is_sound`, `len(solids) == 1`, `volume > 0`)
-      2) JLC3DP build envelope (<= 380 x 284 x 380 mm) & min part size (>= 5 x 5 x 2 mm)
-      3) Minimum concave hole/bore diameter >= Ø 1.50 mm (JLC3DP MJF/SLS powder/resin escape rule)
+      2) JLC3DP build envelope (<= 350 x 276 x 360 mm) & min part size (>= 5 x 5 x 5 mm)
+      3) Minimum concave hole/bore diameter >= Ø 1.50 mm & h/Φ <= 3.0
       4) Minimum wall thickness >= 0.80 mm & zero micro-gaps outside documented intentional exclusions:
          - Case top rim (Z ~ 0.00 mm): 1.50 mm wall minus R=0.95 mm outer fillet = 0.550..0.743 mm
     """
     side_str = "right" if is_right else "left"
 
-    # 1. Manifoldness & single solid body
     assert solid.is_valid and is_sound(solid), f"[{side_str}] Solid is not watertight/manifold!"
     assert len(solid.solids()) == 1 and solid.volume > 0, f"[{side_str}] Must be a single positive-volume solid!"
 
-    # 2. Official JLC3DP MJF/SLS build volume (<= 350 x 276 x 360 mm) & min size (>= 5 x 5 x 5 mm) check
     bb = solid.bounding_box()
     sx, sy, sz = bb.max.X - bb.min.X, bb.max.Y - bb.min.Y, bb.max.Z - bb.min.Z
     dims = sorted([sx, sy, sz])
@@ -343,7 +227,6 @@ def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
         f"[{side_str}] Bounding box {sx:.2f}x{sy:.2f}x{sz:.2f} mm outside official JLC3DP [5x5x5, 350x276x360] mm limits!"
     )
 
-    # 3. Minimum concave cylindrical hole/bore diameter >= Ø 1.50 mm & depth ratio h/Φ <= 3.0
     faces = solid.faces()
     min_concave_diam = float("inf")
     for f in faces:
@@ -362,7 +245,6 @@ def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
         f"[{side_str}] Concave hole/bore diameter {min_concave_diam:.3f} mm < JLC3DP 1.50 mm limit!"
     )
 
-    # 4. Wall thickness (< 0.80 mm) & micro-gap scan
     bbs = [f.bounding_box() for f in faces]
     unexpected = []
     excluded_count = 0
@@ -386,7 +268,6 @@ def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
                     my = 0.5 * (p1.Y() + p2.Y())
                     mz = 0.5 * (p1.Z() + p2.Z())
 
-                    # Check against documented intentional exclusions:
                     is_top_rim = abs(mz - 0.00) < 0.15 and 0.540 <= d <= 0.760
 
                     if is_top_rim:
@@ -410,16 +291,15 @@ def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
 def build_case(is_right=True) -> bd.Solid:
     side_str = "right" if is_right else "left"
     _check_timeout(f"build_case:{side_str}:start")
-    print(f"[{time.monotonic()-T0_RUN:5.1f}s] --- Building {side_str} sealed-bottom tented case with heat-set insert bosses ---", flush=True)
+    print(f"[{time.monotonic()-T0_RUN:5.1f}s] --- Building {side_str} v3 flat compact case (Z=[{Z_BOTTOM:.2f}, 0.00] mm) ---", flush=True)
 
-    z_ext_bottom = -55.00
-    z_top = 0.00
+    z_top = 0.0000
 
-    # 1. Outer solid extruded from Z = -55.00 to 0.00 mm
+    # 1. Outer solid from flat bottom Z = -24.50 mm to top rim Z = 0.00 mm
     outer_pts = get_outer_pts(is_right)
     sk_outer = make_filleted_sketch(outer_pts)
-    outer_solid = bd.extrude(sk_outer, amount=z_top - z_ext_bottom).moved(
-        bd.Location((0, 0, z_ext_bottom))
+    outer_solid = bd.extrude(sk_outer, amount=z_top - Z_BOTTOM).moved(
+        bd.Location((0, 0, Z_BOTTOM))
     )
 
     # Fillet outer top (Z = 0.00) horizontal boundary edges (R = 0.95 mm)
@@ -432,90 +312,32 @@ def build_case(is_right=True) -> bd.Solid:
     except Exception as e:
         print(f"Warning: fillet top: {e}")
 
-    # 2. Inner perimeter prism
+    # 2. Cut flat interior cavity from Z_FLOOR (-23.00 mm) upward
     inner_pts = get_inner_pts(is_right)
     sk_inner = make_filleted_sketch(inner_pts)
-    inner_prism = bd.extrude(sk_inner, amount=58.0).moved(
-        bd.Location((0, 0, z_ext_bottom))
+    cavity_volume = bd.extrude(sk_inner, amount=(z_top + 2.0) - Z_FLOOR).moved(
+        bd.Location((0, 0, Z_FLOOR))
     )
-
-    # 3. Cut tilted interior cavity (11.80 deg unbroken smooth interior plane)
-    if is_right:
-        p_thumb_fl = (X_THUMB_OUTER, -80.0, Z_THUMB_BOTTOM + FLOOR_THICKNESS)
-        p_pinky_fl = (X_PINKY_OUTER, -80.0, Z_PINKY_BOTTOM + FLOOR_THICKNESS)
-        dx = p_pinky_fl[0] - p_thumb_fl[0]
-        dz = p_pinky_fl[2] - p_thumb_fl[2]
-        norm_up = (-dz, 0.0, dx)
-    else:
-        p_thumb_fl = (-X_THUMB_OUTER, -80.0, Z_THUMB_BOTTOM + FLOOR_THICKNESS)
-        p_pinky_fl = (-X_PINKY_OUTER, -80.0, Z_PINKY_BOTTOM + FLOOR_THICKNESS)
-        dx = p_pinky_fl[0] - p_thumb_fl[0]
-        dz = p_pinky_fl[2] - p_thumb_fl[2]
-        norm_up = (dz, 0.0, -dx)
-
-    floor_plane = bd.Plane(origin=p_thumb_fl, z_dir=norm_up)
-    tilted_cavity_halfspace = bd.extrude(
-        floor_plane * bd.Rectangle(400.0, 400.0), amount=80.0
-    )
-    cavity_volume = inner_prism & tilted_cavity_halfspace
     body = outer_solid - cavity_volume
 
-    # 4. Add Compact Flat-Topped Cylindrical Heat-Set Insert Boss Pillars + Hidden USB-C Inner-Wall Support Shelves
+    # 3. Add Compact Flat-Topped Cylindrical Heat-Set Insert Boss Pillars + Hidden Inner-Wall Support Shelves
     hole_specs = get_case_hole_specs(is_right)
-    boss_solids = []
     for tag, cx, cy, z_boss_top, _z_bore_bot, _z_ins_top, r_boss in hole_specs:
         boss_cyl = bd.Cylinder(
             radius=r_boss,
-            height=z_boss_top - z_ext_bottom,
+            height=z_boss_top - Z_BOTTOM,
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
-        ).moved(bd.Location((cx, cy, z_ext_bottom)))
-        # Bridge near-wall Trackball bosses TB3/TB4 (cy=-116.0750) into South inner wall (-120.3875) to eliminate narrow crevices:
-        if is_right and tag in ("TB3", "TB4"):
-            south_bridge = bd.Box(
-                2.0 * r_boss,
-                5.50,
-                z_boss_top - z_ext_bottom,
-                align=(bd.Align.CENTER, bd.Align.MAX, bd.Align.MIN),
-            ).moved(bd.Location((cx, cy, z_ext_bottom)))
-            boss_cyl = boss_cyl + south_bridge
-        boss_solids.append(boss_cyl & outer_solid)
+        ).moved(bd.Location((cx, cy, Z_BOTTOM)))
+        body = body + (boss_cyl & outer_solid)
 
-    for b_cyl in boss_solids:
-        body = body + b_cyl
-
-    for pilaster in build_usbc_support_pilasters(is_right, z_ext_bottom):
+    for pilaster in build_port_support_pilasters(is_right, Z_BOTTOM):
         body = body + (pilaster & outer_solid)
 
-    # 5. Cut angled outer bottom tenting plane (theta_tent = 11.80 deg) — 100% sealed, hole-free flat bottom!
-    if is_right:
-        p_thumb = (X_THUMB_OUTER, -80.0, Z_THUMB_BOTTOM)
-        p_pinky = (X_PINKY_OUTER, -80.0, Z_PINKY_BOTTOM)
-        dx = p_pinky[0] - p_thumb[0]
-        dz = p_pinky[2] - p_thumb[2]
-        norm_down = (dz, 0.0, -dx)
-    else:
-        p_thumb = (-X_THUMB_OUTER, -80.0, Z_THUMB_BOTTOM)
-        p_pinky = (-X_PINKY_OUTER, -80.0, Z_PINKY_BOTTOM)
-        dx = p_pinky[0] - p_thumb[0]
-        dz = p_pinky[2] - p_thumb[2]
-        norm_down = (-dz, 0.0, dx)
-
-    tent_plane = bd.Plane(origin=p_thumb, z_dir=norm_down)
-    bottom_cutter = bd.extrude(tent_plane * bd.Rectangle(400.0, 400.0), amount=80.0)
-    body = body - bottom_cutter
-
-    # 5b. Cut 2 straight parallel recessed pockets (65.80 x 20.60 x 5.20 mm + thumb-tip finger-lift scoops)
-    #     for 20 x 65 x 5 mm foldable tenting stands (100% blind exterior pockets, >= 1.09 mm sealed ceiling):
-    for pocket_cutter in build_tenting_stand_pocket_cutters(is_right):
-        body = body - pocket_cutter
-
-    # 6. Cut top-down blind pilot bores (Ø 2.85 mm, R = 1.425 mm) for M2 brass heat-set inserts:
-    #    Zero bottom holes — every bore terminates >= 1.50 mm above the outer bottom surface!
+    # 4. Cut top-down blind pilot bores (Ø 2.85 mm, R = 1.425 mm) for M2 brass heat-set inserts
     for tag, cx, cy, z_boss_top, z_bore_bottom, _z_ins_top, _r_boss in hole_specs:
-        z_outer_min = z_bottom_at_x(abs(cx) + PILOT_BORE_RADIUS)
-        floor_margin = z_bore_bottom - z_outer_min
+        floor_margin = z_bore_bottom - Z_BOTTOM
         assert floor_margin >= 1.40, (
-            f"[{side_str}:{tag}] Blind bore bottom {z_bore_bottom:.2f} too close to outer bottom {z_outer_min:.2f}!"
+            f"[{side_str}:{tag}] Blind bore bottom {z_bore_bottom:.2f} too close to outer bottom {Z_BOTTOM:.2f}!"
         )
         body = body - bd.Cylinder(
             radius=PILOT_BORE_RADIUS,
@@ -523,12 +345,10 @@ def build_case(is_right=True) -> bd.Solid:
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         ).moved(bd.Location((cx, cy, z_bore_bottom)))
 
-    # 7. Intentional Minimal USB-C Port Cutouts (Width = 10.20 mm, Height = 4.40 mm, R = 1.20 mm, Center Z = -5.85 mm;
-    #    short-body TYPE-C-31-M-13C stops male plug overmolds >= 0.9 mm outside outer wall, and Z_top = -3.65 mm hides 100% of Top Plate!):
-    #    7a. North-Wall Host USB-C (`J1` at X = -60.2375 mm on Left, `rJ1` at X = +57.1500 mm on Right)
-    north_usb_cx = 57.1500 if is_right else -60.2375
+    # 5a. North-Wall Host USB-C Minimal Cutout (10.20 x 4.40 mm, R = 1.20 mm, Center Z = -5.85 mm)
+    north_usb_cx = 26.5750 if is_right else -26.5750
     host_usb_cutter = bd.Box(10.20, 12.00, 4.40).moved(
-        bd.Location((north_usb_cx, -27.4875, -5.8500))
+        bd.Location((north_usb_cx, -30.8375, -5.8500))
     )
     edges_y = host_usb_cutter.edges().filter_by(
         lambda e: abs(e.bounding_box().size.Y - 12.00) < 0.1
@@ -538,18 +358,14 @@ def build_case(is_right=True) -> bd.Solid:
     host_usb_cutter = bd.fillet(edges_y, radius=1.20)
     body = body - host_usb_cutter
 
-    #    7b. Inner-Vertical-Wall Split USB-C (`J2`/`rJ2` at |X| = 17.0500 mm, Y = -95.9000 mm -> y_pcb = 38.7500 mm)
-    inner_usb_cx = 17.0500 if is_right else -17.0500
-    split_usb_cutter = bd.Box(12.00, 10.20, 4.40).moved(
-        bd.Location((inner_usb_cx, -95.9000, -5.8500))
+    # 5b. Inner-Vertical-Wall Split TRRS Circular Cutout (Ø 6.80 mm -> R = 3.40 mm, Center Z = -5.85 mm, Y = -89.15 mm)
+    inner_trrs_cx = X_THUMB_OUTER if is_right else -X_THUMB_OUTER
+    trrs_cutter = (
+        bd.Cylinder(radius=3.40, height=16.00)
+        .rotate(bd.Axis.Y, 90.0)
+        .moved(bd.Location((inner_trrs_cx, -89.1500, -5.8500)))
     )
-    edges_x = split_usb_cutter.edges().filter_by(
-        lambda e: abs(e.bounding_box().size.X - 12.00) < 0.1
-        and abs(e.bounding_box().size.Z - 0.0) < 0.1
-    )
-    assert len(edges_x) == 4, f"Expected 4 X-parallel edges on split_usb_cutter at {inner_usb_cx}, got {len(edges_x)}"
-    split_usb_cutter = bd.fillet(edges_x, radius=1.20)
-    body = body - split_usb_cutter
+    body = body - trrs_cutter
 
     solid = body.solids()[0]
     solid.label = f"curcur40_case_{side_str}"
@@ -561,26 +377,13 @@ def build_case(is_right=True) -> bd.Solid:
     bb = solid.bounding_box()
     print(
         f"[{time.monotonic()-T0_RUN:5.1f}s] Exported {step_path.name}: "
-        f"bbox Z=[{bb.min.Z:.4f}, {bb.max.Z:.4f}], volume={solid.volume:.2f} mm^3",
+        f"bbox X=[{bb.min.X:.2f},{bb.max.X:.2f}] Y=[{bb.min.Y:.2f},{bb.max.Y:.2f}] Z=[{bb.min.Z:.4f},{bb.max.Z:.4f}], "
+        f"volume={solid.volume:.2f} mm^3",
         flush=True,
     )
 
-    # 8. Export desk-horizontal (outer bottom flat on Z = 0.00 mm) STEP
-    theta_deg = math.degrees(
-        math.atan2(Z_PINKY_BOTTOM - Z_THUMB_BOTTOM, X_PINKY_OUTER - X_THUMB_OUTER)
-    )
-    if is_right:
-        pivot = (X_PINKY_OUTER, 0.0, Z_PINKY_BOTTOM)
-        rot_angle = theta_deg
-    else:
-        pivot = (-X_PINKY_OUTER, 0.0, Z_PINKY_BOTTOM)
-        rot_angle = -theta_deg
-
-    desk_solid = (
-        solid.moved(bd.Location((-pivot[0], -pivot[1], -pivot[2])))
-        .rotate(bd.Axis.Y, rot_angle)
-        .moved(bd.Location((pivot[0], pivot[1], 0.0)))
-    )
+    # 6. Export desk-horizontal (outer bottom flat on Z = 0.00 mm) STEP
+    desk_solid = solid.moved(bd.Location((0.0, 0.0, -Z_BOTTOM))).solids()[0]
     desk_solid.label = f"curcur40_case_{side_str}_desk"
     desk_step_path = OUT_DIR / f"{side_str}-desk.step"
     bd.export_step(desk_solid, str(desk_step_path))
@@ -597,4 +400,4 @@ def build_case(is_right=True) -> bd.Solid:
 if __name__ == "__main__":
     build_case(is_right=False)
     build_case(is_right=True)
-    print(f"[{time.monotonic()-T0_RUN:5.1f}s] All cases generated successfully!", flush=True)
+    print(f"[{time.monotonic()-T0_RUN:5.1f}s] All v3 flat cases generated successfully!", flush=True)
