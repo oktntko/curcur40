@@ -149,12 +149,12 @@ def build_sensor_pcb_parts():
             bd.RectangleRounded(6.0, 4.0, 1.5)
         bd.extrude(amount=0.50, mode=bd.Mode.ADD)
 
-        # 2 Uncut Round Guide Posts extending down to Z = -6.50 mm through PMW3360 guide ears
-        # (at (-7.10, 3.30) and (6.70, -3.40); 17.0 deg tenting provides > 6.3 mm interior floor clearance with zero pin cutting!)
-        with bd.BuildSketch(bd.Plane.XY.offset(-6.50)):
+        # 2 Trimmed Round Guide Posts extending down to Z = -4.50 mm (0.49 mm past PMW3360 bottom -4.01 mm;
+        # flush-cut ~2.0 mm off the stock -6.50 mm tips to achieve 23.00 mm flat compact case with 1.00 mm floor clearance)
+        with bd.BuildSketch(bd.Plane.XY.offset(-4.50)):
             with bd.Locations([(-7.10, 3.30), (6.70, -3.40)]):
                 bd.Circle(radius=0.45)
-        bd.extrude(amount=6.50, mode=bd.Mode.ADD)
+        bd.extrude(amount=4.50, mode=bd.Mode.ADD)
 
         # 2 Rectangular Alignment Legs extending down to Z = -2.35 mm
         with bd.BuildSketch(bd.Plane.XY.offset(-2.35)):

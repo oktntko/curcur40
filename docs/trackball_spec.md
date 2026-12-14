@@ -39,7 +39,7 @@ PixArt 公式データシート（PMW3360DM-T2QU / LM19-LSI Figure 4 SECTION B-B
 ### 2.2 センサー・レンズ・基板の機械的インターフェース（設計根拠）
 1. **LM19-LSI 光学レンズ（`F.Cu` 側配置）**:
    - センサーサブ基板の表面（`Z = -16.00 mm`）に載り、下面から伸びる 4本の脚（`⌀0.90 mm` 丸ガイドポスト 2本 ＋ 角アライメントリブ 2本）が基板中央の角穴（`16.90 × 8.70 mm`）を通って裏面のセンサーIC へ嵌合します。
-   - **非対称丸ガイドポストの設計根拠**: 実部品および実フットプリント [`PMW3360DM-T2QU_16Pin.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PMW3360DM-T2QU_16Pin.kicad_mod) における丸ガイドポスト穴（`⌀1.70 mm`）は、センサー中心基準で **`(-7.10, +3.30) mm`** および **`(+6.70, -3.40) mm`** の非対称配置であり、基板角穴の内側に余裕をもって収まります。フラット内底面（`Z = -23.00 mm`）により未カットの丸ガイドポスト先端（`Z = -22.50 mm`）下にも `0.50 mm` のクリアランスが確保されます。
+   - **非対称丸ガイドポストの設計根拠**: 実部品および実フットプリント [`PMW3360DM-T2QU_16Pin.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PMW3360DM-T2QU_16Pin.kicad_mod) における丸ガイドポスト穴（`⌀1.70 mm`）は、センサー中心基準で **`(-7.10, +3.30) mm`** および **`(+6.70, -3.40) mm`** の非対称配置であり、基板角穴の内側に余裕をもって収まります。`23.00 mm` フラットケースでは、`PMW3360` 下面から突出する丸ガイドポスト先端をニッパーで約 `2.0 mm` カット（`Z_rel = -4.50 mm`, `Z = -20.50 mm`）することで、内底面（`Z = -21.50 mm`）まで `1.00 mm` のクリアランスを確保します。
 2. **PMW3360DM-T2QU センサーIC（`B.Cu` 側配置）**:
    - 基板裏面（`Z = -17.60 mm`）から差し込み、表面（`F.Cu`）で 16ピンをはんだ付けします。ピン先端はカップ底面の広口レンズ室（`19.60 × 22.20 mm`、天井 `Z_rel = +4.85 mm`）内で干渉しないよう短く切り揃えます。
 
@@ -48,7 +48,7 @@ CAD ビューア上で 25 mm ボール最下面（`Trackball_25mm`）との規�
 - [`pmw3360-lens-pcb-assembly.step`](../cases/assemblies/pmw3360-lens-pcb-assembly.step) — `(0.0000, 0.0000, +3.4000) mm`
 - [`trackball-cup-with-ball.step`](../cases/assemblies/trackball-cup-with-ball.step) — `(0.0000, 0.0000, +3.4000) mm`
 - [`assembly-full.step`](../cases/assemblies/assembly-full.step) — `(34.4375, -109.5375, -12.6000) mm`
-- [`assembly-full-desk.step`](../cases/assemblies/assembly-full-desk.step) — デスク水平変換後の光軸座面（`Z = +11.9000 mm`）
+- [`assembly-full-desk.step`](../cases/assemblies/assembly-full-desk.step) — デスク水平変換後の光軸座面（`Z = +10.4000 mm`）
 
 ---
 

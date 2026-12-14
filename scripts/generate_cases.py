@@ -3,13 +3,13 @@
 Generate curcur40 v3 3D-printed Flat Compact Sealed-Bottom Tray Cases
 (cases/left.step, right.step, left-desk.step, right-desk.step).
 Strictly adheres to docs/case_spec.md (v3 Flat Compact Architecture):
-- Uniform Flat Compact Envelope (Left & Right identical 24.50 mm height, zero built-in tilt,
+- Uniform Flat Compact Envelope (Left & Right identical 23.00 mm height, zero built-in tilt,
   zero recessed stand pockets; external stick-on tenting stands supported):
     - Outer Top Rim:    Z = 0.0000 mm (R = 0.95 mm outer top fillet)
-    - Outer Bottom:     Z = -24.5000 mm (100% flat, sealed, hole-free bottom; -14.52 mm lower than v2 thumb edge)
-    - Interior Floor:   Z = -23.0000 mm (uniform 1.50 mm solid bottom wall >= 0.80 mm JLC3DP limit;
-      >= 0.50 mm clearance under uncut LM19-LSI lens guide pins at Z = -22.50 mm,
-      >= 2.35 mm under Sensor PCB J1 SHR-06V plug at Z = -20.65 mm)
+    - Outer Bottom:     Z = -23.0000 mm (100% flat, sealed, hole-free bottom; -16.02 mm lower than v2 thumb edge)
+    - Interior Floor:   Z = -21.5000 mm (uniform 1.50 mm solid bottom wall >= 0.80 mm JLC3DP limit;
+      >= 1.00 mm clearance under trimmed LM19-LSI lens guide pins at Z = -20.50 mm,
+      >= 0.85 mm under Sensor PCB J1 SHR-06V plug at Z = -20.65 mm)
 - Fastening & Hidden Support Specifications (Switch-Retained Top Plate + 16x Unified M2 x 6.0 mm Screws):
     - 12x Compact Flat-Topped Key-Valley PCB Bosses (L1..L6 on Left, R1..R6 on Right):
         Ø 5.20 mm (R = 2.60 mm) flat boss top at Z = -5.80 mm (Main PCB B.Cu),
@@ -57,11 +57,11 @@ def _check_timeout(phase: str):
 THETA_TENT_DEG = 0.0
 X_THUMB_OUTER = 17.0500
 X_PINKY_OUTER = 135.3500
-Z_BOTTOM = -24.5000            # Uniform flat sealed outer bottom (24.50 mm total height)
+Z_BOTTOM = -23.0000            # Uniform flat sealed outer bottom (23.00 mm total height, trimmed LM19 pins)
 Z_PINKY_BOTTOM = Z_BOTTOM
 Z_THUMB_BOTTOM = Z_BOTTOM
-FLOOR_THICKNESS = 1.5000       # 1.50 mm solid flat bottom wall -> interior floor at Z = -23.0000 mm
-Z_FLOOR = Z_BOTTOM + FLOOR_THICKNESS  # -23.0000 mm
+FLOOR_THICKNESS = 1.5000       # 1.50 mm solid flat bottom wall -> interior floor at Z = -21.5000 mm
+Z_FLOOR = Z_BOTTOM + FLOOR_THICKNESS  # -21.5000 mm
 
 BOSS_OUTER_RADIUS = 3.0000     # Ø 6.00 mm boss pillar for Trackball bosses (TB1..TB4; 1.575 mm radial wall)
 PERIM_BOSS_RADIUS = 2.6000     # Ø 5.20 mm compact flat-topped boss for all 12 key-valley PCB holes (1.175 mm radial wall)

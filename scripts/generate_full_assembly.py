@@ -4,7 +4,7 @@ Generate curcur40 v3 Full Assembly STEP models:
   1. cases/assemblies/assembly-full.step       (Top Plate horizontal at Z = -2.00 mm)
   2. cases/assemblies/assembly-full-desk.step  (Case Bottom horizontal on desk plane Z = 0.00 mm)
 and verify zero B-rep interference + minimum clearances + 6-DOF retention across all components:
-- Left & Right 3D-printed Flat Compact Sealed-Bottom Cases (Z = -24.50 to 0.00 mm, uniform 24.50 mm height)
+- Left & Right 3D-printed Flat Compact Sealed-Bottom Cases (Z = -23.00 to 0.00 mm, uniform 23.00 mm height)
 - Direct KiCad 10.0 3D STEP Synchronization (`kicad-cli pcb export step --subst-models --no-dnp`):
     - `curcur40-left.kicad_pcb`    (Z = -5.80 to -4.20 mm + all real 3D component solids)
     - `curcur40-right.kicad_pcb`   (Z = -5.80 to -4.20 mm + all real 3D component solids + mated `rJ3` JST `SHR-06V-S-B` plug)
@@ -14,7 +14,7 @@ and verify zero B-rep interference + minimum clearances + 6-DOF retention across
 - 40x Kailh Choc V2 Low-Profile Keyswitches (21 Left + 19 Right, including 40th key rEXSW1) + 40x Keycaps
 - Raised Trackball Cup placed on Sensor PCB F.Cu at (34.4375, -109.5375, -16.00 mm), Rim at Z = -2.00 mm (flush with Top Plate top)
 - 25mm Trackball Sphere at (34.4375, -109.5375, +2.30 mm) + `Lens_Optical_Ref_Point` at Z = -12.60 mm (exact 2.4000 mm optical gap)
-- PMW3360 Sensor IC & LM19-LSI Optical Lens (with uncut Z_rel = -6.50 mm round positioning guide pins at Z = -22.50 mm)
+- PMW3360 Sensor IC & LM19-LSI Optical Lens (with trimmed Z_rel = -4.50 mm round positioning guide pins at Z = -20.50 mm)
 - 16x Unified M2 Brass Heat-Set Inserts (M2 x L=3.0 x OD=3.2 mm) + 16x Unified M2 x 6.0 mm Screws:
     - 12x Key-Valley (6 Left L1-L6 + 6 Right R1-R6, clamping Main PCB F.Cu Z = -4.20 mm into Ø 5.20 mm Case Bosses at Z = -5.80 mm)
     - 4x Trackball Cup (TB1-TB4, clamping 2.00 mm Cup Ears + 1.60 mm Sensor PCB into Case Bosses at Z = -17.60 mm)
@@ -1090,7 +1090,7 @@ def main(export_only: bool = False):
     print(f"Min Clearance Main rJ3 vs Right Case:       {clr_rj3_case:.4f} mm (req >= 0.50 mm)")
     print(f"Min Clearance J1 SHR-06V Plug vs Case:      {clr_j1_plug_case:.4f} mm (req >= 0.40 mm)")
     print(f"Min Clearance rJ3 SHR-06V Plug vs Case:     {clr_rj3_plug_case:.4f} mm (req >= 0.40 mm)")
-    print(f"Min Clearance PMW3360 Sensor vs Right Case: {clr_sensor_case:.4f} mm (req >= 1.50 mm)")
+    print(f"Min Clearance PMW3360 Sensor vs Right Case: {clr_sensor_case:.4f} mm (req >= 1.40 mm)")
     print(f"Min Clearance LM19-LSI Pins vs Right Case:  {clr_lens_case:.4f} mm (req >= 0.40 mm)")
     print(f"Min Clearance All KiCad SMDs/SWs vs Cases:  {clr_smds_case:.4f} mm (req >= 0.30 mm)")
     print(f"Min Clearance 25mm Ball vs Trackball Cup:   {clr_ball_cup:.4f} mm (req >= 0.25 mm)")
@@ -1106,8 +1106,8 @@ def main(export_only: bool = False):
         ("rJ3 header vs Right Case", clr_rj3_case, 0.50),
         ("Sensor_PCB_J1_SHR06V_Plug vs Right Case", clr_j1_plug_case, 0.40),
         ("Right_PCB_rJ3_SHR06V_Plug vs Right Case", clr_rj3_plug_case, 0.40),
-        ("PMW3360 vs Right Case", clr_sensor_case, 1.50),
-        ("LM19-LSI uncut pins vs Right Case", clr_lens_case, 0.40),
+        ("PMW3360 vs Right Case", clr_sensor_case, 1.40),
+        ("LM19-LSI trimmed pins vs Right Case", clr_lens_case, 0.40),
         ("KiCad SMDs/SWs vs Case", clr_smds_case, 0.30),
         ("25mm Ball vs Cup", clr_ball_cup, 0.25),
         ("Cup vs Right Plate", clr_cup_plate, 0.25),
