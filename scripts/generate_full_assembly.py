@@ -123,23 +123,44 @@ RIGHT_SWITCHES = [
     (  63.0125,  52.38750),   # rSW9 (Pattern C)
 ]
 
-# (tag, px, py, z_ins_top, z_screw_seat) — 12x Key-Valley PCB bosses at Z = -8.60 mm (Cherry MX)
-LEFT_PERIMETER_HOLES_PCB = [
-    ("L1",  -42.1500,  0.0000, -8.61, -6.99),
-    ("L2", -100.7500,  2.3500, -8.61, -6.99),
-    ("L3", -100.7500, 21.4000, -8.61, -6.99),
-    ("L4",  -42.1500, 19.0500, -8.61, -6.99),
-    ("L5",  -27.0000, 62.2000, -8.61, -6.99),
-    ("L6",  -60.4500, 39.5000, -8.61, -6.99),
+VARIANTS = {
+    "choc": {
+        "pcb_bcu_z": -5.8000,
+        "z_ins_top": -5.8100,
+        "z_scr_seat": -4.1900,
+        "rj3_z_max": -7.0000,
+        "sw_tag": "ChocV2",
+        "sw_grp": "Choc_V2",
+        "sw_desc": "Kailh Choc V2",
+    },
+    "mx": {
+        "pcb_bcu_z": -8.6000,
+        "z_ins_top": -8.6100,
+        "z_scr_seat": -6.9900,
+        "rj3_z_max": -9.5000,
+        "sw_tag": "CherryMX",
+        "sw_grp": "Cherry_MX",
+        "sw_desc": "Cherry MX",
+    },
+}
+
+# (tag, px, py) — 12x Key-Valley PCB bosses (Z derived from VARIANTS[variant])
+LEFT_PERIMETER_HOLES_XY = [
+    ("L1",  -42.1500,  0.0000),
+    ("L2", -100.7500,  2.3500),
+    ("L3", -100.7500, 21.4000),
+    ("L4",  -42.1500, 19.0500),
+    ("L5",  -27.0000, 62.2000),
+    ("L6",  -60.4500, 39.5000),
 ]
 
-RIGHT_PERIMETER_HOLES_PCB = [
-    ("R1",   42.1500,  0.0000, -8.61, -6.99),
-    ("R2",  100.7500,  2.3500, -8.61, -6.99),
-    ("R3",  100.7500, 21.4000, -8.61, -6.99),
-    ("R4",   42.1500, 19.0500, -8.61, -6.99),
-    ("R5",   53.4875, 62.6000, -8.61, -6.99),
-    ("R6",   60.4500, 38.5000, -8.61, -6.99),
+RIGHT_PERIMETER_HOLES_XY = [
+    ("R1",   42.1500,  0.0000),
+    ("R2",  100.7500,  2.3500),
+    ("R3",  100.7500, 21.4000),
+    ("R4",   42.1500, 19.0500),
+    ("R5",   53.4875, 62.6000),
+    ("R6",   60.4500, 38.5000),
 ]
 
 # v3 Trackball center: (20.1500, 52.3875) in Right PCB coords, raised +3.00 mm (Sensor PCB B.Cu = -17.60 mm)
@@ -571,14 +592,43 @@ def _base_cherry_mx_switch_solid() -> bd.Solid:
     return (center_pin + lower + latch + flange + upper + stem_a + stem_b).solids()[0]
 
 
-def make_cherry_mx_switch_solid(sx: float, sy: float, label: str) -> bd.Solid:
-    sw = bd.Solid(_base_cherry_mx_switch_solid().wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
+@functools.lru_cache(maxsize=1)
+def _base_choc_v2_switch_solid() -> bd.Solid:
+    stem_boss = bd.Cylinder(
+        radius=2.40, height=1.57, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    ).moved(bd.Location((0.0, 0.0, -5.75)))
+    with bd.BuildSketch(bd.Plane.XY.offset(-4.18)) as sk_body:
+        bd.RectangleRounded(13.80, 13.80, 0.45)
+    body = bd.extrude(sk_body.sketch, amount=2.19)
+    with bd.BuildSketch(bd.Plane.XY.offset(-1.99)) as sk_flange:
+        bd.RectangleRounded(14.50, 14.50, 0.50)
+    flange = bd.extrude(sk_flange.sketch, amount=1.09)
+    latch = bd.Box(
+        4.40, 14.48, 0.56, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    ).moved(bd.Location((0.0, 0.0, -4.18)))
+    return (stem_boss + body + flange + latch).solids()[0]
+
+
+@functools.lru_cache(maxsize=1)
+def _base_choc_keycap_solid() -> bd.Solid:
+    with bd.BuildSketch(bd.Plane.XY.offset(1.30)) as sk:
+        bd.RectangleRounded(18.00, 18.00, 1.50)
+    skirt = bd.extrude(sk.sketch, amount=2.30)
+    stem_collar = bd.Cylinder(
+        radius=2.75, height=2.10, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    ).moved(bd.Location((0.0, 0.0, -0.80)))
+    return (skirt + stem_collar).solids()[0]
+
+
+def make_switch_solid(sx: float, sy: float, label: str, variant: str = "choc") -> bd.Solid:
+    base = _base_choc_v2_switch_solid() if variant == "choc" else _base_cherry_mx_switch_solid()
+    sw = bd.Solid(base.wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
     sw.label = label
     return sw
 
 
 @functools.lru_cache(maxsize=1)
-def _base_keycap_solid() -> bd.Solid:
+def _base_mx_keycap_solid() -> bd.Solid:
     """Standard Cherry-profile R3 1u MX keycap (base 18.00x18.00 at Z=+3.20, top 13.00x13.00 at Z=+10.20 mm)."""
     with bd.BuildSketch(bd.Plane.XY.offset(3.20)) as sk_bot:
         bd.RectangleRounded(18.00, 18.00, 1.20)
@@ -594,8 +644,9 @@ def _base_keycap_solid() -> bd.Solid:
     return (cap_body - cap_cav).solids()[0]
 
 
-def make_keycap_solid(sx: float, sy: float, label: str = "Keycap") -> bd.Solid:
-    cap = bd.Solid(_base_keycap_solid().wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
+def make_keycap_solid(sx: float, sy: float, label: str = "Keycap", variant: str = "choc") -> bd.Solid:
+    base = _base_choc_keycap_solid() if variant == "choc" else _base_mx_keycap_solid()
+    cap = bd.Solid(base.wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
     cap.label = label
     return cap
 
@@ -650,14 +701,24 @@ def transform_to_desk(shape):
     return res
 
 
-def main(export_only: bool = False):
+def main(variant: str = "choc", export_only: bool = False):
+    global T0_RUN
+    T0_RUN = time.monotonic()
     from generate_trackball_cup import verify_cup_wall_thickness_and_gaps
 
-    print("=== Building & Verifying curcur40 v3 Full Assembly (Flat Compact Cases + Raised Trackball Cup + 40 Keys) ===")
+    cfg = VARIANTS[variant]
+    pcb_bcu_z = cfg["pcb_bcu_z"]
+    left_pcb_rel = f"pcbs/left/curcur40-left-{variant}.kicad_pcb"
+    right_pcb_rel = f"pcbs/right/curcur40-right-{variant}.kicad_pcb"
 
-    left_case = bd.import_step(str(CASES_DIR / "left.step")).solids()[0]
+    print(
+        f"=== Building & Verifying curcur40 v3 Full Assembly [{variant}: {cfg['sw_desc']}] ==="
+    )
+
+    # Cases are exported bottom-grounded at Z = 0.00 mm; shift by Z_BOTTOM (-23.00 mm) into internal top-rim Z = 0 frame
+    left_case = bd.import_step(str(CASES_DIR / f"left-{variant}.step")).solids()[0].moved(bd.Location((0.0, 0.0, Z_BOTTOM))).solids()[0]
     left_case.label = "Left_Case"
-    right_case = bd.import_step(str(CASES_DIR / "right.step")).solids()[0]
+    right_case = bd.import_step(str(CASES_DIR / f"right-{variant}.step")).solids()[0].moved(bd.Location((0.0, 0.0, Z_BOTTOM))).solids()[0]
     right_case.label = "Right_Case"
 
     # Sensor PCB alignment: U1 is at (28.5750, 47.6250) in curcur40-pmw3360.kicad_pcb;
@@ -670,14 +731,14 @@ def main(export_only: bool = False):
 
     print("Exporting 3D STEP boards & SMD/THT component models directly from KiCad 10.0...")
     left_pcb, left_kicad_comps = export_kicad_pcb_solids(
-        "pcbs/left/curcur40-left.kicad_pcb",
-        (-14.2875, -57.1500, -8.6000),
+        left_pcb_rel,
+        (-14.2875, -57.1500, pcb_bcu_z),
         "Left_Main_PCB",
         "Left_PCB",
     )
     right_pcb, right_kicad_comps = export_kicad_pcb_solids(
-        "pcbs/right/curcur40-right.kicad_pcb",
-        (14.2875, -57.1500, -8.6000),
+        right_pcb_rel,
+        (14.2875, -57.1500, pcb_bcu_z),
         "Right_Main_PCB",
         "Right_PCB",
     )
@@ -697,13 +758,13 @@ def main(export_only: bool = False):
     _check_timeout("kicad_step_export")
 
     # Locate rJ3 (Right Main PCB) and J1 (Sensor PCB) JST-SH headers and construct mated SHR-06V-S-B plugs
-    rj3_px, rj3_py = _find_footprint_xy("pcbs/right/curcur40-right.kicad_pcb", "rJ3")
+    rj3_px, rj3_py = _find_footprint_xy(right_pcb_rel, "rJ3")
     rj3_x, rj3_y = to_step_right(rj3_px, rj3_py)
     rj3_solids = [
         c
         for c in right_kicad_comps
         if math.hypot(c.bounding_box().center().X - rj3_x, c.bounding_box().center().Y - rj3_y) < 5.0
-        and c.bounding_box().min.Z < -9.50
+        and c.bounding_box().min.Z < cfg["rj3_z_max"]
     ]
     assert len(rj3_solids) >= 1, "Failed to locate rJ3 JST-SH in Right KiCad STEP"
     for idx, c in enumerate(rj3_solids):
@@ -731,9 +792,9 @@ def main(export_only: bool = False):
 
     def find_port_solids(comps, is_right: bool, ref_name: str):
         if is_right:
-            tx, ty = to_step_right(*_find_footprint_xy("pcbs/right/curcur40-right.kicad_pcb", ref_name))
+            tx, ty = to_step_right(*_find_footprint_xy(right_pcb_rel, ref_name))
         else:
-            tx, ty = to_step_left(*_find_footprint_xy("pcbs/left/curcur40-left.kicad_pcb", ref_name))
+            tx, ty = to_step_left(*_find_footprint_xy(left_pcb_rel, ref_name))
         found = []
         for c in comps:
             bb = c.bounding_box()
@@ -786,16 +847,16 @@ def main(export_only: bool = False):
     left_fasteners = []
     right_fasteners = []
 
-    for tag, px, py, z_ins_top, z_scr_seat in LEFT_PERIMETER_HOLES_PCB:
+    for tag, px, py in LEFT_PERIMETER_HOLES_XY:
         sx, sy = to_step_left(px, py)
-        ins, scr = make_insert_and_screw(sx, sy, z_ins_top, z_scr_seat, tag)
+        ins, scr = make_insert_and_screw(sx, sy, cfg["z_ins_top"], cfg["z_scr_seat"], tag)
         inserts.append(ins)
         top_screws.append(scr)
         left_fasteners.extend([ins, scr])
 
-    for tag, px, py, z_ins_top, z_scr_seat in RIGHT_PERIMETER_HOLES_PCB:
+    for tag, px, py in RIGHT_PERIMETER_HOLES_XY:
         sx, sy = to_step_right(px, py)
-        ins, scr = make_insert_and_screw(sx, sy, z_ins_top, z_scr_seat, tag)
+        ins, scr = make_insert_and_screw(sx, sy, cfg["z_ins_top"], cfg["z_scr_seat"], tag)
         inserts.append(ins)
         top_screws.append(scr)
         right_fasteners.extend([ins, scr])
@@ -809,20 +870,20 @@ def main(export_only: bool = False):
         right_fasteners.extend([ins, scr])
 
     left_switches = [
-        make_cherry_mx_switch_solid(*to_step_left(kx, ky), f"Left_CherryMX_Switch_{idx+1}")
+        make_switch_solid(*to_step_left(kx, ky), f"Left_{cfg['sw_tag']}_Switch_{idx+1}", variant=variant)
         for idx, (kx, ky) in enumerate(LEFT_SWITCHES)
     ]
     right_switches = [
-        make_cherry_mx_switch_solid(*to_step_right(kx, ky), f"Right_CherryMX_Switch_{idx+1}")
+        make_switch_solid(*to_step_right(kx, ky), f"Right_{cfg['sw_tag']}_Switch_{idx+1}", variant=variant)
         for idx, (kx, ky) in enumerate(RIGHT_SWITCHES)
     ]
 
     left_keycaps = [
-        make_keycap_solid(*to_step_left(kx, ky), f"Left_Keycap_{idx+1}")
+        make_keycap_solid(*to_step_left(kx, ky), f"Left_Keycap_{idx+1}", variant=variant)
         for idx, (kx, ky) in enumerate(LEFT_SWITCHES)
     ]
     right_keycaps = [
-        make_keycap_solid(*to_step_right(kx, ky), f"Right_Keycap_{idx+1}")
+        make_keycap_solid(*to_step_right(kx, ky), f"Right_Keycap_{idx+1}", variant=variant)
         for idx, (kx, ky) in enumerate(RIGHT_SWITCHES)
     ]
     keycaps = left_keycaps + right_keycaps
@@ -836,48 +897,11 @@ def main(export_only: bool = False):
     pmw_kicad_grp = bd.Compound(children=pmw_kicad_comps)
     pmw_kicad_grp.label = "Sensor_PCB_KiCad_3D_Components"
     left_sw_grp = bd.Compound(children=left_switches)
-    left_sw_grp.label = "Left_Cherry_MX_Switches"
+    left_sw_grp.label = f"Left_{cfg['sw_grp']}_Switches"
     right_sw_grp = bd.Compound(children=right_switches)
-    right_sw_grp.label = "Right_Cherry_MX_Switches"
-
-    all_parts = (
-        [
-            left_case,
-            right_case,
-            left_pcb,
-            right_pcb,
-            sensor_pcb_global,
-            left_kicad_grp,
-            right_kicad_grp,
-            pmw_kicad_grp,
-            j1_shr_plug,
-            rj3_shr_plug,
-            left_plate,
-            right_plate,
-            left_sw_grp,
-            right_sw_grp,
-            cup_global,
-            ball_global,
-            lens_global,
-            sensor_global,
-            ref_point_global,
-        ]
-        + inserts
-        + top_screws
-        + keycaps
-    )
+    right_sw_grp.label = f"Right_{cfg['sw_grp']}_Switches"
 
     ASSEMBLIES_DIR.mkdir(parents=True, exist_ok=True)
-    asm_full = bd.Compound(children=all_parts)
-    asm_full.label = "curcur40_Full_Assembly"
-    out_step = ASSEMBLIES_DIR / "assembly-full.step"
-    _safe_export_step(asm_full, out_step)
-    total_solids = len(asm_full.solids())
-    print(
-        f"\nSuccessfully exported {out_step} ({len(all_parts)} top-level groups, "
-        f"{total_solids} solids + 1 optical ref face, valid={asm_full.is_valid})"
-    )
-
     left_group = [left_case, left_pcb, left_kicad_grp, left_plate, left_sw_grp] + left_fasteners + left_keycaps
     right_group = (
         [
@@ -900,22 +924,23 @@ def main(export_only: bool = False):
         + right_keycaps
     )
 
-    desk_parts = [transform_to_desk(p) for p in (left_group + right_group)]
-    desk_ball = [p for p in desk_parts if getattr(p, "label", "") == "Trackball_25mm"][0]
-    desk_ref = [p for p in desk_parts if getattr(p, "label", "") == "Lens_Optical_Ref_Point"][0]
-    assert abs(closest_points(desk_ball, desk_ref).distance - 2.40) < 1e-5
+    # Export single bottom-grounded STEP directly (Z_bottom = 0.0000 mm; no duplicate -desk.step)
+    grounded_parts = [transform_to_desk(p) for p in (left_group + right_group)]
+    g_ball = [p for p in grounded_parts if getattr(p, "label", "") == "Trackball_25mm"][0]
+    g_ref = [p for p in grounded_parts if getattr(p, "label", "") == "Lens_Optical_Ref_Point"][0]
+    assert abs(closest_points(g_ball, g_ref).distance - 2.40) < 1e-5
 
-    asm_desk = bd.Compound(children=desk_parts)
-    asm_desk.label = "curcur40_Full_Assembly_Desk"
-    out_desk_step = ASSEMBLIES_DIR / "assembly-full-desk.step"
-    _safe_export_step(asm_desk, out_desk_step)
-    bb_desk_l = desk_parts[0].bounding_box()
-    bb_desk_r = desk_parts[len(left_group)].bounding_box()
+    asm_out = bd.Compound(children=grounded_parts)
+    asm_out.label = f"curcur40_Full_Assembly_{variant}"
+    out_step = ASSEMBLIES_DIR / f"assembly-full-{variant}.step"
+    _safe_export_step(asm_out, out_step)
+    bb_l = grounded_parts[0].bounding_box()
+    bb_r = grounded_parts[len(left_group)].bounding_box()
     print(
-        f"Successfully exported {out_desk_step} ({len(desk_parts)} top-level groups, "
-        f"{len(asm_desk.solids())} solids + 1 optical ref face, valid={asm_desk.is_valid}, "
-        f"Left Case Z=[{bb_desk_l.min.Z:.4f}, {bb_desk_l.max.Z:.4f}], "
-        f"Right Case Z=[{bb_desk_r.min.Z:.4f}, {bb_desk_r.max.Z:.4f}])"
+        f"\nSuccessfully exported {out_step} ({len(grounded_parts)} top-level groups, "
+        f"{len(asm_out.solids())} solids + 1 optical ref face, valid={asm_out.is_valid}, "
+        f"Left Case Z=[{bb_l.min.Z:.4f}, {bb_l.max.Z:.4f}], "
+        f"Right Case Z=[{bb_r.min.Z:.4f}, {bb_r.max.Z:.4f}])"
     )
 
     if export_only:
@@ -1144,8 +1169,8 @@ def main(export_only: bool = False):
 
     print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Full-Assembly 6-DOF Retention Verification (Switch-Retained Plate + Boss-Clamped PCBs) ---", flush=True)
     for part, anchors, d_xy, d_z, lock_desc in (
-        (left_plate, left_switches, 0.15, 0.05, "21x Kailh Choc V2 switch snap-fit"),
-        (right_plate, right_switches, 0.15, 0.05, "19x Kailh Choc V2 switch snap-fit"),
+        (left_plate, left_switches, 0.15, 0.05, f"21x {cfg['sw_desc']} switch snap-fit"),
+        (right_plate, right_switches, 0.15, 0.05, f"19x {cfg['sw_desc']} switch snap-fit"),
         (left_pcb, [left_case] + left_fasteners, 0.25, 0.12, "6x Ø 5.20 mm valley bosses + 2x port shelves & M2x6 screws"),
         (right_pcb, [right_case] + right_fasteners, 0.25, 0.12, "6x Ø 5.20 mm valley bosses + 2x port shelves & M2x6 screws"),
         (sensor_pcb_global, [right_case, cup_global] + right_fasteners, 0.28, 0.12, "4x TB bosses + Trackball Cup & M2x6 screws"),
@@ -1176,4 +1201,17 @@ def main(export_only: bool = False):
 
 
 if __name__ == "__main__":
-    main(export_only="--export-only" in sys.argv)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Build & verify curcur40 v3 full assembly.")
+    parser.add_argument(
+        "--variant",
+        choices=("choc", "mx", "all"),
+        default="all",
+        help="Switch variant to build/verify (default: all).",
+    )
+    parser.add_argument("--export-only", action="store_true", help="Skip interference/clearance checks.")
+    args = parser.parse_args()
+    target_variants = ("choc", "mx") if args.variant == "all" else (args.variant,)
+    for v in target_variants:
+        main(variant=v, export_only=args.export_only)

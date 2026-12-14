@@ -116,24 +116,41 @@ def make_filleted_sketch(pts_and_radii):
     return sk.sketch
 
 
-def get_case_hole_specs(is_right=True):
+# Variant-specific Z / boss parameters (both share identical 118.30 x 95.81 x 23.00 mm outer envelope)
+VARIANTS = {
+    "choc": {
+        "pcb_bcu_z": -5.8000,   # Plate top -2.00 -> Choc V2 2.20 mm -> PCB F.Cu -4.20 / B.Cu -5.80
+        "port_z": -5.8500,
+        "r1_boss_r": 2.6000,    # Standard Ø 5.20 mm
+    },
+    "mx": {
+        "pcb_bcu_z": -8.6000,   # Plate top -2.00 -> Cherry MX 5.00 mm -> PCB F.Cu -7.00 / B.Cu -8.60
+        "port_z": -8.6500,
+        "r1_boss_r": 2.2500,    # Ø 4.50 mm (0.825 mm wall >= 0.80 mm) clears MX rY1 >= 0.35 mm
+    },
+}
+
+
+def get_case_hole_specs(is_right=True, variant="choc"):
     """
-    Returns list of (tag, cx, cy, z_boss_top, z_bore_bottom, z_insert_top, r_boss) in STEP coordinates:
+    Returns list of (tag, cx, cy, z_boss_top, z_bore_bottom, z_insert_top, r_boss) in internal STEP coordinates:
     - 12x Compact Flat-Topped Key-Valley PCB Bosses L1..L6, R1..R6:
-        Ø 5.20 mm (R = 2.60 mm) flat boss to z_boss_top = -5.80 mm (Main PCB B.Cu),
-        blind bores to -11.80 mm (6.00 mm deep)
-    - 4x Trackball Bosses TB1..TB4 (raised +3.00 mm so cup rim is flush with Top Plate Z = -2.00 mm):
-        Ø 6.00 mm (R = 3.00 mm) boss to z_boss_top = -17.60 mm (Sensor PCB B.Cu),
-        blind bores to -21.40 mm (3.80 mm deep, 3.10 mm solid floor below)
+        flat boss to z_boss_top = pcb_bcu_z (-5.80 choc / -8.60 mx), blind bores 6.00 mm deep
+    - 4x Trackball Bosses TB1..TB4 (shared, cup rim flush with Top Plate Z = -2.00 mm):
+        Ø 6.00 mm (R = 3.00 mm) boss to z_boss_top = -17.60 mm (Sensor PCB B.Cu), blind bores to -21.40 mm
     """
+    cfg = VARIANTS[variant]
+    zb = cfg["pcb_bcu_z"]
+    zb_bot = zb - 6.0000
+    r1_r = cfg["r1_boss_r"]
     if is_right:
         perim_pcb = [
-            ("R1",  42.1500,  0.0000, -8.60, -14.60, -8.60, 2.2500),  # Ø 4.50 mm (0.825 mm wall >= 0.80 mm) clears MX rY1 >= 0.35 mm
-            ("R2", 100.7500,  2.3500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("R3", 100.7500, 21.4000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("R4",  42.1500, 19.0500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("R5",  53.4875, 62.6000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("R6",  60.4500, 38.5000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("R1",  42.1500,  0.0000, zb, zb_bot, zb, r1_r),
+            ("R2", 100.7500,  2.3500, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("R3", 100.7500, 21.4000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("R4",  42.1500, 19.0500, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("R5",  53.4875, 62.6000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("R6",  60.4500, 38.5000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
         ]
         # Trackball center in v3 PCB coords: (20.1500, 52.3875), mounting ears at (+/-12.00, +/-11.30)
         tb_pcb = [
@@ -148,12 +165,12 @@ def get_case_hole_specs(is_right=True):
         ]
     else:
         perim_pcb = [
-            ("L1",  -42.1500,  0.0000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("L2", -100.7500,  2.3500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("L3", -100.7500, 21.4000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("L4",  -42.1500, 19.0500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("L5",  -27.0000, 62.2000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
-            ("L6",  -60.4500, 39.5000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("L1",  -42.1500,  0.0000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("L2", -100.7500,  2.3500, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("L3", -100.7500, 21.4000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("L4",  -42.1500, 19.0500, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("L5",  -27.0000, 62.2000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("L6",  -60.4500, 39.5000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
         ]
         return [
             (tag, x - 14.2875, -(y + 57.1500), z_top, z_bot, z_ins, r_b)
@@ -161,16 +178,9 @@ def get_case_hole_specs(is_right=True):
         ]
 
 
-def build_port_support_pilasters(is_right: bool, z_ext_bottom: float) -> list[bd.Solid]:
-    """
-    Build 2 hidden inner-wall PCB support shelves (top face Z = -5.8000 mm = Main PCB B.Cu):
-      1. HostUSB_Shelf: North inner wall (`Y in [-34.3375, -31.5000]`, `|X| in [34.0000, 44.0000]`),
-         adjacent to Host USB-C (`J1`/`rJ1` at `|X| = 26.5750`, aperture `[21.4750, 31.6750]`).
-      2. SplitTRRS_Shelf: Inner vertical wall (`|X| in [17.8000, 20.5500]`, `Y in [-70.5000, -63.0000]`),
-         in the switch valley between EXSW1 (`Y = -57.15`) and EXSW2 (`Y = -76.20`), supporting the inner edge
-         above Split TRRS (`J2`/`rJ2` at `Y = -89.1500`).
-    """
-    z_shelf_top = -8.6000
+def build_port_support_pilasters(is_right: bool, z_ext_bottom: float, variant: str = "choc") -> list[bd.Solid]:
+    """Build 2 hidden inner-wall PCB support shelves (top face = Main PCB B.Cu)."""
+    z_shelf_top = VARIANTS[variant]["pcb_bcu_z"]
     h = z_shelf_top - z_ext_bottom
     if is_right:
         specs = [
@@ -288,10 +298,15 @@ def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
     assert len(unexpected) == 0, f"{side_str} case has {len(unexpected)} unexpected <0.80mm wall/gap violations!"
 
 
-def build_case(is_right=True) -> bd.Solid:
+def build_case(is_right=True, variant="choc") -> bd.Solid:
+    cfg = VARIANTS[variant]
     side_str = "right" if is_right else "left"
-    _check_timeout(f"build_case:{side_str}:start")
-    print(f"[{time.monotonic()-T0_RUN:5.1f}s] --- Building {side_str} v3 flat compact case (Z=[{Z_BOTTOM:.2f}, 0.00] mm) ---", flush=True)
+    _check_timeout(f"build_case:{side_str}-{variant}:start")
+    print(
+        f"[{time.monotonic()-T0_RUN:5.1f}s] --- Building {side_str}-{variant} v3 flat compact case "
+        f"(H={-Z_BOTTOM:.2f} mm, PCB B.Cu={cfg['pcb_bcu_z']:.2f} mm) ---",
+        flush=True,
+    )
 
     z_top = 0.0000
 
@@ -321,7 +336,7 @@ def build_case(is_right=True) -> bd.Solid:
     body = outer_solid - cavity_volume
 
     # 3. Add Compact Flat-Topped Cylindrical Heat-Set Insert Boss Pillars + Hidden Inner-Wall Support Shelves
-    hole_specs = get_case_hole_specs(is_right)
+    hole_specs = get_case_hole_specs(is_right, variant=variant)
     for tag, cx, cy, z_boss_top, _z_bore_bot, _z_ins_top, r_boss in hole_specs:
         boss_cyl = bd.Cylinder(
             radius=r_boss,
@@ -330,7 +345,7 @@ def build_case(is_right=True) -> bd.Solid:
         ).moved(bd.Location((cx, cy, Z_BOTTOM)))
         body = body + (boss_cyl & outer_solid)
 
-    for pilaster in build_port_support_pilasters(is_right, Z_BOTTOM):
+    for pilaster in build_port_support_pilasters(is_right, Z_BOTTOM, variant=variant):
         body = body + (pilaster & outer_solid)
 
     # 4. Cut top-down blind pilot bores (Ø 2.85 mm, R = 1.425 mm) for M2 brass heat-set inserts
@@ -345,10 +360,11 @@ def build_case(is_right=True) -> bd.Solid:
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         ).moved(bd.Location((cx, cy, z_bore_bottom)))
 
-    # 5a. North-Wall Host USB-C Minimal Cutout (10.20 x 4.40 mm, R = 1.20 mm, Center Z = -8.65 mm for MX PCB)
+    # 5a. North-Wall Host USB-C Minimal Cutout (10.20 x 4.40 mm, R = 1.20 mm)
+    port_z = cfg["port_z"]
     north_usb_cx = 26.5750 if is_right else -26.5750
     host_usb_cutter = bd.Box(10.20, 12.00, 4.40).moved(
-        bd.Location((north_usb_cx, -30.8375, -8.6500))
+        bd.Location((north_usb_cx, -30.8375, port_z))
     )
     edges_y = host_usb_cutter.edges().filter_by(
         lambda e: abs(e.bounding_box().size.Y - 12.00) < 0.1
@@ -358,46 +374,49 @@ def build_case(is_right=True) -> bd.Solid:
     host_usb_cutter = bd.fillet(edges_y, radius=1.20)
     body = body - host_usb_cutter
 
-    # 5b. Inner-Vertical-Wall Split TRRS Circular Cutout (Ø 6.80 mm -> R = 3.40 mm, Center Z = -8.65 mm, Y = -89.15 mm)
+    # 5b. Inner-Vertical-Wall Split TRRS Circular Cutout (Ø 6.80 mm -> R = 3.40 mm, Y = -89.15 mm)
     inner_trrs_cx = X_THUMB_OUTER if is_right else -X_THUMB_OUTER
     trrs_cutter = (
         bd.Cylinder(radius=3.40, height=16.00)
         .rotate(bd.Axis.Y, 90.0)
-        .moved(bd.Location((inner_trrs_cx, -89.1500, -8.6500)))
+        .moved(bd.Location((inner_trrs_cx, -89.1500, port_z)))
     )
     body = body - trrs_cutter
 
     solid = body.solids()[0]
-    solid.label = f"curcur40_case_{side_str}"
-    assert is_sound(solid), f"{side_str} case solid is not sound!"
+    assert is_sound(solid), f"{side_str}-{variant} case solid is not sound!"
     verify_case_wall_thickness_and_gaps(solid, is_right)
 
-    step_path = OUT_DIR / f"{side_str}.step"
-    bd.export_step(solid, str(step_path))
-    bb = solid.bounding_box()
+    # 6. Export flat bottom-grounded STEP directly (outer bottom flat on Z = 0.0000 mm; no duplicate -desk.step)
+    grounded_solid = solid.moved(bd.Location((0.0, 0.0, -Z_BOTTOM))).solids()[0]
+    grounded_solid.label = f"curcur40_case_{side_str}_{variant}"
+    step_path = OUT_DIR / f"{side_str}-{variant}.step"
+    bd.export_step(grounded_solid, str(step_path))
+    bb = grounded_solid.bounding_box()
+    assert abs(bb.min.Z - 0.0) < 1e-4, f"[{step_path.name}] Bottom Z={bb.min.Z:.4f} mm is not flat on Z=0.0000 mm!"
     print(
         f"[{time.monotonic()-T0_RUN:5.1f}s] Exported {step_path.name}: "
         f"bbox X=[{bb.min.X:.2f},{bb.max.X:.2f}] Y=[{bb.min.Y:.2f},{bb.max.Y:.2f}] Z=[{bb.min.Z:.4f},{bb.max.Z:.4f}], "
-        f"volume={solid.volume:.2f} mm^3",
+        f"volume={grounded_solid.volume:.2f} mm^3",
         flush=True,
     )
-
-    # 6. Export desk-horizontal (outer bottom flat on Z = 0.00 mm) STEP
-    desk_solid = solid.moved(bd.Location((0.0, 0.0, -Z_BOTTOM))).solids()[0]
-    desk_solid.label = f"curcur40_case_{side_str}_desk"
-    desk_step_path = OUT_DIR / f"{side_str}-desk.step"
-    bd.export_step(desk_solid, str(desk_step_path))
-    bb_desk = desk_solid.bounding_box()
-    assert abs(bb_desk.min.Z - 0.0) < 1e-4, f"[{side_str}-desk] Bottom Z={bb_desk.min.Z:.4f} mm is not flat on Z=0.0000 mm!"
-    print(
-        f"[{time.monotonic()-T0_RUN:5.1f}s] Exported {desk_step_path.name}: "
-        f"bbox Z=[{bb_desk.min.Z:.4f}, {bb_desk.max.Z:.4f}], volume={desk_solid.volume:.2f} mm^3",
-        flush=True,
-    )
-    return solid
+    return grounded_solid
 
 
 if __name__ == "__main__":
-    build_case(is_right=False)
-    build_case(is_right=True)
-    print(f"[{time.monotonic()-T0_RUN:5.1f}s] All v3 flat cases generated successfully!", flush=True)
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate curcur40 v3 flat compact tray cases.")
+    parser.add_argument(
+        "--variant",
+        choices=("choc", "mx", "all"),
+        default="all",
+        help="Switch variant to build (default: all).",
+    )
+    args = parser.parse_args()
+    target_variants = ("choc", "mx") if args.variant == "all" else (args.variant,)
+
+    for v in target_variants:
+        build_case(is_right=False, variant=v)
+        build_case(is_right=True, variant=v)
+    print(f"[{time.monotonic()-T0_RUN:5.1f}s] All requested v3 flat cases generated successfully!", flush=True)

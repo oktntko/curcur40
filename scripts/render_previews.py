@@ -41,11 +41,11 @@ def render_kicad_pcb(pcb_path: Path, out_path: Path, side="top", rotate=None, wi
     subprocess.run(cmd, check=True)
 
 
-def render_assembly_step():
+def render_assembly_step(variant="choc"):
     step_jobs = [
-        (WORKSPACE / "cases" / "assemblies" / "assembly-full-desk.step", "iso", ASSETS_DIR / "render_full_assembly_iso.png", 1600, 1000),
-        (WORKSPACE / "cases" / "assemblies" / "assembly-full-desk.step", "top", ASSETS_DIR / "render_full_assembly_top.png", 1600, 1000),
-        (WORKSPACE / "cases" / "assemblies" / "assembly-full-desk.step", "bottom", ASSETS_DIR / "render_full_assembly_bottom.png", 1600, 1000),
+        (WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step", "iso", ASSETS_DIR / "render_full_assembly_iso.png", 1600, 1000),
+        (WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step", "top", ASSETS_DIR / "render_full_assembly_top.png", 1600, 1000),
+        (WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step", "bottom", ASSETS_DIR / "render_full_assembly_bottom.png", 1600, 1000),
         (WORKSPACE / "cases" / "trackball-cup.step", "iso", ASSETS_DIR / "trackball_cup_render.png", 1200, 1000),
         (WORKSPACE / "cases" / "assemblies" / "trackball-cup-with-ball.step", "iso", ASSETS_DIR / "trackball_cup_with_ball_render.png", 1200, 1000),
     ]
@@ -76,14 +76,14 @@ def render_assembly_step():
         )
 
 
-def main():
+def main(variant="choc"):
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
     # 1. Full Assembly STEP Renders
-    render_assembly_step()
+    render_assembly_step(variant=variant)
 
     # 2. Left Main PCB Renders
-    left_pcb = WORKSPACE / "pcbs" / "left" / "curcur40-left.kicad_pcb"
+    left_pcb = WORKSPACE / "pcbs" / "left" / f"curcur40-left-{variant}.kicad_pcb"
     render_kicad_pcb(left_pcb, ASSETS_DIR / "render_left_top.png", side="top", width=1600, height=1000)
     render_kicad_pcb(left_pcb, ASSETS_DIR / "render_left_bottom.png", side="bottom", width=1600, height=1000)
     render_kicad_pcb(
@@ -91,7 +91,7 @@ def main():
     )
 
     # 3. Right Main PCB Renders
-    right_pcb = WORKSPACE / "pcbs" / "right" / "curcur40-right.kicad_pcb"
+    right_pcb = WORKSPACE / "pcbs" / "right" / f"curcur40-right-{variant}.kicad_pcb"
     render_kicad_pcb(right_pcb, ASSETS_DIR / "render_right_top.png", side="top", width=1600, height=1200)
     render_kicad_pcb(right_pcb, ASSETS_DIR / "render_right_bottom.png", side="bottom", width=1600, height=1200)
     render_kicad_pcb(
@@ -109,8 +109,13 @@ def main():
     render_kicad_pcb(left_plate, ASSETS_DIR / "render_plate_left.png", side="top", width=1400, height=1000)
     render_kicad_pcb(right_plate, ASSETS_DIR / "render_plate_right.png", side="top", width=1600, height=1200)
 
-    print("All preview images rendered into docs/assets/ successfully!")
+    print(f"All preview images for variant '{variant}' rendered into docs/assets/ successfully!")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Render curcur40 3D preview images.")
+    parser.add_argument("--variant", choices=("choc", "mx"), default="choc")
+    args = parser.parse_args()
+    main(variant=args.variant)
