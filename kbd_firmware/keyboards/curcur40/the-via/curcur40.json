@@ -21,9 +21,9 @@
             "shortName": "SCRL_SL"
         },
         {
-            "name": "Wheel Horizontal Hold",
-            "title": "Hold to Convert Passive Magnetic Inertia Wheel Rotation to Horizontal Scroll",
-            "shortName": "WHL_HRZ"
+            "name": "Reserved (v3)",
+            "title": "Reserved custom keycode slot (preserves AML_TOG..AML_DEC indices)",
+            "shortName": "RSVD_3"
         }
     ],
     "layouts": {

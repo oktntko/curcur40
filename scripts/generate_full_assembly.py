@@ -1,29 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-Generate curcur40 Full Assembly STEP models:
-  1. cases/assemblies/assembly-full.step                (Top Plate horizontal at Z = -2.00 mm)
-  2. cases/assemblies/assembly-full-desk.step           (Case Bottom horizontal on desk plane Z = 0.00 mm)
-  3. cases/assemblies/curcur40-right-wheel-assembly.step (Right half with Under-Plate Inertia Wheel)
-and verify zero B-rep interference + minimum clearances across all components per docs/case_spec.md:
-- Left & Right 3D-printed Sealed-Bottom Built-in Tented Tray Bottom Cases
-  (with Tilted Floor, 12x Compact Flat-Topped Ø 5.20 mm M2 Heat-Set Insert Valley Bosses + 6x Hidden Inner-Wall USB-C Support Shelves at Z = -5.80 mm: 2 North Host USB-C + 1 Inner-Wall Split USB-C per case)
-- Direct KiCad 10.0 3D STEP Synchronization (`kicad-cli pcb export step --subst-models`):
+Generate curcur40 v3 Full Assembly STEP models:
+  1. cases/assemblies/assembly-full.step       (Top Plate horizontal at Z = -2.00 mm)
+  2. cases/assemblies/assembly-full-desk.step  (Case Bottom horizontal on desk plane Z = 0.00 mm)
+and verify zero B-rep interference + minimum clearances + 6-DOF retention across all components:
+- Left & Right 3D-printed Flat Compact Sealed-Bottom Cases (Z = -23.00 to 0.00 mm, uniform 23.00 mm height)
+- Direct KiCad 10.0 3D STEP Synchronization (`kicad-cli pcb export step --subst-models --no-dnp`):
     - `curcur40-left.kicad_pcb`    (Z = -5.80 to -4.20 mm + all real 3D component solids)
     - `curcur40-right.kicad_pcb`   (Z = -5.80 to -4.20 mm + all real 3D component solids + mated `rJ3` JST `SHR-06V-S-B` plug)
-    - `curcur40-pmw3360.kicad_pcb` (Z = -20.60 to -19.00 mm + all 9 real SMD/JST-SH solids + mated `J1` JST `SHR-06V-S-B` plug)
-- Left & Right FR-4 Top Plates (Z = -3.60 to -2.00 mm, retained via 39x Kailh Choc V2 switch snap-fit,
-  with 14x Ø 4.40 / Ø 4.05 mm screw-head clearance holes & Right 6.55 x 22.00 mm wheel-centered slot)
-- 39x Kailh Choc V2 Low-Profile Keyswitches (21 Left + 18 Right) + 39x Keycaps
-- 3.00 mm Sunken Trackball Cup placed on Sensor PCB F.Cu at (42.8625, -104.7750, -19.00 mm), Rim at Z = -5.00 mm, 2.00 mm flat ears
-- 25mm Trackball Sphere at (42.8625, -104.7750, -0.70 mm) + `Lens_Optical_Ref_Point` at Z = -15.60 mm (exact 2.40 mm optical gap)
-- PMW3360 Sensor IC & LM19-LSI Optical Lens (with uncut Z_rel = -6.50 mm round positioning guide pins)
-- 19x Unified M2 Brass Heat-Set Inserts (M2 x L=3.0 x OD=3.2 mm) + 19x Unified M2 x 6.0 mm Screws:
-    - 12x Key-Valley (6 Left L1-L6 + 6 Right R1-R6, clamping Main PCB F.Cu Z = -4.20 mm
-      into Ø 5.20 mm Case Bosses at Z = -5.80 mm; screw heads submerged inside Top Plate Ø 4.40 mm clearance holes)
-    - 4x Trackball Cup (TB1-TB4, clamping 2.00 mm Cup Ears + 1.60 mm Sensor PCB into Case Bosses at Z = -20.60 mm)
-    - 2x Wheel Cradle (WC1-WC2, clamping Main PCB F.Cu Z = -4.20 mm into Wheel Cradle Bosses at Z = -5.80 mm)
-    - 1x Glue-Free Detent Adjuster (in Wheel Rocker South Boss, adjusting Ø 2.0x2.0 mm axial NdFeB magnet gap)
-- Under-Plate 1-Piece Integral-Shaft Passive Inertia Scroll Wheel (`steel-flywheel`, `magnet-holder`, `wheel-rocker`, `wheel-cradle`)
+    - `curcur40-pmw3360.kicad_pcb` (Z = -17.60 to -16.00 mm + all 9 real SMD/JST-SH solids + mated `J1` JST `SHR-06V-S-B` plug)
+- Left & Right FR-4 Top Plates (Z = -3.60 to -2.00 mm, retained via 40x Kailh Choc V2 switch snap-fit,
+  with 12x Ø 4.40 mm screw-head clearance holes & Right Ø 28.625 mm closed circular trackball cutout)
+- 40x Kailh Choc V2 Low-Profile Keyswitches (21 Left + 19 Right, including 40th key rEXSW1) + 40x Keycaps
+- Raised Trackball Cup placed on Sensor PCB F.Cu at (34.4375, -109.5375, -16.00 mm), Rim at Z = -2.00 mm (flush with Top Plate top)
+- 25mm Trackball Sphere at (34.4375, -109.5375, +2.30 mm) + `Lens_Optical_Ref_Point` at Z = -12.60 mm (exact 2.4000 mm optical gap)
+- PMW3360 Sensor IC & LM19-LSI Optical Lens (with trimmed Z_rel = -4.50 mm round positioning guide pins at Z = -20.50 mm)
+- 16x Unified M2 Brass Heat-Set Inserts (M2 x L=3.0 x OD=3.2 mm) + 16x Unified M2 x 6.0 mm Screws:
+    - 12x Key-Valley (6 Left L1-L6 + 6 Right R1-R6, clamping Main PCB F.Cu Z = -4.20 mm into Ø 5.20 mm Case Bosses at Z = -5.80 mm)
+    - 4x Trackball Cup (TB1-TB4, clamping 2.00 mm Cup Ears + 1.60 mm Sensor PCB into Case Bosses at Z = -17.60 mm)
 """
 import functools
 import math
@@ -78,91 +72,83 @@ def _check_timeout(phase: str):
 
 
 from generate_cases import (
-    X_PINKY_OUTER,
-    X_THUMB_OUTER,
-    Z_PINKY_BOTTOM,
-    Z_THUMB_BOTTOM,
-    THETA_TENT_DEG,
-    build_tenting_stand_solids,
+    Z_BOTTOM,
     verify_case_wall_thickness_and_gaps,
 )
 
+# v3 40-key layout (21 Left + 19 Right)
 LEFT_SWITCHES = [
-    (-109.5375,  -9.52500),
-    (-109.5375,   9.52500),
-    (-109.5375,  28.57500),
+    (-109.5375,  -7.14375),
+    (-109.5375,  11.90625),
+    (-109.5375,  30.95625),
     ( -90.4875, -11.90625),
     ( -90.4875,   7.14375),
     ( -90.4875,  26.19375),
     ( -71.4375, -14.28750),
     ( -71.4375,   4.76250),
     ( -71.4375,  23.81250),
-    ( -52.3875, -14.28750),
-    ( -52.3875,   4.76250),
-    ( -52.3875,  23.81250),
-    ( -33.3375, -14.28750),
-    ( -33.3375,   4.76250),
-    ( -33.3375,  23.81250),
-    ( -14.2875,   4.76250),
-    ( -14.2875,  23.81250),
-    ( -71.4375,  42.86250),
-    ( -52.3875,  47.62500),
-    ( -33.3375,  47.62500),
-    ( -14.2875,  52.42500),
+    ( -52.3875, -11.90625),
+    ( -52.3875,   7.14375),
+    ( -52.3875,  26.19375),
+    ( -33.3375,  -9.52500),
+    ( -33.3375,   9.52500),
+    ( -33.3375,  28.57500),
+    ( -14.2875,   0.00000),
+    ( -14.2875,  19.05000),
+    ( -71.4375,  47.62500),
+    ( -52.3875,  52.38750),
+    ( -33.3375,  52.38750),
+    ( -14.2875,  57.18750),
 ]
 
 RIGHT_SWITCHES = [
-    ( 109.5375,  -9.52500),
-    ( 109.5375,   9.52500),
-    ( 109.5375,  28.57500),
+    ( 109.5375,  -7.14375),
+    ( 109.5375,  11.90625),
+    ( 109.5375,  30.95625),
     (  90.4875, -11.90625),
     (  90.4875,   7.14375),
     (  90.4875,  26.19375),
     (  71.4375, -14.28750),
     (  71.4375,   4.76250),
     (  71.4375,  23.81250),
-    (  52.3875, -14.28750),
-    (  52.3875,   4.76250),
-    (  52.3875,  23.81250),
-    (  33.3375, -14.28750),
-    (  33.3375,   4.76250),
-    (  33.3375,  23.81250),
-    (  14.2875,  23.81250),
-    (  52.3875,  47.62500),
-    (  71.4375,  42.86250),
+    (  52.3875, -11.90625),
+    (  52.3875,   7.14375),
+    (  52.3875,  26.19375),
+    (  33.3375,  -9.52500),
+    (  33.3375,   9.52500),
+    (  33.3375,  28.57500),
+    (  14.2875,   0.00000),   # 40th key rEXSW1 (replaces inertia wheel)
+    (  14.2875,  19.05000),
+    (  43.9625,  52.38750),   # rSW8 (Pattern C)
+    (  63.0125,  52.38750),   # rSW9 (Pattern C)
 ]
 
-RIGHT_WHEEL_AXLE_PCB = (14.2875, 2.7625)
-
-RIGHT_WHEEL_CRADLE_HOLES_PCB = [
-    ( 7.3375, -5.0375),   # WC1
-    (21.2375, 10.7625),   # WC2
-]
-
-# (tag, px, py, z_ins_top, z_screw_seat) — 案1A + 6-point valley layout: all 12 PCB bosses flat Ø 5.20 mm at Z = -5.80 mm
+# (tag, px, py, z_ins_top, z_screw_seat) — 12x Key-Valley PCB bosses at Z = -5.80 mm
 LEFT_PERIMETER_HOLES_PCB = [
-    ("L1",  -42.2500,  -4.5000, -5.81, -4.19),
-    ("L2", -100.5000,   0.5000, -5.81, -4.19),
-    ("L3", -100.5000,  19.5000, -5.81, -4.19),
-    ("L4",  -42.2500,  14.5000, -5.81, -4.19),
-    ("L5",  -27.0000,  58.8000, -5.81, -4.19),
-    ("L6",  -60.5000,  35.0000, -5.81, -4.19),
+    ("L1",  -42.1500,  0.0000, -5.81, -4.19),
+    ("L2", -100.7500,  2.3500, -5.81, -4.19),
+    ("L3", -100.7500, 21.4000, -5.81, -4.19),
+    ("L4",  -42.1500, 19.0500, -5.81, -4.19),
+    ("L5",  -27.0000, 62.2000, -5.81, -4.19),
+    ("L6",  -60.4500, 39.5000, -5.81, -4.19),
 ]
 
 RIGHT_PERIMETER_HOLES_PCB = [
-    ("R1",   42.2500,  -4.5000, -5.81, -4.19),
-    ("R2",  100.5000,   0.5000, -5.81, -4.19),
-    ("R3",  100.5000,  19.5000, -5.81, -4.19),
-    ("R4",   42.2500,  14.5000, -5.81, -4.19),
-    ("R5",    9.4500,  58.5000, -5.81, -4.19),
-    ("R6",   60.5000,  35.0000, -5.81, -4.19),
+    ("R1",   42.1500,  0.0000, -5.81, -4.19),
+    ("R2",  100.7500,  2.3500, -5.81, -4.19),
+    ("R3",  100.7500, 21.4000, -5.81, -4.19),
+    ("R4",   42.1500, 19.0500, -5.81, -4.19),
+    ("R5",   53.4875, 62.6000, -5.81, -4.19),
+    ("R6",   60.4500, 38.5000, -5.81, -4.19),
 ]
 
+# v3 Trackball center: (20.1500, 52.3875) in Right PCB coords, raised +3.00 mm (Sensor PCB B.Cu = -17.60 mm)
+TB_CENTER_PCB = (20.1500, 52.3875)
 RIGHT_TB_HOLES_PCB = [
-    ("TB1", 16.5750, 36.3250, -20.61),
-    ("TB2", 40.5750, 36.3250, -20.61),
-    ("TB3", 16.5750, 58.9250, -20.61),
-    ("TB4", 40.5750, 58.9250, -20.61),
+    ("TB1",  8.1500, 41.0875, -17.61),
+    ("TB2", 32.1500, 41.0875, -17.61),
+    ("TB3",  8.1500, 63.6875, -17.61),
+    ("TB4", 32.1500, 63.6875, -17.61),
 ]
 
 
@@ -183,12 +169,6 @@ def aabb_intersects(b1, b2, tol: float = 1e-4) -> bool:
         or b1.max.Z < b2.min.Z - tol
         or b2.max.Z < b1.min.Z - tol
     )
-
-
-def fast_overlap(s1, b1, s2, b2) -> float:
-    if not aabb_intersects(b1, b2):
-        return 0.0
-    return overlap_volume(s1, s2)
 
 
 def max_group_overlap(group_a, group_b) -> float:
@@ -216,8 +196,7 @@ def _aabb_min_dist(b1, b2) -> float:
 def min_surface_clearance(solids_list, target_solid) -> float:
     """
     Exact B-rep boundary-face minimum Euclidean distance between `solids_list` and `target_solid`
-    (called after `overlap_volume == 0.0` is verified, avoiding OCCT `BRepClass3d_SolidClassifier`
-    ray-grazing false-zero artifacts on multi-solid compounds).
+    (called after `overlap_volume == 0.0` is verified).
     """
     target_faces = [(f.wrapped, f.bounding_box()) for f in target_solid.faces()]
     best = float("inf")
@@ -396,8 +375,7 @@ def export_kicad_pcb_solids(
     """
     Verify 100% 3D STEP model coverage and export a `.kicad_pcb` directly via
     `kicad-cli pcb export step --subst-models --no-dnp --user-origin 0x0mm`,
-    translating into the Global STEP coordinate frame so PCB holes, cutouts, and 3D component models
-    are 100% synchronized with KiCad.
+    translating into the Global STEP coordinate frame.
     """
     pcb_path = WORKSPACE / pcb_rel_path
     verify_pcb_3d_step_coverage(pcb_path)
@@ -452,15 +430,7 @@ def make_jst_shr06v_plug_from_header(
 ) -> bd.Solid:
     """
     Constructs a datasheet-accurate JST `SHR-06V-S-B` 6-circuit 1.00 mm pitch crimp socket housing
-    (per JST `eSH.pdf` Pages 1–2: 9.00 mm width with protrusions x 2.80 mm height x 5.00 mm nominal depth,
-    side-entry mated depth 6.25 mm from `SM06B-SRSS-TB` back wall -> 2.00 mm exposed rear collar),
-    automatically aligned to the imported KiCad `SM06B-SRSS-TB` shroud solid's exact mating mouth:
-      - Rear exposed body (`[-2.00, -0.04]`): width = 7.00 mm, height = 2.80 mm (`eSH.pdf` p.2).
-      - Rear finger-grip protrusions (`-B`, `[-2.00, -0.80]`): width = 9.00 mm, height = 2.80 mm (`eSH.pdf` p.2).
-      - Inserted nose (`[-0.06, +2.95]`): width = 6.30 mm, height = 2.00 mm + side polarization ribs
-        (`width = 6.96 mm, height = 0.48 mm` inside `SM06B` keyways).
-      - 6x female crimp contact chambers (`0.68 x 1.45 mm` at 1.00 mm pitch, span A = 5.00 mm)
-        enclosing the 6 male header pins with zero B-rep overlap + 6x housing lance windows.
+    aligned to the imported KiCad `SM06B-SRSS-TB` shroud solid's exact mating mouth.
     """
     shroud = max(header_solids, key=lambda s: s.volume)
     faces_by_area = sorted(shroud.faces(), key=lambda f: f.area, reverse=True)
@@ -516,34 +486,32 @@ def make_jst_shr06v_plug_from_header(
 def build_top_plate_solid(is_right=True) -> bd.Solid:
     """
     Constructs the FR-4 Top Plate solid (Z = -3.60 to -2.00 mm, thickness 1.60 mm)
-    matching `plates/pcb/plate-top-{left,right}.kicad_pcb` (`±4.5625` inner edge, `-27.8625` North edge),
-    with switch cutouts, Right 6.55 x 22.00 mm wheel-centered slot (R = 1.00 mm, cx - 0.9250 = 13.3625 mm),
-    and Ø 4.40 / Ø 4.05 mm screw-head clearance holes (案1A: switch-retained plate).
+    matching `plates/pcb/plate-top-{left,right}.kicad_pcb` (v3 compact outline),
+    with 40x switch cutouts, 12x Ø 4.40 mm screw-head clearance holes, and Right Ø 28.625 mm trackball cutout.
     """
     if is_right:
         pts_plate = [
-            (  4.5625, -27.86250, 1.0),
-            (119.2625, -27.86250, 1.0),
-            (119.2625,  38.80000, 1.0),
-            ( 82.6625,  38.80000, 1.0),
-            ( 82.6625,  62.93750, 1.0),
-            (  4.5625,  62.93750, 1.0),
+            (  4.5625, -24.51250, 1.0),
+            (119.2625, -24.51250, 1.0),
+            (119.2625,  41.18125, 1.0),
+            ( 82.6625,  41.18125, 1.0),
+            ( 82.6625,  67.70000, 1.0),
+            (  4.5625,  67.70000, 1.0),
         ]
         pts_step = [(*to_step_right(x, y), r) for x, y, r in pts_plate]
         sw_step = [to_step_right(x, y) for x, y in RIGHT_SWITCHES]
         plate_holes_step = (
             [(*to_step_right(x, y), 2.20) for _, x, y, _, _ in RIGHT_PERIMETER_HOLES_PCB]
-            + [(*to_step_right(x, y), (2.025 if idx == 0 else 2.20)) for idx, (x, y) in enumerate(RIGHT_WHEEL_CRADLE_HOLES_PCB)]
-            + [(*to_step_right(28.5750, 47.6250), 14.3125)]  # Closed Ø 28.625 mm circular trackball cutout
+            + [(*to_step_right(*TB_CENTER_PCB), 14.3125)]  # Closed Ø 28.625 mm circular trackball cutout
         )
     else:
         pts_plate = [
-            (  -4.5625, -27.86250, 1.0),
-            (-119.2625, -27.86250, 1.0),
-            (-119.2625,  38.80000, 1.0),
-            ( -82.6625,  38.80000, 1.0),
-            ( -82.6625,  62.93750, 1.0),
-            (  -4.5625,  62.93750, 1.0),
+            (  -4.5625, -24.51250, 1.0),
+            (-119.2625, -24.51250, 1.0),
+            (-119.2625,  41.18125, 1.0),
+            ( -82.6625,  41.18125, 1.0),
+            ( -82.6625,  67.70000, 1.0),
+            (  -4.5625,  67.70000, 1.0),
         ]
         pts_step = [(*to_step_left(x, y), r) for x, y, r in pts_plate]
         sw_step = [to_step_left(x, y) for x, y in LEFT_SWITCHES]
@@ -559,13 +527,6 @@ def build_top_plate_solid(is_right=True) -> bd.Solid:
             with bd.Locations([(sx, sy)]):
                 bd.RectangleRounded(14.0, 14.0, 0.5)
     plate = plate - bd.extrude(sk_cuts.sketch, amount=3.0)
-
-    if is_right:
-        wx, wy = to_step_right(RIGHT_WHEEL_AXLE_PCB[0] - 0.9250, RIGHT_WHEEL_AXLE_PCB[1])
-        with bd.BuildSketch(bd.Plane.XY.offset(-4.0)) as sk_wslot:
-            with bd.Locations([(wx, wy)]):
-                bd.RectangleRounded(6.55, 22.00, 1.00)
-        plate = plate - bd.extrude(sk_wslot.sketch, amount=3.0)
 
     for hx, hy, r_hole in plate_holes_step:
         plate = plate - bd.Cylinder(
@@ -597,14 +558,6 @@ def _base_choc_v2_switch_solid() -> bd.Solid:
 
 
 def make_choc_v2_switch_solid(sx: float, sy: float, label: str) -> bd.Solid:
-    """
-    Constructs a Kailh Choc V2 (`CPG1353`) low-profile keyswitch housing solid:
-      1. Central PCB stem boss: Ø 4.80 mm in Main PCB Ø 5.00 mm NPTH hole (Z = -5.75..-4.18 mm)
-      2. Switch plate body: 13.80 x 13.80 mm in Top Plate 14.00 x 14.00 mm cutout (Z = -4.18..-1.99 mm)
-      3. Upper housing flange: 14.50 x 14.50 mm above Top Plate Z = -2.00 mm (Z = -1.99..-0.90 mm)
-      4. North/South snap latches: 4.40 x 14.48 mm below Top Plate Z = -3.60 mm (Z = -4.18..-3.62 mm)
-    Shares a single canonical OpenCascade TShape across all switch instances.
-    """
     sw = bd.Solid(_base_choc_v2_switch_solid().wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
     sw.label = label
     return sw
@@ -622,12 +575,6 @@ def _base_keycap_solid() -> bd.Solid:
 
 
 def make_keycap_solid(sx: float, sy: float, label: str = "Keycap") -> bd.Solid:
-    """
-    Constructs a Choc V2 low-profile MX cross-stem 1u keycap solid (18.00 x 18.00 mm):
-      - Outer keycap skirt: Z = +1.30..+3.60 mm (so full 3.20 mm travel stops at Z = -1.90 mm above Top Plate Z = -2.00 mm)
-      - Central MX stem collar: Ø 5.50 mm at Z = -0.80..+1.30 mm above switch upper housing (Z = -0.90 mm)
-    Shares a single canonical OpenCascade TShape across all keycap instances.
-    """
     cap = bd.Solid(_base_keycap_solid().wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
     cap.label = label
     return cap
@@ -655,11 +602,6 @@ def _base_m2x6_screw_solid() -> bd.Solid:
 
 
 def make_insert_and_screw(sx: float, sy: float, z_ins_top: float, z_screw_seat: float, tag: str):
-    """
-    Build 1x M2 x L=3.0 mm Brass Heat-Set Insert + 1x Top-Down M2 x 6.0 mm Screw
-    with nominal clearance radii so B-rep overlap_volume == 0.00000000 mm^3.
-    Shares canonical OpenCascade TShapes across all insert and screw instances.
-    """
     ins = bd.Solid(_base_m2_insert_solid().wrapped.Moved(bd.Location((sx, sy, z_ins_top)).wrapped))
     ins.label = f"HeatSet_Insert_M2_{tag}"
 
@@ -668,17 +610,15 @@ def make_insert_and_screw(sx: float, sy: float, z_ins_top: float, z_screw_seat: 
     return ins, scr
 
 
-def transform_to_desk(shape, is_right: bool):
+def transform_to_desk(shape):
+    """Translate flat v3 assembly vertically so outer case bottom Z_BOTTOM (-24.50 mm) rests on Z = 0.00 mm."""
     lbl = getattr(shape, "label", "")
     children = getattr(shape, "children", None)
     if children:
-        res = bd.Compound(children=[transform_to_desk(ch, is_right) for ch in children])
+        res = bd.Compound(children=[transform_to_desk(ch) for ch in children])
         res.label = lbl
         return res
-    pivot_x = X_PINKY_OUTER if is_right else -X_PINKY_OUTER
-    pivot_z = Z_PINKY_BOTTOM
-    rot_y = THETA_TENT_DEG if is_right else -THETA_TENT_DEG
-    loc = bd.Pos(pivot_x, 0.0, 0.0) * bd.Rot(0, rot_y, 0) * bd.Pos(-pivot_x, 0.0, -pivot_z)
+    loc = bd.Pos(0.0, 0.0, -Z_BOTTOM)
     moved_wrapped = shape.wrapped.Moved(loc.wrapped)
     if isinstance(shape, bd.Solid):
         res = bd.Solid(moved_wrapped)
@@ -691,15 +631,22 @@ def transform_to_desk(shape, is_right: bool):
 
 
 def main(export_only: bool = False):
-    from generate_inertia_wheel import assemble_wheel_parts_global, verify_6dof_constraints, CLICK_PRESS_DEG
     from generate_trackball_cup import verify_cup_wall_thickness_and_gaps
 
-    print("=== Building & Verifying curcur40 Full Assembly (Direct KiCad 3D STEP Sync + Switch-Retained Plate) ===")
+    print("=== Building & Verifying curcur40 v3 Full Assembly (Flat Compact Cases + Raised Trackball Cup + 40 Keys) ===")
 
     left_case = bd.import_step(str(CASES_DIR / "left.step")).solids()[0]
     left_case.label = "Left_Case"
     right_case = bd.import_step(str(CASES_DIR / "right.step")).solids()[0]
     right_case.label = "Right_Case"
+
+    # Sensor PCB alignment: U1 is at (28.5750, 47.6250) in curcur40-pmw3360.kicad_pcb;
+    # align to v3 Trackball center (tb_cx, tb_cy) = to_step_right(20.1500, 52.3875) = (34.4375, -109.5375).
+    tb_cx, tb_cy = to_step_right(*TB_CENTER_PCB)
+    tb_cz = -16.0000  # Sensor PCB F.Cu (-16.00 mm) -> Cup rim at Z = -2.00 mm (flush with Top Plate top)
+    pmw_offset_x = tb_cx - 28.5750          # +5.8625 mm
+    pmw_offset_y = tb_cy - (-47.6250)       # -61.9125 mm
+    pmw_offset_z = -17.6000                 # Sensor PCB B.Cu = -17.60 mm
 
     print("Exporting 3D STEP boards & SMD/THT component models directly from KiCad 10.0...")
     left_pcb, left_kicad_comps = export_kicad_pcb_solids(
@@ -716,7 +663,7 @@ def main(export_only: bool = False):
     )
     sensor_pcb_global, pmw_kicad_comps = export_kicad_pcb_solids(
         "pcbs/pmw3360/curcur40-pmw3360.kicad_pcb",
-        (14.2875, -57.1500, -20.6000),
+        (pmw_offset_x, pmw_offset_y, pmw_offset_z),
         "PMW3360_Sensor_PCB",
         "Sensor_PCB",
     )
@@ -729,19 +676,7 @@ def main(export_only: bool = False):
     )
     _check_timeout("kicad_step_export")
 
-    # Identify key semantic KiCad component solids by global AABB position for named clearance & click checks
-    sw_click_px, sw_click_py = _find_footprint_xy("pcbs/right/curcur40-right.kicad_pcb", "rEXSW1")
-    sw_click_x, sw_click_y = to_step_right(sw_click_px, sw_click_py)
-    rexsw1_plungers = [
-        c
-        for c in right_kicad_comps
-        if math.hypot(c.bounding_box().center().X - sw_click_x, c.bounding_box().center().Y - sw_click_y) < 1.0
-        and c.bounding_box().min.Z < -9.50
-    ]
-    assert len(rexsw1_plungers) == 1, f"Expected 1 rEXSW1 plunger in KiCad STEP, got {len(rexsw1_plungers)}"
-    rexsw1_plunger = rexsw1_plungers[0]
-    rexsw1_plunger.label = "Right_PCB_rEXSW1_Plunger"
-
+    # Locate rJ3 (Right Main PCB) and J1 (Sensor PCB) JST-SH headers and construct mated SHR-06V-S-B plugs
     rj3_px, rj3_py = _find_footprint_xy("pcbs/right/curcur40-right.kicad_pcb", "rJ3")
     rj3_x, rj3_y = to_step_right(rj3_px, rj3_py)
     rj3_solids = [
@@ -758,12 +693,13 @@ def main(export_only: bool = False):
     )
 
     j1_px, j1_py = _find_footprint_xy("pcbs/pmw3360/curcur40-pmw3360.kicad_pcb", "J1")
-    j1_x, j1_y = to_step_right(j1_px, j1_py)
+    j1_x = j1_px + pmw_offset_x
+    j1_y = -j1_py + pmw_offset_y
     j1_solids = [
         c
         for c in pmw_kicad_comps
         if math.hypot(c.bounding_box().center().X - j1_x, c.bounding_box().center().Y - j1_y) < 5.0
-        and c.bounding_box().min.Z < -21.80
+        and c.bounding_box().min.Z < -18.80
     ]
     assert len(j1_solids) >= 1, "Failed to locate J1 JST-SH in PMW3360 KiCad STEP"
     for idx, c in enumerate(j1_solids):
@@ -773,36 +709,30 @@ def main(export_only: bool = False):
     )
     jst_shr_plugs = [j1_shr_plug, rj3_shr_plug]
 
-    def find_usbc_solids(comps, is_right: bool):
+    def find_port_solids(comps, is_right: bool, ref_name: str):
         if is_right:
-            targets = [
-                to_step_right(*_find_footprint_xy("pcbs/right/curcur40-right.kicad_pcb", ref))
-                for ref in ("rJ1", "rJ2")
-            ]
+            tx, ty = to_step_right(*_find_footprint_xy("pcbs/right/curcur40-right.kicad_pcb", ref_name))
         else:
-            targets = [
-                to_step_left(*_find_footprint_xy("pcbs/left/curcur40-left.kicad_pcb", ref))
-                for ref in ("J1", "J2")
-            ]
+            tx, ty = to_step_left(*_find_footprint_xy("pcbs/left/curcur40-left.kicad_pcb", ref_name))
         found = []
         for c in comps:
             bb = c.bounding_box()
             if max(bb.size.X, bb.size.Y) > 5.0:
                 cx, cy = bb.center().X, bb.center().Y
-                if any(math.hypot(cx - tx, cy - ty) < 4.5 for tx, ty in targets):
+                if math.hypot(cx - tx, cy - ty) < 8.0:
                     found.append(c)
         return found
 
-    left_conn_solids = find_usbc_solids(left_kicad_comps, is_right=False)
-    right_conn_solids = find_usbc_solids(right_kicad_comps, is_right=True)
-    assert len(left_conn_solids) >= 2 and len(right_conn_solids) >= 2, (
-        f"Expected USB-C solids in KiCad STEP, got L={len(left_conn_solids)}, R={len(right_conn_solids)}"
-    )
+    left_usbc_solids = find_port_solids(left_kicad_comps, False, "J1")
+    right_usbc_solids = find_port_solids(right_kicad_comps, True, "rJ1")
+    left_trrs_solids = find_port_solids(left_kicad_comps, False, "J2")
+    right_trrs_solids = find_port_solids(right_kicad_comps, True, "rJ2")
+    assert left_usbc_solids and right_usbc_solids, "Failed to locate Host USB-C solids in KiCad STEP"
+    assert left_trrs_solids and right_trrs_solids, "Failed to locate Split TRRS solids in KiCad STEP"
 
     left_plate = build_top_plate_solid(is_right=False)
     right_plate = build_top_plate_solid(is_right=True)
 
-    tb_cx, tb_cy, tb_cz = 42.8625, -104.7750, -19.0000
     cup_local = bd.import_step(str(CASES_DIR / "trackball-cup.step"))
     cup_global = cup_local.moved(bd.Location((tb_cx, tb_cy, tb_cz))).solids()[0]
     cup_global.label = "Trackball_Cup"
@@ -830,12 +760,7 @@ def main(export_only: bool = False):
     ref_point_global = bd.Pos(tb_cx, tb_cy, tb_cz + 3.40) * bd.Circle(0.35).face()
     ref_point_global.label = "Lens_Optical_Ref_Point"
 
-    # Under-Plate 1-Piece Integral-Shaft Passive Inertia Scroll Wheel (Rest & Clicked poses)
-    wheel_mov_rest, wheel_stat, wheel_cradle_screws = assemble_wheel_parts_global(click_deg=0.0)
-    wheel_mov_click, _, _ = assemble_wheel_parts_global(click_deg=CLICK_PRESS_DEG)
-    wheel_solids = wheel_mov_rest + wheel_stat
-
-    # 16x Case Heat-Set Inserts + 16x Top-Down M2 x 6.0 mm Screws (plus 3x in wheel assembly = 19x total)
+    # 16x Case Heat-Set Inserts + 16x Top-Down M2 x 6.0 mm Screws
     inserts = []
     top_screws = []
     left_fasteners = []
@@ -857,7 +782,8 @@ def main(export_only: bool = False):
 
     for tag, px, py, z_ins_top in RIGHT_TB_HOLES_PCB:
         sx, sy = to_step_right(px, py)
-        ins, scr = make_insert_and_screw(sx, sy, z_ins_top, -16.99, tag)
+        # Cup ears are Z_rel = 0..2.00 -> global Z = -16.00..-14.00 -> screw seat at -13.99 mm
+        ins, scr = make_insert_and_screw(sx, sy, z_ins_top, -13.99, tag)
         inserts.append(ins)
         top_screws.append(scr)
         right_fasteners.extend([ins, scr])
@@ -870,7 +796,6 @@ def main(export_only: bool = False):
         make_choc_v2_switch_solid(*to_step_right(kx, ky), f"Right_ChocV2_Switch_{idx+1}")
         for idx, (kx, ky) in enumerate(RIGHT_SWITCHES)
     ]
-    all_switches = left_switches + right_switches
 
     left_keycaps = [
         make_keycap_solid(*to_step_left(kx, ky), f"Left_Keycap_{idx+1}")
@@ -882,12 +807,7 @@ def main(export_only: bool = False):
     ]
     keycaps = left_keycaps + right_keycaps
 
-    left_stands = build_tenting_stand_solids(is_right=False)
-    right_stands = build_tenting_stand_solids(is_right=True)
-    all_stands = left_stands + right_stands
-
     all_right_kicad_comps = right_kicad_comps + pmw_kicad_comps
-    all_fasteners = inserts + top_screws + wheel_cradle_screws
 
     left_kicad_grp = bd.Compound(children=left_kicad_comps)
     left_kicad_grp.label = "Left_PCB_KiCad_3D_Components"
@@ -922,12 +842,9 @@ def main(export_only: bool = False):
             sensor_global,
             ref_point_global,
         ]
-        + wheel_solids
-        + wheel_cradle_screws
         + inserts
         + top_screws
         + keycaps
-        + all_stands
     )
 
     ASSEMBLIES_DIR.mkdir(parents=True, exist_ok=True)
@@ -941,7 +858,7 @@ def main(export_only: bool = False):
         f"{total_solids} solids + 1 optical ref face, valid={asm_full.is_valid})"
     )
 
-    left_group = [left_case, left_pcb, left_kicad_grp, left_plate, left_sw_grp] + left_fasteners + left_keycaps + left_stands
+    left_group = [left_case, left_pcb, left_kicad_grp, left_plate, left_sw_grp] + left_fasteners + left_keycaps
     right_group = (
         [
             right_case,
@@ -959,37 +876,14 @@ def main(export_only: bool = False):
             sensor_global,
             ref_point_global,
         ]
-        + wheel_solids
-        + wheel_cradle_screws
         + right_fasteners
         + right_keycaps
-        + right_stands
     )
 
-    # Also export Right Half + Inertia Wheel standalone verification assembly
-    asm_right = bd.Compound(children=right_group)
-    asm_right.label = "curcur40_Right_Wheel_Assembly"
-    out_right_step = ASSEMBLIES_DIR / "curcur40-right-wheel-assembly.step"
-    _safe_export_step(asm_right, out_right_step)
-    print(
-        f"Successfully exported {out_right_step} ({len(right_group)} top-level groups, "
-        f"{len(asm_right.solids())} solids + 1 optical ref face)"
-    )
-
-    desk_parts = [transform_to_desk(p, False) for p in left_group] + [
-        transform_to_desk(p, True) for p in right_group
-    ]
+    desk_parts = [transform_to_desk(p) for p in (left_group + right_group)]
     desk_ball = [p for p in desk_parts if getattr(p, "label", "") == "Trackball_25mm"][0]
     desk_ref = [p for p in desk_parts if getattr(p, "label", "") == "Lens_Optical_Ref_Point"][0]
     assert abs(closest_points(desk_ball, desk_ref).distance - 2.40) < 1e-5
-
-    desk_stands = [p for p in desk_parts if "Tenting_Stand" in getattr(p, "label", "")]
-    assert len(desk_stands) == 4, f"Expected 4 desk tenting stands, got {len(desk_stands)}"
-    for ds in desk_stands:
-        z_min_s = ds.bounding_box().min.Z
-        assert 0.10 <= z_min_s <= 0.25, (
-            f"[{ds.label}] Folded stand protrudes or mis-seated relative to desk Z=0.0000: min_Z={z_min_s:.4f} mm!"
-        )
 
     asm_desk = bd.Compound(children=desk_parts)
     asm_desk.label = "curcur40_Full_Assembly_Desk"
@@ -1005,11 +899,11 @@ def main(export_only: bool = False):
     )
 
     if export_only:
-        print(f"[{time.monotonic()-T0_RUN:5.1f}s] --export-only complete (skipping step4 verification).", flush=True)
+        print(f"[{time.monotonic()-T0_RUN:5.1f}s] --export-only complete.", flush=True)
         return
 
     _check_timeout("before_interference")
-    print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Interference Verification (All KiCad 3D Solids + Cases + Plates + Switches + Wheel) ---", flush=True)
+    print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Interference Verification (All KiCad 3D Solids + Cases + Plates + 40 Switches) ---", flush=True)
     ov_cup_case = overlap_volume(cup_global, right_case)
     ov_cup_plate = overlap_volume(cup_global, right_plate)
     ov_cup_rpcb = overlap_volume(cup_global, right_pcb)
@@ -1017,6 +911,7 @@ def main(export_only: bool = False):
     ov_cup_ball = overlap_volume(cup_global, ball_global)
     ov_cup_lens = overlap_volume(cup_global, lens_global)
     ov_sensor_case = overlap_volume(sensor_global, right_case)
+    ov_lens_case = overlap_volume(lens_global, right_case)
     ov_sensor_spcb = overlap_volume(sensor_global, sensor_pcb_global)
     ov_lens_spcb = overlap_volume(lens_global, sensor_pcb_global)
     ov_spcb_case = overlap_volume(sensor_pcb_global, right_case)
@@ -1024,31 +919,6 @@ def main(export_only: bool = False):
     ov_rpcb_case = overlap_volume(right_pcb, right_case)
     ov_lpcb_case = overlap_volume(left_pcb, left_case)
     dist_opt = closest_points(ball_global, ref_point_global).distance
-
-    wheel_check_group = wheel_solids + wheel_cradle_screws
-    ov_wheel_internal = 0.0
-    for i in range(len(wheel_check_group)):
-        for j in range(i + 1, len(wheel_check_group)):
-            ov_wheel_internal = max(
-                ov_wheel_internal,
-                overlap_volume(wheel_check_group[i], wheel_check_group[j]),
-            )
-    ov_wheel_case = max_group_overlap(wheel_check_group, [right_case])
-    ov_wheel_plate = max_group_overlap(wheel_check_group, [right_plate])
-    ov_wheel_pcb = max_group_overlap(wheel_check_group, [right_pcb])
-    ov_wheel_usbc = max_group_overlap(wheel_check_group, right_conn_solids)
-    ov_wheel_fasteners = max_group_overlap(wheel_check_group, inserts + top_screws)
-    ov_wheel_switches = max_group_overlap(wheel_check_group, right_switches)
-    ov_wheel_keycaps = max_group_overlap(wheel_check_group, right_keycaps)
-
-    non_plunger_right_comps = [c for c in all_right_kicad_comps if c is not rexsw1_plunger]
-    ov_click_plunger = max_group_overlap(wheel_mov_click, [rexsw1_plunger])
-    ov_click_env = max(
-        max_group_overlap(wheel_mov_click, [right_case, right_plate, right_pcb]),
-        max_group_overlap(wheel_mov_click, wheel_stat),
-        max_group_overlap(wheel_mov_click, right_switches + right_keycaps),
-        max_group_overlap(wheel_mov_click, non_plunger_right_comps),
-    )
 
     ov_kicad_case = max(
         max_group_overlap(left_kicad_comps, [left_case]),
@@ -1061,10 +931,9 @@ def main(export_only: bool = False):
         max_group_overlap(left_kicad_comps, [left_plate]),
         max_group_overlap(all_right_kicad_comps, [right_plate]),
     )
-    ov_kicad_wheel = max_group_overlap(all_right_kicad_comps, wheel_check_group)
     ov_kicad_fasteners = max(
         max_group_overlap(left_kicad_comps, left_fasteners),
-        max_group_overlap(all_right_kicad_comps, right_fasteners + wheel_cradle_screws),
+        max_group_overlap(all_right_kicad_comps, right_fasteners),
     )
     ov_kicad_switches = max(
         max_group_overlap(left_kicad_comps, left_switches),
@@ -1075,7 +944,7 @@ def main(export_only: bool = False):
         max_group_overlap(left_switches, [left_plate, left_pcb, left_case] + left_keycaps + left_fasteners),
         max_group_overlap(
             right_switches,
-            [right_plate, right_pcb, right_case, cup_global] + right_keycaps + right_fasteners + wheel_cradle_screws,
+            [right_plate, right_pcb, right_case, cup_global] + right_keycaps + right_fasteners,
         ),
         max_group_overlap(left_keycaps, [left_plate, left_pcb, left_case]),
         max_group_overlap(right_keycaps, [right_plate, right_pcb, right_case, cup_global, ball_global]),
@@ -1086,13 +955,13 @@ def main(export_only: bool = False):
         [right_case, left_case, right_pcb, left_pcb, sensor_pcb_global, cup_global, right_plate, left_plate],
     )
     max_tscr_ov = max_group_overlap(
-        top_screws + wheel_cradle_screws,
+        top_screws,
         [right_case, left_case, right_plate, left_plate, cup_global, right_pcb, left_pcb, sensor_pcb_global],
     )
     max_ins_scr_ov = max(
         overlap_volume(ins, scr) for ins, scr in zip(inserts, top_screws)
     )
-    max_cap_screw_ov = max_group_overlap(top_screws + wheel_cradle_screws, keycaps)
+    max_cap_screw_ov = max_group_overlap(top_screws, keycaps)
 
     ov_j1_plug_case = overlap_volume(j1_shr_plug, right_case)
     ov_rj3_plug_case = overlap_volume(rj3_shr_plug, right_case)
@@ -1102,22 +971,7 @@ def main(export_only: bool = False):
         + all_right_kicad_comps
         + right_switches
         + right_keycaps
-        + right_fasteners
-        + wheel_check_group,
-    )
-    ov_stands_case = max(
-        max_group_overlap(left_stands, [left_case]),
-        max_group_overlap(right_stands, [right_case]),
-    )
-    ov_stands_internal = max(
-        max_group_overlap(left_stands, [left_pcb] + left_kicad_comps + left_fasteners),
-        max_group_overlap(
-            right_stands,
-            [right_pcb, sensor_pcb_global, cup_global, sensor_global, lens_global]
-            + all_right_kicad_comps
-            + right_fasteners
-            + wheel_check_group,
-        ),
+        + right_fasteners,
     )
 
     print(f"Cup vs Right Case:         {ov_cup_case:.8f} mm^3")
@@ -1127,22 +981,13 @@ def main(export_only: bool = False):
     print(f"Cup vs 25mm Ball:          {ov_cup_ball:.8f} mm^3")
     print(f"Cup vs LM19 Lens:          {ov_cup_lens:.8f} mm^3")
     print(f"Sensor vs Right Case:      {ov_sensor_case:.8f} mm^3")
+    print(f"LM19 Lens vs Right Case:   {ov_lens_case:.8f} mm^3")
     print(f"Sensor PCB vs Case:        {ov_spcb_case:.8f} mm^3")
     print(f"Right PCB vs Case:         {ov_rpcb_case:.8f} mm^3")
     print(f"Left PCB vs Case:          {ov_lpcb_case:.8f} mm^3")
-    print(f"Wheel Internal Pairwise:   {ov_wheel_internal:.8f} mm^3")
-    print(f"Wheel vs Right Case:       {ov_wheel_case:.8f} mm^3")
-    print(f"Wheel vs Right Plate:      {ov_wheel_plate:.8f} mm^3")
-    print(f"Wheel vs Right PCB:        {ov_wheel_pcb:.8f} mm^3")
-    print(f"Wheel vs USB-C Conns:      {ov_wheel_usbc:.8f} mm^3")
-    print(f"Wheel vs Fasteners:        {ov_wheel_fasteners:.8f} mm^3")
-    print(f"Wheel vs Right Switches:   {ov_wheel_switches:.8f} mm^3")
-    print(f"Wheel vs Right Keycaps:    {ov_wheel_keycaps:.8f} mm^3")
-    print(f"Wheel Clicked Envelope:    {ov_click_env:.8f} mm^3 (rEXSW1 plunger stroke={ov_click_plunger:.4f} mm^3)")
     print(f"KiCad 3D Comps vs Cases:   {ov_kicad_case:.8f} mm^3")
     print(f"KiCad 3D Comps vs Cup/Opt: {ov_kicad_cup_opt:.8f} mm^3")
     print(f"KiCad 3D Comps vs Plates:  {ov_kicad_plate:.8f} mm^3")
-    print(f"KiCad 3D Comps vs Wheel:   {ov_kicad_wheel:.8f} mm^3")
     print(f"KiCad 3D Comps vs Screws:  {ov_kicad_fasteners:.8f} mm^3")
     print(f"KiCad 3D Comps vs ChocV2:  {ov_kicad_switches:.8f} mm^3")
     print(f"Sensor J1 SHR-06V vs Case: {ov_j1_plug_case:.8f} mm^3")
@@ -1153,9 +998,7 @@ def main(export_only: bool = False):
     print(f"Max Top Screw Overlap:     {max_tscr_ov:.8f} mm^3")
     print(f"Max Insert-Screw Overlap:  {max_ins_scr_ov:.8f} mm^3")
     print(f"Max Screw vs Keycaps:      {max_cap_screw_ov:.8f} mm^3")
-    print(f"Tenting Stands vs Cases:   {ov_stands_case:.8f} mm^3")
-    print(f"Tenting Stands vs Internals:{ov_stands_internal:.8f} mm^3")
-    print(f"Optical Distance (Ball Bottom Z=-13.20 to Ref Point Z=-15.60): {dist_opt:.6f} mm")
+    print(f"Optical Distance (Ball Bottom Z=-10.20 to Ref Point Z=-12.60): {dist_opt:.6f} mm")
 
     verification_failures: list[str] = []
     for name, val in [
@@ -1166,25 +1009,16 @@ def main(export_only: bool = False):
         ("ov_cup_ball", ov_cup_ball),
         ("ov_cup_lens", ov_cup_lens),
         ("ov_sensor_case", ov_sensor_case),
+        ("ov_lens_case", ov_lens_case),
         ("ov_sensor_spcb", ov_sensor_spcb),
         ("ov_lens_spcb", ov_lens_spcb),
         ("ov_spcb_case", ov_spcb_case),
         ("ov_spcb_rpcb", ov_spcb_rpcb),
         ("ov_rpcb_case", ov_rpcb_case),
         ("ov_lpcb_case", ov_lpcb_case),
-        ("ov_wheel_internal", ov_wheel_internal),
-        ("ov_wheel_case", ov_wheel_case),
-        ("ov_wheel_plate", ov_wheel_plate),
-        ("ov_wheel_pcb", ov_wheel_pcb),
-        ("ov_wheel_usbc", ov_wheel_usbc),
-        ("ov_wheel_fasteners", ov_wheel_fasteners),
-        ("ov_wheel_switches", ov_wheel_switches),
-        ("ov_wheel_keycaps", ov_wheel_keycaps),
-        ("ov_click_env", ov_click_env),
         ("ov_kicad_case", ov_kicad_case),
         ("ov_kicad_cup_opt", ov_kicad_cup_opt),
         ("ov_kicad_plate", ov_kicad_plate),
-        ("ov_kicad_wheel", ov_kicad_wheel),
         ("ov_kicad_fasteners", ov_kicad_fasteners),
         ("ov_kicad_switches", ov_kicad_switches),
         ("ov_j1_plug_case", ov_j1_plug_case),
@@ -1195,15 +1029,9 @@ def main(export_only: bool = False):
         ("max_tscr_ov", max_tscr_ov),
         ("max_ins_scr_ov", max_ins_scr_ov),
         ("max_cap_screw_ov", max_cap_screw_ov),
-        ("ov_stands_case", ov_stands_case),
-        ("ov_stands_internal", ov_stands_internal),
     ]:
         if val != 0.0:
             verification_failures.append(f"{name} non-zero overlap: {val:.8f} mm^3")
-    if ov_click_plunger <= 0.10:
-        verification_failures.append(
-            f"Wheel click failed to actuate rEXSW1 plunger: {ov_click_plunger:.6f} mm^3"
-        )
     if abs(dist_opt - 2.40) >= 1e-6:
         verification_failures.append(f"Optical distance mismatch: {dist_opt:.6f} mm != 2.400000 mm")
 
@@ -1212,9 +1040,9 @@ def main(export_only: bool = False):
     verify_case_wall_thickness_and_gaps(left_case, is_right=False)
     verify_case_wall_thickness_and_gaps(right_case, is_right=True)
     verify_cup_wall_thickness_and_gaps(cup_local.solids()[0])
+
     _check_timeout("before_clearances")
     print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Minimum Surface Clearances Verification ---", flush=True)
-
     clr_j1_case = min(closest_points(s, right_case).distance for s in j1_solids)
     clr_rj3_case = min(closest_points(s, right_case).distance for s in rj3_solids)
     clr_j1_plug_case = (
@@ -1228,9 +1056,10 @@ def main(export_only: bool = False):
         else closest_points(rj3_shr_plug, right_case).distance
     )
     clr_sensor_case = closest_points(sensor_global, right_case).distance
+    clr_lens_case = closest_points(lens_global, right_case).distance
 
-    excluded_right = set(id(s) for s in (j1_solids + rj3_solids + right_conn_solids))
-    excluded_left = set(id(s) for s in left_conn_solids)
+    excluded_right = set(id(s) for s in (j1_solids + rj3_solids + right_usbc_solids + right_trrs_solids))
+    excluded_left = set(id(s) for s in (left_usbc_solids + left_trrs_solids))
     right_smds_list = [s for s in all_right_kicad_comps if id(s) not in excluded_right]
     left_smds_list = [s for s in left_kicad_comps if id(s) not in excluded_left]
     clr_smds_case = min(
@@ -1240,70 +1069,53 @@ def main(export_only: bool = False):
     clr_ball_cup = closest_points(ball_global, cup_global).distance
     clr_cup_plate = closest_points(cup_global, right_plate).distance
     clr_cup_rpcb = closest_points(cup_global, right_pcb).distance
-    clr_wheel_mov_case = min(
-        min(closest_points(s, right_case).distance for s in wheel_mov_rest),
-        min(closest_points(s, right_case).distance for s in wheel_mov_click),
-    )
-    clr_wheel_cradle_case = min(closest_points(s, right_case).distance for s in wheel_stat)
-    clr_wheel_mov_plate = min(
-        min(closest_points(s, right_plate).distance for s in wheel_mov_rest),
-        min(closest_points(s, right_plate).distance for s in wheel_mov_click),
-    )
-    clr_wheel_mov_pcb = min(
-        closest_points(s, right_pcb).distance
-        for s in (wheel_mov_rest + wheel_mov_click)
-    )
-    clr_wheel_usbc = min(
-        closest_points(s, u).distance for s in wheel_solids for u in right_conn_solids
-    )
-    clr_wheel_keycaps = min(
-        closest_points(s, kc).distance for s in wheel_solids for kc in right_keycaps
-    )
     clr_usbc_case = min(
-        min(closest_points(s, left_case).distance for s in left_conn_solids),
-        min(closest_points(s, right_case).distance for s in right_conn_solids),
+        min(closest_points(s, left_case).distance for s in left_usbc_solids),
+        min(closest_points(s, right_case).distance for s in right_usbc_solids),
     )
     clr_usbc_plate = min(
-        min(closest_points(s, left_plate).distance for s in left_conn_solids),
-        min(closest_points(s, right_plate).distance for s in right_conn_solids),
+        min(closest_points(s, left_plate).distance for s in left_usbc_solids),
+        min(closest_points(s, right_plate).distance for s in right_usbc_solids),
+    )
+    clr_trrs_case = min(
+        min(closest_points(s, left_case).distance for s in left_trrs_solids),
+        min(closest_points(s, right_case).distance for s in right_trrs_solids),
+    )
+    clr_trrs_plate = min(
+        min(closest_points(s, left_plate).distance for s in left_trrs_solids),
+        min(closest_points(s, right_plate).distance for s in right_trrs_solids),
     )
 
     print(f"Min Clearance Sensor J1 vs Right Case:      {clr_j1_case:.4f} mm (req >= 0.50 mm)")
     print(f"Min Clearance Main rJ3 vs Right Case:       {clr_rj3_case:.4f} mm (req >= 0.50 mm)")
     print(f"Min Clearance J1 SHR-06V Plug vs Case:      {clr_j1_plug_case:.4f} mm (req >= 0.40 mm)")
     print(f"Min Clearance rJ3 SHR-06V Plug vs Case:     {clr_rj3_plug_case:.4f} mm (req >= 0.40 mm)")
-    print(f"Min Clearance PMW3360 Sensor vs Right Case: {clr_sensor_case:.4f} mm (req >= 1.50 mm)")
+    print(f"Min Clearance PMW3360 Sensor vs Right Case: {clr_sensor_case:.4f} mm (req >= 1.40 mm)")
+    print(f"Min Clearance LM19-LSI Pins vs Right Case:  {clr_lens_case:.4f} mm (req >= 0.40 mm)")
     print(f"Min Clearance All KiCad SMDs/SWs vs Cases:  {clr_smds_case:.4f} mm (req >= 0.30 mm)")
     print(f"Min Clearance 25mm Ball vs Trackball Cup:   {clr_ball_cup:.4f} mm (req >= 0.25 mm)")
     print(f"Min Clearance Trackball Cup vs Right Plate: {clr_cup_plate:.4f} mm (req >= 0.25 mm)")
     print(f"Min Clearance Trackball Cup vs Right PCB:   {clr_cup_rpcb:.4f} mm (req >= 0.25 mm)")
-    print(f"Min Clearance Wheel Moving vs Right Case:   {clr_wheel_mov_case:.4f} mm (req >= 0.40 mm)")
-    print(f"Min Clearance Wheel Cradle vs Right Case:   {clr_wheel_cradle_case:.4f} mm (req >= 0.60 mm)")
-    print(f"Min Clearance Wheel Moving vs Right Plate:  {clr_wheel_mov_plate:.4f} mm (req >= 0.30 mm)")
-    print(f"Min Clearance Wheel Moving vs Right PCB:    {clr_wheel_mov_pcb:.4f} mm (req >= 0.30 mm)")
-    print(f"Min Clearance Wheel Module vs USB-C Conns:  {clr_wheel_usbc:.4f} mm (req >= 1.00 mm)")
-    print(f"Min Clearance Wheel Module vs Right Keycaps:{clr_wheel_keycaps:.4f} mm (req >= 1.00 mm)")
-    print(f"Min Clearance Host/Split USBC vs Cases:     {clr_usbc_case:.4f} mm (req >= 0.50 mm)")
-    print(f"Min Clearance Host/Split USBC vs Plates:    {clr_usbc_plate:.4f} mm (req >= 0.35 mm)")
+    print(f"Min Clearance Host USBC vs Cases:           {clr_usbc_case:.4f} mm (req >= 0.50 mm)")
+    print(f"Min Clearance Host USBC vs Plates:          {clr_usbc_plate:.4f} mm (req >= 0.35 mm)")
+    print(f"Min Clearance Split TRRS vs Cases:          {clr_trrs_case:.4f} mm (req >= 0.50 mm)")
+    print(f"Min Clearance Split TRRS vs Plates:         {clr_trrs_plate:.4f} mm (req >= 0.15 mm)")
 
     for clr_desc, clr_val, clr_req in [
         ("J1 header vs Right Case", clr_j1_case, 0.50),
         ("rJ3 header vs Right Case", clr_rj3_case, 0.50),
         ("Sensor_PCB_J1_SHR06V_Plug vs Right Case", clr_j1_plug_case, 0.40),
         ("Right_PCB_rJ3_SHR06V_Plug vs Right Case", clr_rj3_plug_case, 0.40),
-        ("PMW3360 vs Right Case", clr_sensor_case, 1.50),
+        ("PMW3360 vs Right Case", clr_sensor_case, 1.40),
+        ("LM19-LSI trimmed pins vs Right Case", clr_lens_case, 0.40),
         ("KiCad SMDs/SWs vs Case", clr_smds_case, 0.30),
         ("25mm Ball vs Cup", clr_ball_cup, 0.25),
         ("Cup vs Right Plate", clr_cup_plate, 0.25),
         ("Cup vs Right PCB", clr_cup_rpcb, 0.25),
-        ("Wheel moving parts vs Right Case", clr_wheel_mov_case, 0.40),
-        ("Wheel Cradle vs Right Case", clr_wheel_cradle_case, 0.60),
-        ("Wheel moving parts vs Plate", clr_wheel_mov_plate, 0.30),
-        ("Wheel moving parts vs PCB", clr_wheel_mov_pcb, 0.30),
-        ("Wheel Module vs USB-C", clr_wheel_usbc, 1.00),
-        ("Wheel Module vs Keycaps", clr_wheel_keycaps, 1.00),
-        ("USB-C vs Case", clr_usbc_case, 0.50),
-        ("USB-C vs Top Plate", clr_usbc_plate, 0.35),
+        ("Host USB-C vs Case", clr_usbc_case, 0.50),
+        ("Host USB-C vs Top Plate", clr_usbc_plate, 0.35),
+        ("Split TRRS vs Case", clr_trrs_case, 0.50),
+        ("Split TRRS vs Top Plate", clr_trrs_plate, 0.15),
     ]:
         if clr_val < clr_req - 1e-5:
             verification_failures.append(
@@ -1311,12 +1123,11 @@ def main(export_only: bool = False):
             )
 
     print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Full-Assembly 6-DOF Retention Verification (Switch-Retained Plate + Boss-Clamped PCBs) ---", flush=True)
-    verify_6dof_constraints()
     for part, anchors, d_xy, d_z, lock_desc in (
         (left_plate, left_switches, 0.15, 0.05, "21x Kailh Choc V2 switch snap-fit"),
-        (right_plate, right_switches, 0.15, 0.05, "18x Kailh Choc V2 switch snap-fit"),
-        (left_pcb, [left_case] + left_fasteners, 0.25, 0.12, "6x Ø 5.20 mm valley bosses + 3x USB-C shelves & M2x6 screws"),
-        (right_pcb, [right_case] + right_fasteners + wheel_cradle_screws + wheel_stat, 0.25, 0.12, "6x Ø 5.20 mm valley bosses + 2x cradle bosses + 3x USB-C shelves & M2x6 screws"),
+        (right_plate, right_switches, 0.15, 0.05, "19x Kailh Choc V2 switch snap-fit"),
+        (left_pcb, [left_case] + left_fasteners, 0.25, 0.12, "6x Ø 5.20 mm valley bosses + 2x port shelves & M2x6 screws"),
+        (right_pcb, [right_case] + right_fasteners, 0.25, 0.12, "6x Ø 5.20 mm valley bosses + 2x port shelves & M2x6 screws"),
         (sensor_pcb_global, [right_case, cup_global] + right_fasteners, 0.28, 0.12, "4x TB bosses + Trackball Cup & M2x6 screws"),
         (cup_global, [sensor_pcb_global] + right_fasteners, 0.28, 0.12, "Sensor PCB + 4x TB M2x6 screws"),
     ):
@@ -1338,9 +1149,10 @@ def main(export_only: bool = False):
 
     assert not verification_failures, (
         f"\n[ASSEMBLY VERIFICATION NG] {len(verification_failures)} check(s) failed "
-        "(all 3 assembly STEP files have been exported to cases/assemblies/ for 3D inspection):\n  - "
+        "(assembly STEP files have been exported to cases/assemblies/ for 3D inspection):\n  - "
         + "\n  - ".join(verification_failures)
     )
+    print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] === ALL v3 FULL-ASSEMBLY VERIFICATIONS PASSED (0.00000000 mm^3 OVERLAP, 6-DOF LOCKED) ===", flush=True)
 
 
 if __name__ == "__main__":

@@ -40,11 +40,8 @@ LCSC_MAP_MAIN = {
     "C14": ("100n", "C_0402_1005Metric", "C1525"),
     "C15": ("100n", "C_0402_1005Metric", "C1525"),
     "C17": ("1u", "C_0402_1005Metric", "C52923"),
-    "C18": ("100n", "C_0402_1005Metric", "C1525"),
     "C6": ("10u", "C_0402_1005Metric", "C15525"),
     "C11": ("10u", "C_0402_1005Metric", "C15525"),
-    "C1": ("27p", "C_0402_1005Metric", "C1557"),
-    "C2": ("27p", "C_0402_1005Metric", "C1557"),
     "U1": ("RP2040", "QFN-56-1EP_7x7mm_P0.4mm_EP3.2x3.2mm", "C2040"),
     "D1": ("1N4148WS", "D_SOD-323", "C2128"),
     "R7": ("10k", "R_0402_1005Metric", "C25744"),
@@ -52,16 +49,11 @@ LCSC_MAP_MAIN = {
     "R1": ("5.1k", "R_0402_1005Metric", "C25905"),
     "R2": ("5.1k", "R_0402_1005Metric", "C25905"),
     "R8": ("5.6k", "R_0402_1005Metric", "C25908"),
-    "R11": ("4.7k", "R_0402_1005Metric", "C25900"),
-    "R12": ("4.7k", "R_0402_1005Metric", "C25900"),
     "J1": ("TYPE-C-31-M-13C", "TYPE-C-31-M-13C", "C2848620"),
-    "J2": ("TYPE-C-31-M-13C", "TYPE-C-31-M-13C", "C2848620"),
+    "J2": ("TRS", "PJ-398A-5A_PJ-399B-6A", "C128994"),
     "J3": ("SM06B-SRSS-TB(LF)(SN)", "JST_SH_SM06B-SRSS-TB_1x06-1MP_P1.00mm_Horizontal", "C160405"),
-    "U6": ("TMAG5273A1QDBVR", "SOT-23-6", "C3716049"),
-    "R13": ("0", "R_0402_1005Metric", "C17168"),
     "R4": ("27", "R_0402_1005Metric", "C2909343"),
     "R5": ("27", "R_0402_1005Metric", "C2909343"),
-    "R10": ("27", "R_0402_1005Metric", "C2909343"),
     "SMDSW1": ("TS-1088R-02026", "TS-1088R-02026", "C455280"),
     "SMDSW2": ("TS-1088R-02026", "TS-1088R-02026", "C455280"),
     "C5": ("1u", "C_0402_1005Metric", "C52923"),
@@ -166,7 +158,8 @@ JLCPCB_ROT_OFFSETS = {
     "SOT-223-3_TabPin2": 180.0,              # U2/rU2 (LDL1117S33R, C435835): 180 deg in Bottom view
     "USON-10_2.5x1.0mm_P0.5mm": 270.0,       # U3/U5, rU3/rU5 (TPD4E05U06DQAR, C138714): 90 deg CW in Bottom view
     "SOT-23-5": 180.0,                       # PMW3360 U2 (TLV74318PDBVR, C485152): 180 deg in Bottom view
-    "SOT-23-6": 180.0,                       # U3/U5/rU3/rU5 (USBLC6-2SC6, C7519) & rU6 (TMAG5273A1QDBVR, C3716049): 180 deg in Bottom view
+    "SOT-23-6": 180.0,                       # U3/U5/rU3/rU5 (USBLC6-2SC6, C7519): 180 deg in Bottom view
+    "PJ-398A-5A_PJ-399B-6A": 90.0,           # J2/rJ2 (PJ-399B-6A mid-mount TRRS, C128994): 90 deg in Bottom view
 }
 
 
@@ -274,7 +267,7 @@ def verify_screw_hole_copper_keepouts(board, proj_name: str, is_pmw: bool = Fals
 
     rule_zones = [z for z in board.Zones() if z.GetIsRuleArea()]
     for hx, hy in holes:
-        is_pmw_hole = is_pmw or (is_panel and 7.5 <= hx <= 38.0 and 88.5 <= hy <= 118.5)
+        is_pmw_hole = is_pmw or (is_panel and 7.5 <= hx <= 38.0 and 89.5 <= hy <= 120.5)
         req_radii = {
             pcbnew.F_Cu: 1.98 if is_pmw_hole else 2.28,
             pcbnew.B_Cu: 1.98,
@@ -484,20 +477,6 @@ def _seg_seg_dist_2d(
 # Explicit v2 baseline caps for known grandfathered PCB routing limitations (AGENTS.md Sec. 3.7).
 # Never add new entries or loosen caps here; any re-spin / new PCB must satisfy the strict SI targets!
 V2_KNOWN_SI_WAIVERS = {
-    "curcur40-left": {
-        "xosc_max_len_mm": 19.0,   # strict target <= 15.0 mm (actual XIN=18.26 mm)
-        "xosc_max_vias": 2,        # strict target == 0 vias
-        "qspi_max_vias": 5,        # strict target <= 2 vias (actual /QSPI_SS=5)
-    },
-    "curcur40-right": {
-        "usb_max_len_mm": 230.0,   # strict target <= 60.0 mm (known v2 Right-Master erratum: 228.78 mm)
-        "xosc_max_len_mm": 31.0,   # strict target <= 15.0 mm (actual XOUT=30.57 mm)
-        "xosc_max_vias": 2,        # strict target == 0 vias
-        "xosc_min_hs_clr_mm": 0.0, # strict target >= 2.0 mm (known v2 /QSPI_SS layer crossing)
-        "qspi_max_len_mm": 40.0,   # strict target <= 30.0 mm (actual /QSPI_SS=39.24 mm)
-        "qspi_max_vias": 3,        # strict target <= 2 vias
-        "decap_max_dist_mm": 7.0,  # strict target <= 5.0 mm (actual rU1->rC7=6.56 mm)
-    },
     "curcur40-pmw3360": {
         "decap_max_dist_mm": 7.5,  # strict target <= 5.0 mm (actual U2->C3=7.15 mm)
     },
@@ -616,26 +595,20 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
             _check_max("QSPI max trace length", max(len_by_net[n] for n in qspi_nets), 30.0, "qspi_max_len_mm", "mm")
             _check_max("QSPI max vias/line", float(max(vias_by_net.get(n, 0) for n in qspi_nets)), 2.0, "qspi_max_vias", "vias")
 
-        # 5. Cold Split USB-C (J2 / rJ2) CC1/CC2 fail-safe & Right Sensor Buses (SPI1 / I2C0)
+        # 5. Split TRRS (J2 / rJ2) + ESD TVS (U5 / rU5) & Right Sensor Bus (SPI1)
         split_j = fps.get(f"{pfx}J2")
-        if split_j is not None:
-            for pad in split_j.Pads():
-                if pad.GetNumber() in ("A5", "B5") and not pad.GetNetname().startswith("unconnected-"):
-                    si_errors.append(f"Split USB-C {pfx}J2 pad {pad.GetNumber()} ({pad.GetNetname()}) must remain NC for PD cold-socket safety")
+        split_tvs = fps.get(f"{pfx}U5")
+        if split_j is None or split_tvs is None:
+            si_errors.append(f"Missing Split TRRS {pfx}J2 or ESD TVS {pfx}U5")
+        if f"{pfx}R10" in fps and not (fps[f"{pfx}R10"].GetAttributes() & pcbnew.FP_DNP):
+            si_errors.append(f"Redundant split series resistor {pfx}R10 must be removed")
+        if len_by_net.get("/TX", 0.0) <= 0.0:
+            si_errors.append("Split half-duplex /TX net has 0.0 mm routed trace length")
 
         if pfx == "r":
             for spi_net in ("/SCLK", "/MOSI", "/MISO", "/NCS"):
                 _check_max(f"SPI1 {spi_net} length", len_by_net.get(spi_net, 0.0), 45.0, "spi_max_len_mm", "mm")
                 _check_max(f"SPI1 {spi_net} vias", float(vias_by_net.get(spi_net, 0)), 2.0, "spi_max_vias", "vias")
-
-            for pu_ref in ("rR11", "rR12", "rR13"):
-                if pu_ref not in fps or (fps[pu_ref].GetAttributes() & pcbnew.FP_DNP):
-                    si_errors.append(f"Wheel I2C0/INT resistor {pu_ref} missing or marked DNP")
-            max_i2c_mm = max(len_by_net.get("/WHEEL_SDA", 0.0), len_by_net.get("/WHEEL_SCL", 0.0))
-            est_c_pf = 0.12 * max_i2c_mm + 10.0  # ~0.12 pF/mm microstrip + ~10 pF RP2040+TMAG5273 pin capacitance
-            est_tr_ns = 0.8473 * 4.7 * est_c_pf  # t_r (10%..90%) = ln(9) * R_pu(kOhm) * C(pF) [ns]
-            if est_tr_ns > 300.0:
-                si_errors.append(f"Wheel I2C0 400 kHz estimated rise time {est_tr_ns:.1f} ns > 300.0 ns Fast-Mode spec")
 
     # 6. IC local decoupling capacitor proximity check
     cap_fps = [
@@ -644,7 +617,7 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
         if (fp.GetReference().startswith("C") or fp.GetReference().startswith("rC"))
         and not (fp.GetAttributes() & pcbnew.FP_DNP)
     ]
-    target_ics = ("U1", "U2") if is_pmw else tuple(r for r in ("U1", "U2", "U4", "rU1", "rU2", "rU4", "rU6") if r in fps)
+    target_ics = ("U1", "U2") if is_pmw else tuple(r for r in ("U1", "U2", "U4", "rU1", "rU2", "rU4") if r in fps)
     for ic_ref in target_ics:
         ic_fp = fps.get(ic_ref)
         if ic_fp is None:
@@ -840,7 +813,6 @@ def verify_jlcpcb_preflight(
         forbidden_dnp = {
             "J4",
             "rJ4",
-            "rEXSW1",
             "C1" if not is_pmw else "",
             "C2" if not is_pmw else "",
             "rC1",
@@ -915,6 +887,16 @@ def export_main_pcb(
             if sh_pads:
                 px_mm = sum(pcbnew.ToMM(p.GetPosition().x) for p in sh_pads) / len(sh_pads)
                 py_mm = sum(pcbnew.ToMM(p.GetPosition().y) for p in sh_pads) / len(sh_pads)
+        elif pkg == "PJ-398A-5A_PJ-399B-6A":
+            pads = list(fp.Pads())
+            if pads:
+                mx = sum(pcbnew.ToMM(p.GetPosition().x) for p in pads) / len(pads)
+                my = sum(pcbnew.ToMM(p.GetPosition().y) for p in pads) / len(pads)
+                vx, vy = mx - px_mm, my - py_mm
+                vlen = math.hypot(vx, vy)
+                if vlen > 1e-6:
+                    px_mm += 6.50 * (vx / vlen)
+                    py_mm += 6.50 * (vy / vlen)
         elif pkg in ("R_0402_1005Metric", "C_0402_1005Metric", "R_0603_1608Metric", "C_0603_1608Metric", "D_SOD-523", "D_SOD-323"):
             p1 = fp.FindPadByNumber("1")
             p2 = fp.FindPadByNumber("2")
@@ -1212,17 +1194,17 @@ def build_and_export_panel_3in1():
     )
 
     w_pan = 131.0000
-    h_pan = 207.2000
+    h_pan = 210.0250
 
-    dx_l, dy_l = 127.0625, 36.3625
+    dx_l, dy_l = 127.0625, 33.0125
     b_left, ps_left = _load_transformed_subboard(
         WORKSPACE / "pcbs" / "left" / "curcur40-left.kicad_pcb", 0.0, dx_l, dy_l
     )
-    dx_r, dy_r = 127.0625, 170.8375
+    dx_r, dy_r = 127.0625, 177.0125
     b_right, ps_right = _load_transformed_subboard(
         WORKSPACE / "pcbs" / "right" / "curcur40-right.kicad_pcb", 180.0, dx_r, dy_r
     )
-    dx_p, dy_p = -5.7875, 55.4625
+    dx_p, dy_p = -5.7875, 56.8750
     b_pmw, ps_pmw = _load_transformed_subboard(
         WORKSPACE / "pcbs" / "pmw3360" / "curcur40-pmw3360.kicad_pcb", 0.0, dx_p, dy_p, ref_prefix="p"
     )
@@ -1243,10 +1225,10 @@ def build_and_export_panel_3in1():
 
     # Continuous West-to-East internal H-rib stiffener (>= 2.05 mm router kerf around PMW3360 & Thumb West edges):
     ribs = [
-        _make_rect_poly(39.65, 102.10, w_pan - 4.00, 105.10),  # East Center Horizontal Rib
-        _make_rect_poly(4.00, 78.10, 42.55, 85.90),            # Upper West L-Pocket Rib
-        _make_rect_poly(4.00, 121.30, 42.55, 129.10),          # Lower West L-Pocket Rib
-        _make_rect_poly(39.65, 78.10, 42.55, 129.10),          # Vertical Tie Rib connecting all 3 ribs!
+        _make_rect_poly(39.65, 103.5125, w_pan - 4.00, 106.5125),  # East Center Horizontal Rib
+        _make_rect_poly(4.00,  77.5000,  42.55,        87.3000),   # Upper West L-Pocket Rib
+        _make_rect_poly(4.00, 122.7250,  42.55,       132.5250),   # Lower West L-Pocket Rib
+        _make_rect_poly(39.65, 77.5000,  42.55,       132.5250),   # Vertical Tie Rib connecting all 3 ribs!
     ]
     for r_ps in ribs:
         air_cavity.BooleanSubtract(r_ps)
@@ -1259,31 +1241,31 @@ def build_and_export_panel_3in1():
     mb_diam = 0.55
 
     tabs = [
-        # Left Main PCB (9 tabs — 0.10 mm inset keeps breakaway inside board profile with generous >= 0.35 mm Cu margin)
-        ("H_EDGE", -95.5 + dx_l, 8.7000, -1, 0.10),
-        ("H_EDGE", -21.5 + dx_l, 8.7000, -1, 0.10),
-        ("H_EDGE", -69.0 + dx_l, 99.1000, +1, 0.10),
-        ("H_EDGE", -21.0 + dx_l, 99.1000, +1, 0.10),
-        ("H_EDGE", -101.5 + dx_l, 74.9625, +1, 0.10),
-        ("V_EDGE", -16.0 + dy_l, 8.0000, -1, 0.10),
-        ("V_EDGE",  22.0 + dy_l, 8.0000, -1, 0.10),
-        ("V_EDGE", -24.0 + dy_l, 122.3000, +1, 0.10),
+        # Left Main PCB (9 tabs — 0.10 mm inset keeps breakaway inside board profile with generous >= 0.48 mm Cu margin)
+        ("H_EDGE", -95.5 + dx_l,   8.7000, -1, 0.10),
+        ("H_EDGE", -21.0 + dx_l,   8.7000, -1, 0.10),
+        ("H_EDGE", -69.0 + dx_l, 100.5125, +1, 0.10),
+        ("H_EDGE", -23.0 + dx_l, 100.5125, +1, 0.10),
+        ("H_EDGE", -101.5 + dx_l, 74.39375, +1, 0.10),
+        ("V_EDGE", -16.0 + dy_l,   8.0000, -1, 0.10),
+        ("V_EDGE",  22.0 + dy_l,   8.0000, -1, 0.10),
+        ("V_EDGE",  10.0 + dy_l, 122.3000, +1, 0.10),
         ("V_EDGE",  52.0 + dy_l, 122.3000, +1, 0.10),
         # Right Main PCB (9 tabs)
-        ("H_EDGE", -96.3 + dx_r, 198.5000, +1, 0.10),
-        ("H_EDGE", -22.3 + dx_r, 198.5000, +1, 0.10),
-        ("H_EDGE", -74.0 + dx_r, 108.1000, -1, 0.10),
-        ("H_EDGE",  -9.3 + dx_r, 108.1000, -1, 0.10),
-        ("H_EDGE", -101.0 + dx_r, 132.2375, -1, 0.10),
-        ("V_EDGE",  13.0 + dy_r, 8.0000, -1, 0.10),
-        ("V_EDGE", -22.0 + dy_r, 8.0000, -1, 0.10),
-        ("V_EDGE",  16.0 + dy_r, 122.3000, +1, 0.10),
-        ("V_EDGE", -16.0 + dy_r, 122.3000, +1, 0.10),
+        ("H_EDGE", -96.0 + dx_r, 201.3250, +1, 0.10),
+        ("H_EDGE", -21.0 + dx_r, 201.3250, +1, 0.10),
+        ("H_EDGE", -70.0 + dx_r, 109.5125, -1, 0.10),
+        ("H_EDGE", -44.0 + dx_r, 109.5125, -1, 0.10),
+        ("H_EDGE", -101.0 + dx_r, 135.63125, -1, 0.10),
+        ("V_EDGE",  16.0 + dy_r,   8.0000, -1, 0.10),
+        ("V_EDGE", -22.0 + dy_r,   8.0000, -1, 0.10),
+        ("V_EDGE", -10.0 + dy_r, 122.3000, +1, 0.10),
+        ("V_EDGE", -52.0 + dy_r, 122.3000, +1, 0.10),
         # PMW3360 Sensor Sub-PCB (4 tabs)
-        ("H_EDGE", 27.7 + dx_p, 89.0000, -1, 0.10),
-        ("H_EDGE", 17.7 + dx_p, 118.2000, +1, 0.10),
-        ("V_EDGE", 41.5 + dy_p, 8.0000, -1, 0.10),
-        ("V_EDGE", 53.5 + dy_p, 8.0000, -1, 0.10),
+        ("H_EDGE", 27.7 + dx_p,  90.4125, -1, 0.10),
+        ("H_EDGE", 17.7 + dx_p, 119.6125, +1, 0.10),
+        ("V_EDGE", 41.5 + dy_p,   8.0000, -1, 0.10),
+        ("V_EDGE", 53.5 + dy_p,   8.0000, -1, 0.10),
     ]
 
     mb_keepout_r = 0.5 * mb_diam + 0.50  # >= 0.48–0.50 mm NPTH-to-copper clearance across all tracks/vias/pads/zones!
@@ -1340,7 +1322,7 @@ def build_and_export_panel_3in1():
 
     for lyr, mir in [(pcbnew.F_SilkS, False), (pcbnew.B_SilkS, True)]:
         txt = pcbnew.PCB_TEXT(panel)
-        txt.SetText("curcur40 v2 3-in-1 PCBA Panel (Left + Right + PMW3360)")
+        txt.SetText("curcur40 v3 3-in-1 PCBA Panel (Left + Right + PMW3360)")
         txt.SetLayer(lyr)
         txt.SetPosition(_v2i_mm(w_pan / 2.0, 2.50))
         txt.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.2), pcbnew.FromMM(1.2)))
