@@ -12,13 +12,13 @@
 
 ### 1.1 プロジェクト構成（全3基板 ＋ 3-in-1 パネル：すべて板厚 `1.60 mm` FR-4 裏面 PCBA）
 
-リポジトリ全体の単体基板は以下の 3種です。[`export_jlcpcb.py`](../scripts/export_jlcpcb.py) により、3枚を 1枚の捨て基板フレームへまとめた [`curcur40-panel-3in1.kicad_pcb`](../pcbs/panel/curcur40-panel-3in1.kicad_pcb) が自動生成されます。
+左右メイン基板および 3-in-1 パネルはファイル名サフィックス **`-choc`**（Kailh Choc V2 用、`C5333465`）と **`-mx`**（Cherry MX 用、`C5184526`）でフラットに分離し、センサーサブ基板（`curcur40-pmw3360`）は両バリアント完全共通です。[`export_jlcpcb.py`](../scripts/export_jlcpcb.py)（`--variant choc|mx|all`）により、各バリアントの 3-in-1 パネル `curcur40-panel-3in1-{choc,mx}.kicad_pcb` が自動生成されます。
 
-| 区分 | 左手メイン (`curcur40-left`) | 右手メイン (`curcur40-right`) | TBセンサー (`curcur40-pmw3360`) |
+| 区分 | 左手メイン (`pcbs/left/`) | 右手メイン (`pcbs/right/`) | TBセンサー (`pcbs/pmw3360/` 共通) |
 | :--- | :--- | :--- | :--- |
-| **プロジェクト** | [curcur40-left.kicad_pro](../pcbs/left/curcur40-left.kicad_pro) | [curcur40-right.kicad_pro](../pcbs/right/curcur40-right.kicad_pro) | [curcur40-pmw3360.kicad_pro](../pcbs/pmw3360/curcur40-pmw3360.kicad_pro) |
-| **回路図** | [curcur40-left.kicad_sch](../pcbs/left/curcur40-left.kicad_sch) | [curcur40-right.kicad_sch](../pcbs/right/curcur40-right.kicad_sch) | [curcur40-pmw3360.kicad_sch](../pcbs/pmw3360/curcur40-pmw3360.kicad_sch) |
-| **基板レイアウト** | [curcur40-left.kicad_pcb](../pcbs/left/curcur40-left.kicad_pcb) | [curcur40-right.kicad_pcb](../pcbs/right/curcur40-right.kicad_pcb) | [curcur40-pmw3360.kicad_pcb](../pcbs/pmw3360/curcur40-pmw3360.kicad_pcb) |
+| **Choc V2 (`-choc`)** | `curcur40-left-choc.{kicad_pro,kicad_sch,kicad_pcb}` | `curcur40-right-choc.{kicad_pro,kicad_sch,kicad_pcb}` | `curcur40-pmw3360.{kicad_pro,kicad_sch,kicad_pcb}` |
+| **Cherry MX (`-mx`)** | `curcur40-left-mx.{kicad_pro,kicad_sch,kicad_pcb}` | `curcur40-right-mx.{kicad_pro,kicad_sch,kicad_pcb}` | *(同上・共通)* |
+| **3-in-1 パネル** | `pcbs/panel/curcur40-panel-3in1-{choc,mx}.kicad_pcb`（製造データ: 配下 `jlcpcb/production_files/`） | — | — |
 
 ### 1.2 ローカルライブラリ管理ポリシー（標準ライブラリ上書き禁止）
 汎用部品（`RP2040`, `SM06B-SRSS-TB`, `SolderJumper_3_Bridged12`, 受動部品・ダイオード等）はすべて KiCad 10.0 公式標準ライブラリを直接参照し、プロジェクトローカルの `sym-lib-table` / `fp-lib-table` で標準ライブラリをシャドウイングしてはなりません。ローカル登録は [`pcbs/common/kbd/`](../pcbs/common/kbd/) 配下の固有定義のみとします：
@@ -26,13 +26,14 @@
 - **回路図シンボル（2ライブラリ）**:
   - [`kbd.kicad_sym`](../pcbs/common/kbd/kicad-symbols/kbd.kicad_sym)（由来: `foostan/kbd`, MIT）: 右手用電源シンボル（`+1V1R`, `+3V3R`, `+5VR`, `GNDR`, `VBUSR`）、逆付け RGB LED `YS-SK6812MINI-E`（Pin 2 `DOUT` を `output` に整合済）。
   - [`pmw3360_pcb.kicad_sym`](../pcbs/common/kbd/kicad-symbols/pmw3360_pcb.kicad_sym)（由来: `siderakb/pmw3360-pcb`, CERN-OHL-P v2）: `PMW3360DM-T2QU`（Pin 3 `VDDPIX` を内部レギュレータ出力 `power_out` に修正済）、`TLV74318PDBVR`。
-- **フットプリント（`kbd.pretty` 計 6種・3Dモデル相対パス設定済）**:
-  1. [`keyswitch_choc12_hotswap_1u.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/keyswitch_choc12_hotswap_1u.kicad_mod): Kailh Choc ホットスワップソケット `CPG135001S30`。
-  2. [`YS-SK6812MINI-E.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/YS-SK6812MINI-E.kicad_mod): 逆付け RGB LED。
-  3. [`TS-1088R-02026.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/TS-1088R-02026.kicad_mod): SMD タクトスイッチ（BOOT / RESET）。
-  4. [`USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod): ミッドマウント USB-C 16ピン。
-  5. [`PJ-398A-5A_PJ-399B-6A.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PJ-398A-5A_PJ-399B-6A.kicad_mod): ミッドマウント 3.5 mm ジャック（`PJ-398A-5A` / `C128994`）。
-  6. [`PMW3360DM-T2QU_16Pin.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PMW3360DM-T2QU_16Pin.kicad_mod): 光学センサー 16ピン DIP（角穴 `16.90 × 8.70 mm`・非対称ガイドポスト穴付き）。
+- **フットプリント（`kbd.pretty` 計 7種・3Dモデル相対パス設定済）**:
+  1. [`keyswitch_choc12_hotswap_1u.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/keyswitch_choc12_hotswap_1u.kicad_mod): Kailh Choc V2 ホットスワップソケット `CPG135001S30`（LCSC `C5333465`）。
+  2. [`keyswitch_cherrymx_hotswap_1u.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/keyswitch_cherrymx_hotswap_1u.kicad_mod): Kailh Cherry MX ホットスワップソケット `CPG151101S11`（LCSC `C5184526`）。
+  3. [`YS-SK6812MINI-E.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/YS-SK6812MINI-E.kicad_mod): 逆付け RGB LED。
+  4. [`TS-1088R-02026.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/TS-1088R-02026.kicad_mod): SMD タクトスイッチ（BOOT / RESET）。
+  5. [`USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod): ミッドマウント USB-C 16ピン。
+  6. [`PJ-398A-5A_PJ-399B-6A.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PJ-398A-5A_PJ-399B-6A.kicad_mod): ミッドマウント 3.5 mm ジャック（`PJ-398A-5A` / `C128994`）。
+  7. [`PMW3360DM-T2QU_16Pin.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PMW3360DM-T2QU_16Pin.kicad_mod): 光学センサー 16ピン DIP（角穴 `16.90 × 8.70 mm`・非対称ガイドポスト穴付き）。
 
 ---
 
