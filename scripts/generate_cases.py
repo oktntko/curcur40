@@ -128,12 +128,12 @@ def get_case_hole_specs(is_right=True):
     """
     if is_right:
         perim_pcb = [
-            ("R1",  42.1500,  0.0000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R2", 100.7500,  2.3500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R3", 100.7500, 21.4000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R4",  42.1500, 19.0500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R5",  53.4875, 62.6000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("R6",  60.4500, 38.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("R1",  42.1500,  0.0000, -8.60, -14.60, -8.60, 2.2500),  # Ø 4.50 mm (0.825 mm wall >= 0.80 mm) clears MX rY1 >= 0.35 mm
+            ("R2", 100.7500,  2.3500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("R3", 100.7500, 21.4000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("R4",  42.1500, 19.0500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("R5",  53.4875, 62.6000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("R6",  60.4500, 38.5000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
         ]
         # Trackball center in v3 PCB coords: (20.1500, 52.3875), mounting ears at (+/-12.00, +/-11.30)
         tb_pcb = [
@@ -148,12 +148,12 @@ def get_case_hole_specs(is_right=True):
         ]
     else:
         perim_pcb = [
-            ("L1",  -42.1500,  0.0000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L2", -100.7500,  2.3500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L3", -100.7500, 21.4000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L4",  -42.1500, 19.0500, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L5",  -27.0000, 62.2000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
-            ("L6",  -60.4500, 39.5000, -5.80, -11.80, -5.80, PERIM_BOSS_RADIUS),
+            ("L1",  -42.1500,  0.0000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("L2", -100.7500,  2.3500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("L3", -100.7500, 21.4000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("L4",  -42.1500, 19.0500, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("L5",  -27.0000, 62.2000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
+            ("L6",  -60.4500, 39.5000, -8.60, -14.60, -8.60, PERIM_BOSS_RADIUS),
         ]
         return [
             (tag, x - 14.2875, -(y + 57.1500), z_top, z_bot, z_ins, r_b)
@@ -170,7 +170,7 @@ def build_port_support_pilasters(is_right: bool, z_ext_bottom: float) -> list[bd
          in the switch valley between EXSW1 (`Y = -57.15`) and EXSW2 (`Y = -76.20`), supporting the inner edge
          above Split TRRS (`J2`/`rJ2` at `Y = -89.1500`).
     """
-    z_shelf_top = -5.8000
+    z_shelf_top = -8.6000
     h = z_shelf_top - z_ext_bottom
     if is_right:
         specs = [
@@ -345,10 +345,10 @@ def build_case(is_right=True) -> bd.Solid:
             align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
         ).moved(bd.Location((cx, cy, z_bore_bottom)))
 
-    # 5a. North-Wall Host USB-C Minimal Cutout (10.20 x 4.40 mm, R = 1.20 mm, Center Z = -5.85 mm)
+    # 5a. North-Wall Host USB-C Minimal Cutout (10.20 x 4.40 mm, R = 1.20 mm, Center Z = -8.65 mm for MX PCB)
     north_usb_cx = 26.5750 if is_right else -26.5750
     host_usb_cutter = bd.Box(10.20, 12.00, 4.40).moved(
-        bd.Location((north_usb_cx, -30.8375, -5.8500))
+        bd.Location((north_usb_cx, -30.8375, -8.6500))
     )
     edges_y = host_usb_cutter.edges().filter_by(
         lambda e: abs(e.bounding_box().size.Y - 12.00) < 0.1
@@ -358,12 +358,12 @@ def build_case(is_right=True) -> bd.Solid:
     host_usb_cutter = bd.fillet(edges_y, radius=1.20)
     body = body - host_usb_cutter
 
-    # 5b. Inner-Vertical-Wall Split TRRS Circular Cutout (Ø 6.80 mm -> R = 3.40 mm, Center Z = -5.85 mm, Y = -89.15 mm)
+    # 5b. Inner-Vertical-Wall Split TRRS Circular Cutout (Ø 6.80 mm -> R = 3.40 mm, Center Z = -8.65 mm, Y = -89.15 mm)
     inner_trrs_cx = X_THUMB_OUTER if is_right else -X_THUMB_OUTER
     trrs_cutter = (
         bd.Cylinder(radius=3.40, height=16.00)
         .rotate(bd.Axis.Y, 90.0)
-        .moved(bd.Location((inner_trrs_cx, -89.1500, -5.8500)))
+        .moved(bd.Location((inner_trrs_cx, -89.1500, -8.6500)))
     )
     body = body - trrs_cutter
 

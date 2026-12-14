@@ -123,23 +123,23 @@ RIGHT_SWITCHES = [
     (  63.0125,  52.38750),   # rSW9 (Pattern C)
 ]
 
-# (tag, px, py, z_ins_top, z_screw_seat) — 12x Key-Valley PCB bosses at Z = -5.80 mm
+# (tag, px, py, z_ins_top, z_screw_seat) — 12x Key-Valley PCB bosses at Z = -8.60 mm (Cherry MX)
 LEFT_PERIMETER_HOLES_PCB = [
-    ("L1",  -42.1500,  0.0000, -5.81, -4.19),
-    ("L2", -100.7500,  2.3500, -5.81, -4.19),
-    ("L3", -100.7500, 21.4000, -5.81, -4.19),
-    ("L4",  -42.1500, 19.0500, -5.81, -4.19),
-    ("L5",  -27.0000, 62.2000, -5.81, -4.19),
-    ("L6",  -60.4500, 39.5000, -5.81, -4.19),
+    ("L1",  -42.1500,  0.0000, -8.61, -6.99),
+    ("L2", -100.7500,  2.3500, -8.61, -6.99),
+    ("L3", -100.7500, 21.4000, -8.61, -6.99),
+    ("L4",  -42.1500, 19.0500, -8.61, -6.99),
+    ("L5",  -27.0000, 62.2000, -8.61, -6.99),
+    ("L6",  -60.4500, 39.5000, -8.61, -6.99),
 ]
 
 RIGHT_PERIMETER_HOLES_PCB = [
-    ("R1",   42.1500,  0.0000, -5.81, -4.19),
-    ("R2",  100.7500,  2.3500, -5.81, -4.19),
-    ("R3",  100.7500, 21.4000, -5.81, -4.19),
-    ("R4",   42.1500, 19.0500, -5.81, -4.19),
-    ("R5",   53.4875, 62.6000, -5.81, -4.19),
-    ("R6",   60.4500, 38.5000, -5.81, -4.19),
+    ("R1",   42.1500,  0.0000, -8.61, -6.99),
+    ("R2",  100.7500,  2.3500, -8.61, -6.99),
+    ("R3",  100.7500, 21.4000, -8.61, -6.99),
+    ("R4",   42.1500, 19.0500, -8.61, -6.99),
+    ("R5",   53.4875, 62.6000, -8.61, -6.99),
+    ("R6",   60.4500, 38.5000, -8.61, -6.99),
 ]
 
 # v3 Trackball center: (20.1500, 52.3875) in Right PCB coords, raised +3.00 mm (Sensor PCB B.Cu = -17.60 mm)
@@ -541,37 +541,57 @@ def build_top_plate_solid(is_right=True) -> bd.Solid:
 
 
 @functools.lru_cache(maxsize=1)
-def _base_choc_v2_switch_solid() -> bd.Solid:
-    stem_boss = bd.Cylinder(
-        radius=2.40, height=1.57, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-    ).moved(bd.Location((0.0, 0.0, -5.75)))
-    with bd.BuildSketch(bd.Plane.XY.offset(-4.18)) as sk_body:
+def _base_cherry_mx_switch_solid() -> bd.Solid:
+    """Cherry MX datasheet geometry (Plate top Z = -2.00 mm, PCB F.Cu Z = -7.00 mm, stem top Z = +8.20 mm)."""
+    # Center mounting pin inside PCB Ø 4.10 mm NPTH hole (Ø 3.90 mm, Z = -10.15 .. -6.98 mm)
+    center_pin = bd.Cylinder(
+        radius=1.95, height=3.17, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    ).moved(bd.Location((0.0, 0.0, -10.15)))
+    # Lower housing inside 14.00x14.00 plate cutout down to PCB F.Cu (Z = -6.98 .. -2.00 mm)
+    with bd.BuildSketch(bd.Plane.XY.offset(-6.98)) as sk_lower:
         bd.RectangleRounded(13.80, 13.80, 0.45)
-    body = bd.extrude(sk_body.sketch, amount=2.19)
-    with bd.BuildSketch(bd.Plane.XY.offset(-1.99)) as sk_flange:
-        bd.RectangleRounded(14.50, 14.50, 0.50)
-    flange = bd.extrude(sk_flange.sketch, amount=1.09)
+    lower = bd.extrude(sk_lower.sketch, amount=4.99)
+    # Snap-fit retention latches directly under 1.60 mm Top Plate (Z = -4.20 .. -3.62 mm)
     latch = bd.Box(
-        4.40, 14.48, 0.56, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-    ).moved(bd.Location((0.0, 0.0, -4.18)))
-    return (stem_boss + body + flange + latch).solids()[0]
+        4.40, 14.48, 0.58, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
+    ).moved(bd.Location((0.0, 0.0, -4.20)))
+    # Mounting flange resting on Top Plate top (Z = -1.99 .. -0.99 mm)
+    with bd.BuildSketch(bd.Plane.XY.offset(-1.99)) as sk_flange:
+        bd.RectangleRounded(15.40, 15.40, 0.50)
+    flange = bd.extrude(sk_flange.sketch, amount=1.00)
+    # Upper housing (Z = -0.99 .. +4.60 mm, tapered pyramid from 13.80x13.80 to 10.60x10.60)
+    with bd.BuildSketch(bd.Plane.XY.offset(-0.99)) as sk_u0:
+        bd.RectangleRounded(13.80, 13.80, 0.45)
+    with bd.BuildSketch(bd.Plane.XY.offset(4.60)) as sk_u1:
+        bd.RectangleRounded(10.60, 10.60, 0.45)
+    upper = bd.loft([sk_u0.sketch, sk_u1.sketch])
+    # MX cross stem (Z = +4.60 .. +8.20 mm, 3.60 mm travel)
+    stem_a = bd.Box(4.10, 1.25, 3.60, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((0, 0, 4.60)))
+    stem_b = bd.Box(1.25, 4.10, 3.60, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)).moved(bd.Location((0, 0, 4.60)))
+    return (center_pin + lower + latch + flange + upper + stem_a + stem_b).solids()[0]
 
 
-def make_choc_v2_switch_solid(sx: float, sy: float, label: str) -> bd.Solid:
-    sw = bd.Solid(_base_choc_v2_switch_solid().wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
+def make_cherry_mx_switch_solid(sx: float, sy: float, label: str) -> bd.Solid:
+    sw = bd.Solid(_base_cherry_mx_switch_solid().wrapped.Moved(bd.Location((sx, sy, 0.0)).wrapped))
     sw.label = label
     return sw
 
 
 @functools.lru_cache(maxsize=1)
 def _base_keycap_solid() -> bd.Solid:
-    with bd.BuildSketch(bd.Plane.XY.offset(1.30)) as sk:
-        bd.RectangleRounded(18.00, 18.00, 1.50)
-    skirt = bd.extrude(sk.sketch, amount=2.30)
-    stem_collar = bd.Cylinder(
-        radius=2.75, height=2.10, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-    ).moved(bd.Location((0.0, 0.0, -0.80)))
-    return (skirt + stem_collar).solids()[0]
+    """Standard Cherry-profile R3 1u MX keycap (base 18.00x18.00 at Z=+3.20, top 13.00x13.00 at Z=+10.20 mm)."""
+    with bd.BuildSketch(bd.Plane.XY.offset(3.20)) as sk_bot:
+        bd.RectangleRounded(18.00, 18.00, 1.20)
+    with bd.BuildSketch(bd.Plane.XY.offset(10.20)) as sk_top:
+        bd.RectangleRounded(13.00, 13.00, 1.20)
+    cap_body = bd.loft([sk_bot.sketch, sk_top.sketch])
+    # Hollow underside above stem (clears MX upper housing + stem completely)
+    with bd.BuildSketch(bd.Plane.XY.offset(3.15)) as sk_cav0:
+        bd.RectangleRounded(15.60, 15.60, 0.80)
+    with bd.BuildSketch(bd.Plane.XY.offset(8.40)) as sk_cav1:
+        bd.RectangleRounded(11.60, 11.60, 0.80)
+    cap_cav = bd.loft([sk_cav0.sketch, sk_cav1.sketch])
+    return (cap_body - cap_cav).solids()[0]
 
 
 def make_keycap_solid(sx: float, sy: float, label: str = "Keycap") -> bd.Solid:
@@ -651,13 +671,13 @@ def main(export_only: bool = False):
     print("Exporting 3D STEP boards & SMD/THT component models directly from KiCad 10.0...")
     left_pcb, left_kicad_comps = export_kicad_pcb_solids(
         "pcbs/left/curcur40-left.kicad_pcb",
-        (-14.2875, -57.1500, -5.8000),
+        (-14.2875, -57.1500, -8.6000),
         "Left_Main_PCB",
         "Left_PCB",
     )
     right_pcb, right_kicad_comps = export_kicad_pcb_solids(
         "pcbs/right/curcur40-right.kicad_pcb",
-        (14.2875, -57.1500, -5.8000),
+        (14.2875, -57.1500, -8.6000),
         "Right_Main_PCB",
         "Right_PCB",
     )
@@ -683,7 +703,7 @@ def main(export_only: bool = False):
         c
         for c in right_kicad_comps
         if math.hypot(c.bounding_box().center().X - rj3_x, c.bounding_box().center().Y - rj3_y) < 5.0
-        and c.bounding_box().min.Z < -7.00
+        and c.bounding_box().min.Z < -9.50
     ]
     assert len(rj3_solids) >= 1, "Failed to locate rJ3 JST-SH in Right KiCad STEP"
     for idx, c in enumerate(rj3_solids):
@@ -789,11 +809,11 @@ def main(export_only: bool = False):
         right_fasteners.extend([ins, scr])
 
     left_switches = [
-        make_choc_v2_switch_solid(*to_step_left(kx, ky), f"Left_ChocV2_Switch_{idx+1}")
+        make_cherry_mx_switch_solid(*to_step_left(kx, ky), f"Left_CherryMX_Switch_{idx+1}")
         for idx, (kx, ky) in enumerate(LEFT_SWITCHES)
     ]
     right_switches = [
-        make_choc_v2_switch_solid(*to_step_right(kx, ky), f"Right_ChocV2_Switch_{idx+1}")
+        make_cherry_mx_switch_solid(*to_step_right(kx, ky), f"Right_CherryMX_Switch_{idx+1}")
         for idx, (kx, ky) in enumerate(RIGHT_SWITCHES)
     ]
 
@@ -816,9 +836,9 @@ def main(export_only: bool = False):
     pmw_kicad_grp = bd.Compound(children=pmw_kicad_comps)
     pmw_kicad_grp.label = "Sensor_PCB_KiCad_3D_Components"
     left_sw_grp = bd.Compound(children=left_switches)
-    left_sw_grp.label = "Left_Choc_V2_Switches"
+    left_sw_grp.label = "Left_Cherry_MX_Switches"
     right_sw_grp = bd.Compound(children=right_switches)
-    right_sw_grp.label = "Right_Choc_V2_Switches"
+    right_sw_grp.label = "Right_Cherry_MX_Switches"
 
     all_parts = (
         [
