@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('Open CASCADE Model'),'2;1');
-FILE_NAME('curcur40_case_right_desk','2026-12-15T01:09:36',('Author'),(
+FILE_NAME('curcur40_case_right_mx','2026-12-15T07:53:04',('Author'),(
     'Open CASCADE'),'Open CASCADE STEP processor 7.9','build123d',
   'Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
@@ -15,8 +15,7 @@ DATA;
 #4 = PRODUCT_DEFINITION_SHAPE('','',#5);
 #5 = PRODUCT_DEFINITION('design','',#6,#9);
 #6 = PRODUCT_DEFINITION_FORMATION('','',#7);
-#7 = PRODUCT('curcur40_case_right_desk','curcur40_case_right_desk','',(
-    #8));
+#7 = PRODUCT('curcur40_case_right_mx','curcur40_case_right_mx','',(#8));
 #8 = PRODUCT_CONTEXT('',#2,'mechanical');
 #9 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #10 = SHAPE_REPRESENTATION('',(#11,#15),#19);
@@ -42,8 +41,8 @@ GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT((#23)) GLOBAL_UNIT_ASSIGNED_CONTEXT(
 #26 = PRODUCT_DEFINITION_SHAPE('','',#27);
 #27 = PRODUCT_DEFINITION('design','',#28,#31);
 #28 = PRODUCT_DEFINITION_FORMATION('','',#29);
-#29 = PRODUCT('curcur40_case_right_desk','curcur40_case_right_desk','',(
-    #30));
+#29 = PRODUCT('curcur40_case_right_mx','curcur40_case_right_mx','',(#30)
+  );
 #30 = PRODUCT_CONTEXT('',#2,'mechanical');
 #31 = PRODUCT_DEFINITION_CONTEXT('part definition',#2,'design');
 #32 = ADVANCED_BREP_SHAPE_REPRESENTATION('',(#11,#33),#6131);
@@ -7278,8 +7277,8 @@ SHAPE_REPRESENTATION_RELATIONSHIP() );
 #6138 = ITEM_DEFINED_TRANSFORMATION('','',#11,#15);
 #6139 = PRODUCT_DEFINITION_SHAPE('Placement','Placement of an item',
   #6140);
-#6140 = NEXT_ASSEMBLY_USAGE_OCCURRENCE('2','curcur40_case_right_desk',''
-  ,#5,#27,$);
+#6140 = NEXT_ASSEMBLY_USAGE_OCCURRENCE('4','curcur40_case_right_mx','',
+  #5,#27,$);
 #6141 = PRODUCT_RELATED_PRODUCT_CATEGORY('part',$,(#29));
 ENDSEC;
 END-ISO-10303-21;

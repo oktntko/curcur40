@@ -522,7 +522,7 @@ def build_top_plate_solid(is_right=True) -> bd.Solid:
         pts_step = [(*to_step_right(x, y), r) for x, y, r in pts_plate]
         sw_step = [to_step_right(x, y) for x, y in RIGHT_SWITCHES]
         plate_holes_step = (
-            [(*to_step_right(x, y), 2.20) for _, x, y, _, _ in RIGHT_PERIMETER_HOLES_PCB]
+            [(*to_step_right(x, y), 2.20) for _, x, y in RIGHT_PERIMETER_HOLES_XY]
             + [(*to_step_right(*TB_CENTER_PCB), 14.3125)]  # Closed Ø 28.625 mm circular trackball cutout
         )
     else:
@@ -537,7 +537,7 @@ def build_top_plate_solid(is_right=True) -> bd.Solid:
         pts_step = [(*to_step_left(x, y), r) for x, y, r in pts_plate]
         sw_step = [to_step_left(x, y) for x, y in LEFT_SWITCHES]
         plate_holes_step = [
-            (*to_step_left(x, y), 2.20) for _, x, y, _, _ in LEFT_PERIMETER_HOLES_PCB
+            (*to_step_left(x, y), 2.20) for _, x, y in LEFT_PERIMETER_HOLES_XY
         ]
 
     sk = make_filleted_sketch(pts_step)
