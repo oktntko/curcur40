@@ -75,17 +75,36 @@ PMW_PARTS = {
 }
 
 
-def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=None):
+VARIANTS = {
+    "choc": {
+        "sw_part": ("SW_Push", "keyswitch_choc12_hotswap_1u", "C5333465"),
+        "l_v_east_top": 10.0,
+        "r_h_top_west": -96.0,
+        "r_v_west_bot": -22.0,
+        "panel_title": "curcur40 v3 (Choc V2) 3-in-1 PCBA Panel (Left + Right + PMW3360)",
+    },
+    "mx": {
+        "sw_part": ("SW_Push", "keyswitch_cherrymx_hotswap_1u", "C5184526"),
+        "l_v_east_top": 25.5,
+        "r_h_top_west": -112.0,
+        "r_v_west_bot": -35.0,
+        "panel_title": "curcur40 v3 (Cherry MX) 3-in-1 PCBA Panel (Left + Right + PMW3360)",
+    },
+}
+
+
+def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=None, variant="choc"):
     if custom_map is not None:
         return custom_map.get(ref)
     if is_panel:
         if ref.startswith("p") and ref[1:] in PMW_PARTS:
             return PMW_PARTS[ref[1:]]
         if ref.startswith("r"):
-            return get_part_info(ref, is_right=True)
-        return get_part_info(ref, is_right=False)
+            return get_part_info(ref, is_right=True, variant=variant)
+        return get_part_info(ref, is_right=False, variant=variant)
     if is_pmw:
         return PMW_PARTS.get(ref)
+    sw_part = VARIANTS[variant]["sw_part"]
     if is_right:
         if ref.startswith("r"):
             base = ref[1:]
@@ -94,7 +113,7 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
             if base.startswith("LED") or base.startswith("EXLED"):
                 return ("YS-SK6812MINI-E", "YS-SK6812MINI-E", "C5149201")
             if base.startswith("SW") or base.startswith("EXSW"):
-                return ("SW_Push", "keyswitch_choc12_hotswap_1u", "C5333465")
+                return sw_part
             return None
         elif ref in PMW_PARTS:
             return PMW_PARTS[ref]
@@ -106,7 +125,7 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
         if base.startswith("LED") or base.startswith("EXLED"):
             return ("YS-SK6812MINI-E", "YS-SK6812MINI-E", "C5149201")
         if base.startswith("SW") or base.startswith("EXSW"):
-            return ("SW_Push", "keyswitch_choc12_hotswap_1u", "C5333465")
+            return sw_part
         return None
 
 
@@ -849,6 +868,7 @@ def export_main_pcb(
     min_board_mm=20.0,
     extra_forbidden_refs=None,
     single_side_layer=None,
+    variant="choc",
 ):
     out_dir = os.path.join(os.path.dirname(pcb_path), "jlcpcb", "production_files")
     os.makedirs(out_dir, exist_ok=True)
@@ -871,7 +891,9 @@ def export_main_pcb(
         if fp.GetAttributes() & exclude_mask:
             continue
         ref = fp.GetReference()
-        info = get_part_info(ref, is_right=is_right, is_pmw=is_pmw, is_panel=is_panel, custom_map=custom_map)
+        info = get_part_info(
+            ref, is_right=is_right, is_pmw=is_pmw, is_panel=is_panel, custom_map=custom_map, variant=variant
+        )
         if not info:
             continue
         comment, pkg, lcsc = info
@@ -1171,25 +1193,22 @@ def _add_chain_to_edge_cuts(panel: pcbnew.BOARD, chain: pcbnew.SHAPE_LINE_CHAIN,
         panel.Add(seg)
 
 
-def build_and_export_panel_3in1():
+def build_and_export_panel_3in1(variant="choc"):
     """
-    Build & export the unified 3-in-1 Economic PCBA Panel (`131.00 x 207.20 mm`):
-      - Combines `curcur40-left` (0 deg), `curcur40-right` (180 deg), and `curcur40-pmw3360` (0 deg, nested inside
-        the combined West L-pocket with `p*` designators) onto a single bottom-side SMT panel.
-      - Continuous 5.00 mm outer conveyor rails + continuous West-to-East internal H-rib stiffener.
-      - 3.70 mm CNC-milled open air slots in front of all 4 mid-mount USB-C receptacles (`J1, J2, rJ1, rJ2`),
-        eliminating CAM rail-blocking defects (JLCPCB issue #4).
-      - 22x recessed mouse-bite tabs (4x Ø 0.55 mm NPTH @ 0.85 mm pitch, inset 0.08–0.10 mm inside nominal board edges
-        with >= 0.35 mm copper zone keepout; all milled slot corners rounded to R = 0.80 mm = Ø 1.60 mm standard JLCPCB
-        CNC router endmill, preserving R = 0.90 mm USB-C inner corner dogbone reliefs), eliminating L-step mouse-bite
-        overhang & outer burrs (JLCPCB issue #1) and USB-C shell corner interference.
+    Build & export the unified 3-in-1 Economic PCBA Panel (`131.00 x 210.03 mm`) for `variant` (`choc` or `mx`).
     """
+    cfg = VARIANTS[variant]
     panel_dir = WORKSPACE / "pcbs" / "panel"
     panel_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(WORKSPACE / "pcbs" / "left" / "fp-lib-table", panel_dir / "fp-lib-table")
-    pro_data = json.loads((WORKSPACE / "pcbs" / "left" / "curcur40-left.kicad_pro").read_text(encoding="utf-8"))
+    left_pro = WORKSPACE / "pcbs" / "left" / f"curcur40-left-{variant}.kicad_pro"
+    left_pcb = WORKSPACE / "pcbs" / "left" / f"curcur40-left-{variant}.kicad_pcb"
+    right_pcb = WORKSPACE / "pcbs" / "right" / f"curcur40-right-{variant}.kicad_pcb"
+    panel_stem = f"curcur40-panel-3in1-{variant}"
+
+    pro_data = json.loads(left_pro.read_text(encoding="utf-8"))
     pro_data["sheets"] = []
-    (panel_dir / "curcur40-panel-3in1.kicad_pro").write_text(
+    (panel_dir / f"{panel_stem}.kicad_pro").write_text(
         json.dumps(pro_data, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
@@ -1197,19 +1216,15 @@ def build_and_export_panel_3in1():
     h_pan = 210.0250
 
     dx_l, dy_l = 127.0625, 33.0125
-    b_left, ps_left = _load_transformed_subboard(
-        WORKSPACE / "pcbs" / "left" / "curcur40-left.kicad_pcb", 0.0, dx_l, dy_l
-    )
+    b_left, ps_left = _load_transformed_subboard(left_pcb, 0.0, dx_l, dy_l)
     dx_r, dy_r = 127.0625, 177.0125
-    b_right, ps_right = _load_transformed_subboard(
-        WORKSPACE / "pcbs" / "right" / "curcur40-right.kicad_pcb", 180.0, dx_r, dy_r
-    )
+    b_right, ps_right = _load_transformed_subboard(right_pcb, 180.0, dx_r, dy_r)
     dx_p, dy_p = -5.7875, 56.8750
     b_pmw, ps_pmw = _load_transformed_subboard(
         WORKSPACE / "pcbs" / "pmw3360" / "curcur40-pmw3360.kicad_pcb", 0.0, dx_p, dy_p, ref_prefix="p"
     )
 
-    panel = pcbnew.LoadBoard(str(WORKSPACE / "pcbs" / "left" / "curcur40-left.kicad_pcb"))
+    panel = pcbnew.LoadBoard(str(left_pcb))
     for item in list(panel.GetFootprints()) + list(panel.GetTracks()) + list(panel.Zones()) + list(panel.GetDrawings()):
         panel.Delete(item)
     panel.GetDesignSettings().SetAuxOrigin(_v2i_mm(0.0, h_pan))
@@ -1249,16 +1264,16 @@ def build_and_export_panel_3in1():
         ("H_EDGE", -101.5 + dx_l, 74.39375, +1, 0.10),
         ("V_EDGE", -16.0 + dy_l,   8.0000, -1, 0.10),
         ("V_EDGE",  22.0 + dy_l,   8.0000, -1, 0.10),
-        ("V_EDGE",  10.0 + dy_l, 122.3000, +1, 0.10),
+        ("V_EDGE", cfg["l_v_east_top"] + dy_l, 122.3000, +1, 0.10),
         ("V_EDGE",  52.0 + dy_l, 122.3000, +1, 0.10),
         # Right Main PCB (9 tabs)
-        ("H_EDGE", -96.0 + dx_r, 201.3250, +1, 0.10),
+        ("H_EDGE", cfg["r_h_top_west"] + dx_r, 201.3250, +1, 0.10),
         ("H_EDGE", -21.0 + dx_r, 201.3250, +1, 0.10),
         ("H_EDGE", -70.0 + dx_r, 109.5125, -1, 0.10),
         ("H_EDGE", -44.0 + dx_r, 109.5125, -1, 0.10),
         ("H_EDGE", -101.0 + dx_r, 135.63125, -1, 0.10),
         ("V_EDGE",  16.0 + dy_r,   8.0000, -1, 0.10),
-        ("V_EDGE", -22.0 + dy_r,   8.0000, -1, 0.10),
+        ("V_EDGE", cfg["r_v_west_bot"] + dy_r,   8.0000, -1, 0.10),
         ("V_EDGE", -10.0 + dy_r, 122.3000, +1, 0.10),
         ("V_EDGE", -52.0 + dy_r, 122.3000, +1, 0.10),
         # PMW3360 Sensor Sub-PCB (4 tabs)
@@ -1322,7 +1337,7 @@ def build_and_export_panel_3in1():
 
     for lyr, mir in [(pcbnew.F_SilkS, False), (pcbnew.B_SilkS, True)]:
         txt = pcbnew.PCB_TEXT(panel)
-        txt.SetText("curcur40 v3 3-in-1 PCBA Panel (Left + Right + PMW3360)")
+        txt.SetText(cfg["panel_title"])
         txt.SetLayer(lyr)
         txt.SetPosition(_v2i_mm(w_pan / 2.0, 2.50))
         txt.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.2), pcbnew.FromMM(1.2)))
@@ -1331,15 +1346,16 @@ def build_and_export_panel_3in1():
         panel.Add(txt)
 
     pcbnew.ZONE_FILLER(panel).Fill(panel.Zones())
-    out_pcb = panel_dir / "curcur40-panel-3in1.kicad_pcb"
+    out_pcb = panel_dir / f"{panel_stem}.kicad_pcb"
     panel.Save(str(out_pcb))
 
     export_main_pcb(
         str(out_pcb),
-        "curcur40-panel-3in1",
+        panel_stem,
         is_panel=True,
         extra_forbidden_refs={"pU1", "pJP1", "pR4", "pC5"},
         single_side_layer="bottom",
+        variant=variant,
     )
 
 
@@ -1356,20 +1372,37 @@ def export_top_plates():
 
 
 if __name__ == "__main__":
-    export_main_pcb(
-        str(WORKSPACE / "pcbs" / "right" / "curcur40-right.kicad_pcb"),
-        "curcur40-right",
-        is_right=True,
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Export & preflight-verify curcur40 JLCPCB production files.")
+    parser.add_argument(
+        "--variant",
+        choices=("choc", "mx", "all"),
+        default="all",
+        help="Switch variant to export/verify (default: all).",
     )
-    export_main_pcb(
-        str(WORKSPACE / "pcbs" / "left" / "curcur40-left.kicad_pcb"),
-        "curcur40-left",
-        is_right=False,
-    )
+    args = parser.parse_args()
+    target_variants = ("choc", "mx") if args.variant == "all" else (args.variant,)
+
+    for v in target_variants:
+        print(f"\n========== Exporting & Verifying variant: {v} ==========")
+        export_main_pcb(
+            str(WORKSPACE / "pcbs" / "right" / f"curcur40-right-{v}.kicad_pcb"),
+            f"curcur40-right-{v}",
+            is_right=True,
+            variant=v,
+        )
+        export_main_pcb(
+            str(WORKSPACE / "pcbs" / "left" / f"curcur40-left-{v}.kicad_pcb"),
+            f"curcur40-left-{v}",
+            is_right=False,
+            variant=v,
+        )
+        build_and_export_panel_3in1(variant=v)
+
     export_main_pcb(
         str(WORKSPACE / "pcbs" / "pmw3360" / "curcur40-pmw3360.kicad_pcb"),
         "curcur40-pmw3360",
         is_pmw=True,
     )
-    build_and_export_panel_3in1()
     export_top_plates()

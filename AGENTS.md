@@ -29,17 +29,24 @@
 
 ---
 
-## 2. ディレクトリ構成とファイル管理ルール
+## 2. ディレクトリ構成・バリアント規約とリードコスト削減ルール
 
-1. **一時ファイル・使い捨てスクリプトの残置禁止**:
+1. **フラット命名によるバリアント分離（`choc` / `mx`）と共通資産マップ**:
+   - フォルダ階層を増やさず、ファイル名サフィックス（`-choc` / `-mx`）で Kailh Choc V2 版と Cherry MX 版をフラットに分離する。エージェントは作業開始前に以下のマップで参照対象を絞り込み、無関係なバリアントのファイルを読まないこと：
+     - **完全共通（複製禁止）**: `pcbs/common/kbd/`, `pcbs/pmw3360/`, `plates/`, `cases/trackball-cup.step`, `cases/assemblies/{pmw3360-lens-pcb-assembly,trackball-cup-with-ball}.step`, `firmware/`, `scripts/`
+     - **バリアント固有（`<v>` = `choc` または `mx`）**: `pcbs/{left,right,panel}/curcur40-*-<v>.*`（および配下 `jlcpcb/production_files/*-<v>.*`）, `cases/{left,right}-<v>.step`, `cases/assemblies/assembly-full-<v>.step`
+2. **エージェントのリードコスト削減・スコープ限定ルール**:
+   - 片方のバリアントのみを対象とする作業では、対象サフィックス（`-choc` または `-mx`）のファイルのみ読み書きし、スクリプトも `--variant choc` / `--variant mx` を指定して実行すること（共通部分の変更時のみ `--variant all`）。
+   - 大容量の `.step` / `.kicad_pcb` / `.kicad_sch` を直接丸読みせず、まず `docs/` の仕様表または `scripts/` 内の `VARIANTS` 設定辞書を参照すること。
+3. **一時ファイル・使い捨てスクリプトの残置禁止**:
    - `scratch/` や `tmp/`、`.json` / `.rpt` / `.net` / `.bak` / `.kicad_prl` 等を作業後に残さないこと（一時出力には `tempfile.TemporaryDirectory` を使用）。
-2. **公式スクリプトの一元管理 (`scripts/`)**:
-   - 生成・検証処理は [`scripts/`](scripts/) 配下の 12本の公式スクリプトに集約し、パス参照は必ず `WORKSPACE = Path(__file__).resolve().parent.parent` からの相対解決で記述すること。
-3. **STEP 一本化（`.stl`・ボトムプレート作成禁止）と `cases/` 構成**:
-   - 重複する `.stl` ファイルおよび廃止済みのボトムプレートは生成・出力しないこと。
+4. **公式スクリプトの一元管理 (`scripts/`)**:
+   - 生成・検証処理は [`scripts/`](scripts/) 配下の公式スクリプトに集約し、バリアント別にスクリプトを複製せず `--variant choc|mx|all` で共通化すること。パス参照は必ず `WORKSPACE = Path(__file__).resolve().parent.parent` からの相対解決で記述すること。
+5. **STEP 一本化（`.stl`・ボトムプレート・`-desk.step` 作成禁止）と `cases/` 構成**:
+   - 重複する `.stl` ファイル、廃止済みのボトムプレート、およびフラットケース化で不要となった `*-desk.step` は生成・出力しないこと。ケースおよびフルアセンブリ `.step` は最初から底面 `Z = 0.0000 mm`（水平接地）で直接出力する。
    - `cases/` 直下にはケース・カップの `.step`、`cases/assemblies/` 配下には検証・レンダリング用アセンブリ `.step` を分離して管理すること。
-4. **ドキュメント・画像アセットの一元管理 (`docs/`)**:
-   - 仕様書・体験型 HTML・プレビュー画像はすべて `docs/` および `docs/assets/` 配下に格納すること。
+6. **ドキュメント・画像アセットの一元管理 (`docs/`)**:
+   - 仕様書・体験型 HTML・プレビュー画像はすべて `docs/` および `docs/assets/` 配下に格納すること。バリアント別に新規仕様書を増やさず、既存正本ドキュメントへの差分表追記で管理すること。
 
 ---
 
@@ -74,7 +81,7 @@
 1. **実行環境**:
    - `& "$env:USERPROFILE\.local\bin\uvx.exe" --no-config --managed-python --python 3.13 --from "cadgen==0.7.26" python`
 2. **光学距離基準面 (`Lens_Optical_Ref_Point`) の維持**:
-   - 4つの検証アセンブリ STEP（`pmw3360-lens-pcb-assembly.step`, `trackball-cup-with-ball.step`, `assembly-full.step`, `assembly-full-desk.step`）には、25 mm ボール最下面との規定光学距離（`2.4000 mm`）を CAD ビューアで直接計測できるよう、名前付きオブジェクト **`Lens_Optical_Ref_Point`** を必ず含めること（詳細は [`docs/trackball_spec.md`](docs/trackball_spec.md) 参照）。
+   - 4つの検証アセンブリ STEP（`pmw3360-lens-pcb-assembly.step`, `trackball-cup-with-ball.step`, `assembly-full-choc.step`, `assembly-full-mx.step`）には、25 mm ボール最下面との規定光学距離（`2.4000 mm`）を CAD ビューアで直接計測できるよう、名前付きオブジェクト **`Lens_Optical_Ref_Point`** を必ず含めること（詳細は [`docs/trackball_spec.md`](docs/trackball_spec.md) 参照）。
 3. **JLC3DP / JLCCNC 準拠・干渉ゼロ・6-DOF 自動検証**:
    - 3D モデル更新時は対応する生成スクリプトおよび `scripts/generate_full_assembly.py` を実行し、[`scripts/README.md`](scripts/README.md) 第3節に定める全基準（造形サイズ・底面接地・穴径 `≥ ⌀1.50 mm`・穴深さ比 `h/Φ ≤ 3.0`・薄肉検証・静止＆クリック押下＆ボックス収納時の干渉体積 `0.00000000 mm³`・6-DOF 拘束）で違反 0件を確認すること。
 
