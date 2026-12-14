@@ -94,7 +94,7 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
             if base.startswith("LED") or base.startswith("EXLED"):
                 return ("YS-SK6812MINI-E", "YS-SK6812MINI-E", "C5149201")
             if base.startswith("SW") or base.startswith("EXSW"):
-                return ("SW_Push", "keyswitch_choc12_hotswap_1u", "C5333465")
+                return ("SW_Push", "keyswitch_cherrymx_hotswap_1u", "C5184526")
             return None
         elif ref in PMW_PARTS:
             return PMW_PARTS[ref]
@@ -106,7 +106,7 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
         if base.startswith("LED") or base.startswith("EXLED"):
             return ("YS-SK6812MINI-E", "YS-SK6812MINI-E", "C5149201")
         if base.startswith("SW") or base.startswith("EXSW"):
-            return ("SW_Push", "keyswitch_choc12_hotswap_1u", "C5333465")
+            return ("SW_Push", "keyswitch_cherrymx_hotswap_1u", "C5184526")
         return None
 
 
@@ -1249,16 +1249,16 @@ def build_and_export_panel_3in1():
         ("H_EDGE", -101.5 + dx_l, 74.39375, +1, 0.10),
         ("V_EDGE", -16.0 + dy_l,   8.0000, -1, 0.10),
         ("V_EDGE",  22.0 + dy_l,   8.0000, -1, 0.10),
-        ("V_EDGE",  10.0 + dy_l, 122.3000, +1, 0.10),
+        ("V_EDGE",  25.5 + dy_l, 122.3000, +1, 0.10),
         ("V_EDGE",  52.0 + dy_l, 122.3000, +1, 0.10),
         # Right Main PCB (9 tabs)
-        ("H_EDGE", -96.0 + dx_r, 201.3250, +1, 0.10),
+        ("H_EDGE", -112.0 + dx_r, 201.3250, +1, 0.10),
         ("H_EDGE", -21.0 + dx_r, 201.3250, +1, 0.10),
         ("H_EDGE", -70.0 + dx_r, 109.5125, -1, 0.10),
         ("H_EDGE", -44.0 + dx_r, 109.5125, -1, 0.10),
         ("H_EDGE", -101.0 + dx_r, 135.63125, -1, 0.10),
         ("V_EDGE",  16.0 + dy_r,   8.0000, -1, 0.10),
-        ("V_EDGE", -22.0 + dy_r,   8.0000, -1, 0.10),
+        ("V_EDGE", -35.0 + dy_r,   8.0000, -1, 0.10),
         ("V_EDGE", -10.0 + dy_r, 122.3000, +1, 0.10),
         ("V_EDGE", -52.0 + dy_r, 122.3000, +1, 0.10),
         # PMW3360 Sensor Sub-PCB (4 tabs)
