@@ -9536,7 +9536,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 241.3 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -10018,7 +10018,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 254 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -10328,7 +10328,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 228.6 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -10406,7 +10406,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 241.3 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -11561,7 +11561,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 241.3 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -11803,7 +11803,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 254 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -11881,7 +11881,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 215.9 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -11959,7 +11959,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 203.2 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -12978,7 +12978,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 203.2 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -13133,7 +13133,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 215.9 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -13211,7 +13211,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 203.2 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -15261,7 +15261,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 266.7 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -15339,7 +15339,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 254 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -16570,7 +16570,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 228.6 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -16884,7 +16884,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 266.7 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -17449,7 +17449,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 215.9 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -17783,7 +17783,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 241.3 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -18098,7 +18098,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 266.7 102.87 0)
 			(hide yes)
 			(show_name no)
@@ -18590,7 +18590,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 228.6 148.59 0)
 			(hide yes)
 			(show_name no)
@@ -19318,7 +19318,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 254 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -19473,7 +19473,7 @@
 				)
 			)
 		)
-		(property "Footprint" "kbd:keyswitch_cherrymx_hotswap_1u"
+		(property "Footprint" "kbd:keyswitch_choc12_hotswap_1u"
 			(at 228.6 133.35 0)
 			(hide yes)
 			(show_name no)
