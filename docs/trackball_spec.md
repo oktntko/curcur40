@@ -47,8 +47,8 @@ PixArt 公式データシート（PMW3360DM-T2QU / LM19-LSI Figure 4 SECTION B-B
 CAD ビューア上で 25 mm ボール最下面（`Trackball_25mm`）との規定光学距離（**`2.4000 mm`**）を直接クリック計測できるよう、以下の 4つの検証用アセンブリ STEP モデルには光軸中心のレンズフランジ着座面に独立オブジェクト **`Lens_Optical_Ref_Point`**（`⌀0.70 mm` 円形基準面）を含めています：
 - [`pmw3360-lens-pcb-assembly.step`](../cases/assemblies/pmw3360-lens-pcb-assembly.step) — `(0.0000, 0.0000, +3.4000) mm`
 - [`trackball-cup-with-ball.step`](../cases/assemblies/trackball-cup-with-ball.step) — `(0.0000, 0.0000, +3.4000) mm`
-- [`assembly-full.step`](../cases/assemblies/assembly-full.step) — `(34.4375, -109.5375, -12.6000) mm`
-- [`assembly-full-desk.step`](../cases/assemblies/assembly-full-desk.step) — デスク水平変換後の光軸座面（`Z = +10.4000 mm`）
+- [`assembly-full-choc.step`](../cases/assemblies/assembly-full-choc.step) — Choc V2 フルアセンブリ（机上面基準 `Z = +10.4000 mm`）
+- [`assembly-full-mx.step`](../cases/assemblies/assembly-full-mx.step) — Cherry MX フルアセンブリ（机上面基準 `Z = +10.4000 mm`）
 
 ---
 

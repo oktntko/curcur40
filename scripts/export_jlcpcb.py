@@ -104,7 +104,6 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
         return get_part_info(ref, is_right=False, variant=variant)
     if is_pmw:
         return PMW_PARTS.get(ref)
-    sw_part = VARIANTS[variant]["sw_part"]
     if is_right:
         if ref.startswith("r"):
             base = ref[1:]
@@ -113,7 +112,8 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
             if base.startswith("LED") or base.startswith("EXLED"):
                 return ("YS-SK6812MINI-E", "YS-SK6812MINI-E", "C5149201")
             if base.startswith("SW") or base.startswith("EXSW"):
-                return sw_part
+                # Kailh hotswap sockets (C5333465 / C5184526) are hand-soldered to avoid frequent JLCPCB stockouts
+                return None
             return None
         elif ref in PMW_PARTS:
             return PMW_PARTS[ref]
@@ -125,7 +125,8 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
         if base.startswith("LED") or base.startswith("EXLED"):
             return ("YS-SK6812MINI-E", "YS-SK6812MINI-E", "C5149201")
         if base.startswith("SW") or base.startswith("EXSW"):
-            return sw_part
+            # Kailh hotswap sockets (C5333465 / C5184526) are hand-soldered to avoid frequent JLCPCB stockouts
+            return None
         return None
 
 
@@ -842,6 +843,8 @@ def verify_jlcpcb_preflight(
         if extra_forbidden_refs:
             forbidden_dnp |= set(extra_forbidden_refs)
         assert not (bom_refs & forbidden_dnp), f"[{proj_name}] DNP/THT ref found in BOM/CPL: {bom_refs & forbidden_dnp}"
+        leaked_sockets = {r for r in bom_refs if re.match(r"^r?(?:EX)?SW\d+$", r)}
+        assert not leaked_sockets, f"[{proj_name}] Hotswap sockets must be excluded from PCBA BOM/CPL: {leaked_sockets}"
         if single_side_layer is not None:
             wrong_side = [row[0] for row in cpl_rows if row[6] != single_side_layer]
             assert not wrong_side, (

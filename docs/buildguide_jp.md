@@ -15,12 +15,12 @@
 ## 1-1. 調達の全体像（3ルート）
 
 1. **JLCPCB（基板製造 ＋ PCBA 実装）**:
-   - 左メイン基板・右メイン基板・TBセンサーサブ基板の 3枚を 1枠にまとめた **3-in-1 統合 PCBA パネル（1種）** と **FR-4 トッププレート（左右 2種）** の計 3アイテムを発注します（すべて標準板厚 `1.6 mm`）。
-   - RP2040、Flash、Choc ソケット（全 40個）、RGB LED（全 40個）、USB-C、TRRS、JST SH コネクタまで裏面（`Bottom Side`）に一括自動実装されて届きます。
+   - 左メイン基板・右メイン基板・TBセンサーサブ基板の 3枚を 1枠にまとめた **3-in-1 統合 PCBA パネル（Choc V2 版 `-choc` または Cherry MX 版 `-mx` のいずれか 1種）** と **FR-4 トッププレート（左右 2種・両版共通）** の計 3アイテムを発注します（すべて標準板厚 `1.6 mm`）。
+   - RP2040、Flash、0402/0603 微細受動部品、逆付け RGB LED（全 40個）、USB-C、TRRS、JST SH コネクタまで裏面（`Bottom Side`）に一括自動実装されて届きます（品切れしやすいホットスワップソケット 40個は PCBA データから除外しており、通販調達＋手ハンダします）。
 2. **JLC3DP（3Dプリント造形：3種）**:
-   - 左右ボトムケース（`left-desk.step`, `right-desk.step`）およびトラックボールカップ（`trackball-cup.step`）の 3点を造形します。
+   - 左右ボトムケース（Choc V2 版は `left-choc.step` / `right-choc.step`、Cherry MX 版は `left-mx.step` / `right-mx.step`）およびトラックボールカップ（`trackball-cup.step`・共通）の 3点を造形します。
 3. **市販購入パーツ（通販）**:
-   - キースイッチ 40個・ロープロファイル 1u キーキャップ 40個、25 mm 球、セラミック支持球 3個、`PMW3360`＋`LM19-LSI` レンズ、JST SH 6P ケーブル 1本、真鍮インサート 16個、統一 `M2 × 6.0 mm` ネジ 16本、TRRS ケーブル 1本、USB-C ケーブル 1本、お好みのゴム足／後付けスタンドを揃えます。手ハンダ作業は **`PMW3360`（16ピン）の 1部品のみ** です。
+   - ホットスワップソケット 40個・キースイッチ 40個・1u キーキャップ 40個、25 mm 球、セラミック支持球 3個、`PMW3360`＋`LM19-LSI` レンズ、JST SH 6P ケーブル 1本、真鍮インサート 16個、統一 `M2 × 6.0 mm` ネジ 16本、TRRS ケーブル 1本、USB-C ケーブル 1本、お好みのゴム足／後付けスタンドを揃えます。手ハンダ作業は **ホットスワップソケット（2パッド SMD × 40個）と `PMW3360`（16ピン × 1個）のみ** です。
 
 ---
 
@@ -30,18 +30,19 @@ JLCPCB（[https://jlcpcb.com/](https://jlcpcb.com/)）にて、以下の **★�
 
 | 対象 | 発注種別 | 最小発注数 | ガーバー (ZIP) | BOM (部品表 CSV) | CPL (座標 CSV) |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **★① 3-in-1 統合パネル（推奨）**<br>(`curcur40-panel-3in1`) | **PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1.zip) | [BOM-curcur40-panel-3in1.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1.csv) | [CPL-curcur40-panel-3in1.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1.csv) |
+| **★① 3-in-1 統合パネル（Choc V2 版）**<br>(`curcur40-panel-3in1-choc`) | **PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1-choc.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1-choc.zip) | [BOM-curcur40-panel-3in1-choc.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1-choc.csv) | [CPL-curcur40-panel-3in1-choc.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1-choc.csv) |
+| **（または Cherry MX 版パネル）**<br>(`curcur40-panel-3in1-mx`) | **PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1-mx.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1-mx.zip) | [BOM-curcur40-panel-3in1-mx.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1-mx.csv) | [CPL-curcur40-panel-3in1-mx.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1-mx.csv) |
 | **★② 左トッププレート**<br>(`plate-top-left`) | **PCB のみ**<br>(`1.6 mm`) | 5枚 | [GERBER-plate-top-left.zip](../plates/pcb/jlcpcb/production_files/GERBER-plate-top-left.zip) | 不要 | 不要 |
 | **★③ 右トッププレート**<br>(`plate-top-right`) | **PCB のみ**<br>(`1.6 mm`) | 5枚 | [GERBER-plate-top-right.zip](../plates/pcb/jlcpcb/production_files/GERBER-plate-top-right.zip) | 不要 | 不要 |
 
 ### 実発注画面でのオプション指定と注意点
-1. **★① 3-in-1 統合パネル (`GERBER-curcur40-panel-3in1.zip`)**:
+1. **★① 3-in-1 統合パネル (`GERBER-curcur40-panel-3in1-{choc,mx}.zip`)**:
    - **Base Material / Layers / PCB Thickness**: `FR-4` / `2` / **`1.6mm`**
    - **Different Design / Delivery Format**: **`Different Design: 3`** / **`Single PCB`**
    - **Surface Finish**: 手ハンダ箇所にはんだが乗りやすい **`LeadFree HASL`** または **`HASL(with lead)`** 推奨
    - **PCBA Type / Assembly Side**: **`Standard`** / **`Bottom Side`**（`SK6812MINI-E` と `TYPE-C-31-M-13C` が `Standard Only` 指定のため）
    - **Edge Rails/Fiducials**: **`Added by Customer`**（パネル内に 5.00 mm 外周レール・フィデューシャル・ツール穴組込済）
-   - **意図的に未実装（空パッド）で正常な箇所**: 手ハンダ対象の `pU1`（`PMW3360` 16ピン）、銅箔直結済みの `pJP1`、水晶負荷容量 **`C1 / C2 / rC1 / rC2`**（RP2040 発振余裕確保のため DNP）、および `J4 / rJ4 / pR4 / pC5` は空のままで正常です。
+   - **意図的に未実装（空パッド）で正常な箇所**: 手ハンダ対象の **ホットスワップソケット 40箇所（`SW1..18, EXSW1..3, rSW2..18, rEXSW1..2`）** および `pU1`（`PMW3360` 16ピン）、銅箔直結済みの `pJP1`、水晶負荷容量 **`C1 / C2 / rC1 / rC2`**（RP2040 発振余裕確保のため DNP）、ならびに `J4 / rJ4 / pR4 / pC5` は空のままで正常です。
    - **`Baking Required`（`SK6812MINI-E` 乾燥工程）**: カート追加時の確認ダイアログで **`Confirm`** を押し、審査後に届く追加決済（約 `7.94 USD`）を `Order History` から完了してください。
 2. **★②・③ 左右トッププレート (`GERBER-plate-top-left.zip` / `right.zip`)**:
    - **Layers / Thickness**: `2` / **`1.6mm`**、`PCB Assembly` は **OFF**、`Mark on PCB` は **`Remove Mark`** 推奨。
@@ -54,8 +55,8 @@ JLC3DP（[https://jlc3dp.com/](https://jlc3dp.com/)）にて、以下の STEP �
 
 | 区分 | 対象パーツ | 数量 | アップロードファイル | 推奨 3D Technology / Material / 設定 |
 | :---: | :--- | :---: | :--- | :--- |
-| 必須① | **左手ボトムケース** | **1個** | [left-desk.step](../cases/left-desk.step) | **白無塗装**: `SLS(Nylon)` → **`3301PA Nylon`** (`White` / `Thread: No`)<br>**黒・グレー系**: `MJF(Nylon)` → **`PA12-HP Nylon`** (`Black` or `Natural Gray`) |
-| 必須② | **右手ボトムケース** | **1個** | [right-desk.step](../cases/right-desk.step) | 同上（インサート熱圧入のため熱可塑性ナイロン必須・**SLAレジン不可**） |
+| 必須① | **左手ボトムケース** | **1個** | Choc版: [left-choc.step](../cases/left-choc.step)<br>MX版: [left-mx.step](../cases/left-mx.step) | **白無塗装**: `SLS(Nylon)` → **`3301PA Nylon`** (`White` / `Thread: No`)<br>**黒・グレー系**: `MJF(Nylon)` → **`PA12-HP Nylon`** (`Black` or `Natural Gray`) |
+| 必須② | **右手ボトムケース** | **1個** | Choc版: [right-choc.step](../cases/right-choc.step)<br>MX版: [right-mx.step](../cases/right-mx.step) | 同上（インサート熱圧入のため熱可塑性ナイロン必須・**SLAレジン不可**） |
 | 必須③ | **25mm トラックボールカップ** | **1個** | [trackball-cup.step](../cases/trackball-cup.step) | **靭性重視**: `MJF(Nylon)` (`PA12-HP`) または `SLS(Nylon)` (`3301PA`)<br>**滑らかさ・低価格**: `SLA(Resin)` → `Imagine Black` (**`Surface Finish: No`** 必須) |
 
 > `trackball-cup.step` の爪先端面取りや支持球リップで自動チェッカーの `< 0.8mm` 警告が出る場合がありますが、構造壁厚はすべて基準以上確保されているためリスク承諾（`Accept` / `Proceed`）で進めて問題ありません。
@@ -68,8 +69,9 @@ JLC3DP（[https://jlc3dp.com/](https://jlc3dp.com/)）にて、以下の STEP �
 | :--- | :---: | :--- | :--- |
 | **真鍮ヒートセットインサート**<br>(`M2 × L3.0 × OD3.0mm` 推奨 / `OD3.2mm` 可) | **16個** | 左ケース 6 ＋ 右ケース 10（`R1..R6` 6 ＋ `TB1..TB4` 4）。下穴 `⌀2.85 mm` 適合（⚠️ `OD 3.5 mm` はボス割れの原因となるため不可）。 | Amazon / AliExpress / モノタロウ |
 | **統一 `M2 × 6.0 mm` 精密なべ小ねじ**<br>（頭径 `⌀3.5 mm` 推奨） | **16本** | 全 16箇所すべて同一サイズ。JIS M2 なべ小ねじ（頭径 `⌀3.5 mm`、最大 `≤ ⌀3.8 mm`）。 | モノタロウ / Amazon / 秋月電子 / 遊舎工房 |
-| **Kailh Choc V2 キースイッチ (`CPG1353`)** | **40個** | 左 21個 ＋ 右 19個。 | 遊舎工房 / Talp Keyboard / AliExpress |
-| **Choc V2 対応 ロープロファイル 1u キーキャップ** | **40個** | MX 十字ステム対応のロープロファイル 1u キャップ（外寸 `18.5 × 18.5 mm` 以下）。 | 遊舎工房 / Booth / AliExpress |
+| **Kailh ホットスワップソケット** | **40個** | **Choc V2 版**: Kailh Choc V1/V2 用 **`CPG135001S30`**<br>**Cherry MX 版**: Kailh MX 用 **`CPG151101S11`**<br>（左 21個 ＋ 右 19個、基板裏面へ手ハンダ） | 遊舎工房 / Talp Keyboard / AliExpress |
+| **キースイッチ** | **40個** | **Choc V2 版**: Kailh Choc V2（`CPG1353`）<br>**Cherry MX 版**: Cherry MX 互換スイッチ（3ピン / 5ピン両対応） | 遊舎工房 / Talp Keyboard / AliExpress |
+| **1u キーキャップ** | **40個** | MX 十字ステム対応の 1u キャップ（Choc V2 版はロープロファイル 1u、外寸 `18.5 × 18.5 mm` 以下）。 | 遊舎工房 / Booth / AliExpress |
 | **25mm 交換用トラックボール球** | **1個** | エレコム **`M-B25SV`**（シルバー艶あり、実機検証済）または Perixx **`PERIPRO-303`**（25 mm 各色）。 | [エレコム公式 `M-B25SV`](https://www.elecom.co.jp/products/M-B25SV.html) / Amazon |
 | **`⌀2.0 mm` セラミック支持球** | **3個** | `ZrO2` または `Si3N4` G5 等級 `⌀2.00 mm` 精密球。カップ内壁 3箇所へスナップ圧入。 | Amazon / モノタロウ / AliExpress |
 | **光学センサー ＋ 純正レンズセット** | **1組** | PixArt **`PMW3360DM-T2QU`** ＋ **`LM19-LSI`** レンズ（[PixArt 製品ページ](https://www.pixart.com/products-detail/10/PMW3360DM-T2QU)）。 | AliExpress / 遊舎工房 / Booth |
@@ -107,17 +109,18 @@ kb=curcur40 kr=rev1 km=vial make vial-qmk-compile
 
 はんだごてを **`220 〜 250 °C`** に設定し、`⌀2.85 mm` 下穴（左ケース `L1`〜`L6` 6箇所、右ケース `R1`〜`R6` 6箇所 ＋ `TB1`〜`TB4` 4箇所＝計 16箇所）へ真鍮インサートをボス天面とツライチに熱圧入します。
 
-## 2-4. Phase 3: 手ハンダ（`PMW3360` 1箇所）＆ トラックボールカップ準備
+## 2-4. Phase 3: 手ハンダ（ホットスワップソケット 40個 ＆ `PMW3360` 1個）＋ カップ準備
 
 ![センサーサブ基板のPMW3360実装手順](./assets/pmw3360_board_assembly.svg)
 
-1. センサーサブ基板の**裏面（`B.Cu`）**から `PMW3360DM-T2QU`（`U1`）を差し込み（1番ピン＝四角ランド）、**表面（`F.Cu`）**で 16ピンをはんだ付けした後、レンズと干渉しないようピン先端を短く切り揃えます。
-2. センサー窓の保護テープを剥がし、**表面（`F.Cu`）**から `LM19-LSI` レンズの 4本の脚を角穴へ通して奥まで差し込みます。**裏面の `PMW3360` 下面から長く突き出る 2本の丸位置決めピン先端は、フラッシュニッパーで約 `2.0 mm`（`PMW3360` 底面付近まで）カット**します（ケース高 `23.0 mm` 化のため）。
-3. `trackball-cup` 内壁 3箇所のディンプル（入口 `⌀1.95 mm`）へ、`⌀2.0 mm` セラミック球を 1個ずつ「パチン」と圧入します。
+1. 左右メイン基板の**裏面（`B.Cu`）**のシルク枠に合わせ、ホットスワップソケット計 40個（左 21個・右 19個）の樹脂ボスを穴へ嵌めて両端パッドをはんだ付けします（中央のスイッチステム穴を塞がない向きを確認）。
+2. センサーサブ基板の**裏面（`B.Cu`）**から `PMW3360DM-T2QU`（`U1`）を差し込み（1番ピン＝四角ランド）、**表面（`F.Cu`）**で 16ピンをはんだ付けした後、レンズと干渉しないようピン先端を短く切り揃えます。
+3. センサー窓の保護テープを剥がし、**表面（`F.Cu`）**から `LM19-LSI` レンズの 4本の脚を角穴へ通して奥まで差し込みます。**裏面の `PMW3360` 下面から長く突き出る 2本の丸位置決めピン先端は、フラッシュニッパーで約 `2.0 mm`（`PMW3360` 底面付近まで）カット**します（ケース高 `23.0 mm` 化のため）。
+4. `trackball-cup` 内壁 3箇所のディンプル（入口 `⌀1.95 mm`）へ、`⌀2.0 mm` セラミック球を 1個ずつ「パチン」と圧入します。
 
 ## 2-5. Phase 4: ケースへの統合締結（`M2 × 6.0 mm` ネジ統一）
 
-1. **トッププレートとキースイッチの装着**: 左右トッププレートとメイン基板を合わせ、40個の Kailh Choc V2 スイッチ（左21・右19）を差し込みます。
+1. **トッププレートとキースイッチの装着**: 左右トッププレートとメイン基板を合わせ、40個のキースイッチ（Choc V2 または Cherry MX：左21・右19）を差し込みます。
 2. **右手トラックボール部の固定（`TB1`〜`TB4`）**: 先に TBセンサー基板の `J1` へ `100 mm` JST SH 6P 同方向ケーブルの片端を挿してから、センサー基板と `trackball-cup` を右ケース下段ボス（`Z = -17.60 mm`）に載せ、上から **`M2 × 6.0 mm` ネジ 4本** で共締めします。
 3. **メイン基板＋プレートの着地とキー谷間 12箇所の固定（`L1`〜`L6`, `R1`〜`R6`）**:
    - 右手では JST SH ケーブルの反対端を右メイン基板裏面の `rJ3`（南向き開口）へ挿します。

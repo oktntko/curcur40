@@ -12,7 +12,7 @@
 
 ### 1.1 プロジェクト構成（全3基板 ＋ 3-in-1 パネル：すべて板厚 `1.60 mm` FR-4 裏面 PCBA）
 
-左右メイン基板および 3-in-1 パネルはファイル名サフィックス **`-choc`**（Kailh Choc V2 用、`C5333465`）と **`-mx`**（Cherry MX 用、`C5184526`）でフラットに分離し、センサーサブ基板（`curcur40-pmw3360`）は両バリアント完全共通です。[`export_jlcpcb.py`](../scripts/export_jlcpcb.py)（`--variant choc|mx|all`）により、各バリアントの 3-in-1 パネル `curcur40-panel-3in1-{choc,mx}.kicad_pcb` が自動生成されます。
+左右メイン基板および 3-in-1 パネルはファイル名サフィックス **`-choc`**（Kailh Choc V2 用ソケット `CPG135001S30`）と **`-mx`**（Cherry MX 用ソケット `CPG151101S11`）でフラットに分離し、センサーサブ基板（`curcur40-pmw3360`）は両バリアント完全共通です。ホットスワップソケット（計 40個）は JLCPCB での在庫切れを回避するため手ハンダ対象（PCBA の BOM / CPL から除外）とし、[`export_jlcpcb.py`](../scripts/export_jlcpcb.py)（`--variant choc|mx|all`）により各バリアントの 3-in-1 パネル `curcur40-panel-3in1-{choc,mx}.kicad_pcb` および製造データが自動生成されます。
 
 | 区分 | 左手メイン (`pcbs/left/`) | 右手メイン (`pcbs/right/`) | TBセンサー (`pcbs/pmw3360/` 共通) |
 | :--- | :--- | :--- | :--- |
@@ -32,7 +32,7 @@
   3. [`YS-SK6812MINI-E.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/YS-SK6812MINI-E.kicad_mod): 逆付け RGB LED。
   4. [`TS-1088R-02026.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/TS-1088R-02026.kicad_mod): SMD タクトスイッチ（BOOT / RESET）。
   5. [`USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/USB_C_Receptacle_TYPE-C-31-M-13C.kicad_mod): ミッドマウント USB-C 16ピン。
-  6. [`PJ-398A-5A_PJ-399B-6A.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PJ-398A-5A_PJ-399B-6A.kicad_mod): ミッドマウント 3.5 mm ジャック（`PJ-398A-5A` / `C128994`）。
+  6. [`Jack_PJ-398A-5A_PJ-399B-6A.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/Jack_PJ-398A-5A_PJ-399B-6A.kicad_mod): ミッドマウント 3.5 mm ジャック（`PJ-399B-6A` / `C128994`）。
   7. [`PMW3360DM-T2QU_16Pin.kicad_mod`](../pcbs/common/kbd/kicad-footprints/kbd.pretty/PMW3360DM-T2QU_16Pin.kicad_mod): 光学センサー 16ピン DIP（角穴 `16.90 × 8.70 mm`・非対称ガイドポスト穴付き）。
 
 ---
@@ -50,14 +50,14 @@
 | **PCB座標範囲 (`Y`)** | `-24.3125 〜 +67.5000 mm` | `-24.3125 〜 +67.5000 mm` | `+33.5375 〜 +62.7375 mm` | `0.00 〜 210.02 mm` |
 | **内部切り欠き窓** | なし | トラックボール U字逃げ<br>（`x ∈ [4.76, 34.41], y ≥ 38.0`） | 光学角穴<br>（`8.70 × 16.90 mm`） | USB-C 前方ルーター逃げ溝×2 |
 | **M2 ネジ固定穴** | 6箇所 (`L1`〜`L6`: `⌀2.40 mm`) | 6箇所 (`R1`〜`R6`: `⌀2.40 mm`) | 4箇所 (`TB1`〜`TB4`: `⌀2.40 mm`) | 計 16箇所（座標は [`case_spec.md`](./case_spec.md) 参照） |
-| **PCBA 実装点数** | **78 点** / 20 BOM種 | **75 点** / 21 BOM種 | **9 点** / 7 BOM種 | **162 点** / 27 BOM種 |
+| **PCBA 実装点数** | **57 点** / 19 BOM種 | **56 点** / 20 BOM種 | **9 点** / 7 BOM種 | **122 点** / 26 BOM種 |
 
 > ※ `SK6812MINI-E`（`C5149201`, MSL ベーキング対象）および `TYPE-C-31-M-13C`（`C2848620`）が JLCPCB で `Standard Only` 指定のため、PCBA 発注時は `Standard PCBA`（`Different Design: 3` / `Edge Rails: Added by Customer`）を使用します。
 
 ### 2.2 配線・ビア・SI（シグナルインテグリティ）・キープアウトルール
 - **最小クリアランス / 配線幅 / ビア**:
-  - 左メイン基板: クリアランス `0.16 mm`、最小配線幅 `0.16 mm`（電源 `≥ 0.40 mm` 幹線）、標準ビア `0.50 / 0.30 mm`（Via-in-Pad ゼロ）。
-  - 右メイン基板: クリアランス `0.16 mm`、最小配線幅 `0.15 mm`（電源 `≥ 0.40 mm` 幹線）、標準ビア `0.45 / 0.30 mm`（JLCPCB 2層追加料金なし標準ルール、`0.075 mm` アニュラーリング、Via-in-Pad ゼロ）。
+  - 左メイン基板: クリアランス `0.16 mm`、最小配線幅 `0.16 mm`（電源 `0.16 〜 0.20 mm`、`1 oz` 銅箔許容電流 `~550 mA` に対し実最大電流 `~75 mA`・電圧降下 `≤ 50 mV`）、標準ビア `0.50 / 0.30 mm`（`-mx` は `0.45 / 0.30 mm`、Via-in-Pad ゼロ）。
+  - 右メイン基板: クリアランス `0.16 mm`、最小配線幅 `0.15 mm`（電源 `0.15 〜 0.20 mm`）、標準ビア `0.45 / 0.30 mm`（JLCPCB 2層追加料金なし標準ルール、`0.075 mm` アニュラーリング、Via-in-Pad ゼロ）。
 - **厳格 SI 全項目 PASS（`0` Waivers）**:
   - 左右メイン基板ともに、PC 側ホスト USB-C（`J1 / rJ1` at `X = ∓12.2875, Y = -23.0575`）直近に `RP2040`・`USBLC6-2SC6`・`W25Q128JVSIQ`・`12 MHz` 水晶を近接配置し、**USB 2.0 `D+/D-`（`≤ 60 mm`・スキュー `≤ 3.0 mm`）、`12 MHz` 水晶（`≤ 15 mm`・ビア 0・高速線交差なし）、`QSPI`（`≤ 30 mm`・直下連続 GND）、`SPI1`（`≤ 45 mm`・ビア `≤ 2`）、全 IC パスコン距離（`≤ 5.0 mm`）をすべて緩和なしで合格**しています。これにより **`v3` では左手マスター・右手マスターどちらでも安定動作**します。
 - **USB-C / TRRS 切り欠き内角逃げ**: ホスト USB-C 切り欠き内角には `R = 0.90 mm` ドッグボーン逃げを設定。
@@ -142,7 +142,7 @@
 | **TRRS (3.5mm)** | `J2` | `rJ2` | `PJ-399B-6A` | `C128994` | `kbd:AudioJack4_PJ-399B-6A_MidMount` | 1 | 1 |
 | **タクトSW** | `SMDSW1, 2` | `rSMDSW1, 2` | `TS-1088R-02026` | `C455280` | `kbd:TS-1088R-02026` | 2 | 2 |
 | **逆付け RGB LED** | `LED1..18, EXLED1..3` | `rLED2..18, rEXLED1, 2` | `YS-SK6812MINI-E` | `C5149201` (Standard/Bake) | `kbd:YS-SK6812MINI-E` | 21 | 19 |
-| **Choc ソケット** | `SW1..18, EXSW1..3` | `rSW2..18, rEXSW1, 2` | `CPG135001S30` | `C5333465` | `kbd:choc12_hotswap` | 21 | 19 |
+| **手ハンダ ソケット** | `SW1..18, EXSW1..3` | `rSW2..18, rEXSW1, 2` | Choc: `CPG135001S30` / MX: `CPG151101S11` | PCBA 除外（在庫切れ回避・手ハンダ） | `kbd:keyswitch_{choc12,cherrymx}_hotswap_1u` | 21 | 19 |
 | **MLCC (0402)** | `C3`〜`C17` (`C1, C2` DNP) | `rC3`〜`rC17` (`rC1, rC2` DNP) | `100nF` / `1uF` / `10uF` | `C1525` / `C52923` / `C15525` | `0402` (Basic/Ext) | 15 | 15 |
 | **抵抗 (0402)** | `R1`〜`R9` | `rR1`〜`rR9` | `27` / `1k` / `5.1k` / `5.6k` / `10k` | `C2909343` / `C11702` / `C25905` / `C25908` / `C25744` | `0402` | 9 | 9 |
 | **JST SH 6P** | ― | `rJ3` / `pJ1` (`J1`) | `SM06B-SRSS-TB(LF)(SN)` | `C160405` | `JST_SH_1x06_Horiz` | 0 | 1 + 1 |
