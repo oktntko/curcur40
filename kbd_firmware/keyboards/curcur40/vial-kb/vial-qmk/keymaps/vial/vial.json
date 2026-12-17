@@ -39,6 +39,11 @@
             "name": "Auto Mouse -100ms",
             "title": "Decrease Auto-Mouse Layer Timeout by -100ms (150..2500ms, saved to EEPROM)",
             "shortName": "AML_DEC"
+        },
+        {
+            "name": "Layer 5 + Scroll Hold",
+            "title": "Hold for Layer 5 + 2D Trackball Inertia High-Speed Drag-Scroll (release restores layer & brakes)",
+            "shortName": "LT5_SCRL_MO"
         }
     ],
     "layouts": {

@@ -175,18 +175,20 @@ void pointing_device_driver_set_cpi(uint16_t cpi) {
 #define CURCUR40_EECONFIG_PREFIX_MASK 0xFFFF0000UL
 #define CURCUR40_EECONFIG_PREFIX_VAL  0x43520000UL
 #define CURCUR40_EECONFIG_MAGIC_MASK  0xFFFFF000UL
-#define CURCUR40_EECONFIG_MAGIC_VAL   0x43523000UL
+#define CURCUR40_EECONFIG_MAGIC_VAL   0x43524000UL
 #define CURCUR40_EECONFIG_AML_EN_BIT  (1UL << 11)
 #define CURCUR40_EECONFIG_AML_T_MASK  0x000007FFUL
 #define CURCUR40_AML_MIN_MS           150U
 #define CURCUR40_AML_MAX_MS           2500U
 #define CURCUR40_AML_STEP_MS          100U
 
-static bool     scroll_mo_held       = false;
-static bool     td_scroll_mo_held    = false;
-static bool     scroll_tg_active     = false;
-static bool     scroll_sl_held       = false;
-static bool     td_scroll_sl_held    = false;
+static bool     scroll_mo_held        = false;
+static bool     td_scroll_mo_held     = false;
+static bool     lt5_scroll_mo_held    = false;
+static bool     td_lt5_scroll_mo_held = false;
+static bool     scroll_tg_active      = false;
+static bool     scroll_sl_held        = false;
+static bool     td_scroll_sl_held     = false;
 static bool     prev_scroll_active   = false;
 static bool     motion_seen          = false;
 static bool     is_coasting          = false;
@@ -246,8 +248,12 @@ static void curcur40_reset_scroll_state(void) {
     motion_seen    = false;
 }
 
+static inline bool curcur40_is_lt5_scroll_active(void) {
+    return lt5_scroll_mo_held || td_lt5_scroll_mo_held;
+}
+
 static inline bool curcur40_is_inertia_mode(void) {
-    return scroll_mo_held || td_scroll_mo_held || scroll_tg_active;
+    return scroll_mo_held || td_scroll_mo_held || lt5_scroll_mo_held || td_lt5_scroll_mo_held || scroll_tg_active;
 }
 
 static inline bool curcur40_is_prec_mode(void) {
@@ -259,7 +265,19 @@ static inline bool curcur40_is_scroll_active(void) {
 }
 
 static inline bool curcur40_is_scroll_hold_keycode(uint16_t kc) {
-    return kc == SCRL_MO || kc == SCRL_SL;
+    return kc == SCRL_MO || kc == SCRL_SL || kc == LT5_SCRL_MO;
+}
+
+static void curcur40_sync_lt5_layer(void) {
+    if (curcur40_is_lt5_scroll_active()) {
+        if (!layer_state_is(CURCUR40_SCROLL_LAYER)) {
+            layer_on(CURCUR40_SCROLL_LAYER);
+        }
+    } else {
+        if (layer_state_is(CURCUR40_SCROLL_LAYER)) {
+            layer_off(CURCUR40_SCROLL_LAYER);
+        }
+    }
 }
 
 #ifdef POINTING_DEVICE_AUTO_MOUSE_ENABLE
@@ -376,6 +394,13 @@ static void curcur40_apply_td_hold(uint16_t hold_kc, bool pressed) {
                 curcur40_reset_scroll_state();
             }
             break;
+        case LT5_SCRL_MO:
+            td_lt5_scroll_mo_held = pressed;
+            curcur40_sync_lt5_layer();
+            if (!curcur40_is_scroll_active()) {
+                curcur40_reset_scroll_state();
+            }
+            break;
         case SCRL_SL:
             td_scroll_sl_held = pressed;
             curcur40_stop_coasting();
@@ -450,6 +475,7 @@ bool is_mouse_record_kb(uint16_t keycode, keyrecord_t *record) {
         case SCRL_MO:
         case SCRL_TG:
         case SCRL_SL:
+        case LT5_SCRL_MO:
         case AML_TOG:
         case AML_INC:
         case AML_DEC:
@@ -524,6 +550,14 @@ bool process_record_kb(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case SCRL_MO:
             scroll_mo_held = record->event.pressed;
+            if (!curcur40_is_scroll_active()) {
+                curcur40_reset_scroll_state();
+            }
+            return false;
+
+        case LT5_SCRL_MO:
+            lt5_scroll_mo_held = record->event.pressed;
+            curcur40_sync_lt5_layer();
             if (!curcur40_is_scroll_active()) {
                 curcur40_reset_scroll_state();
             }
@@ -730,7 +764,7 @@ report_mouse_t pointing_device_task_kb(report_mouse_t mouse_report) {
     /* Immediately resolve pending Scroll Tap-Dance into HOLD on first physical ball count (0 ms lag) */
     if (s_td_scroll.active && !s_td_scroll.held_resolved) {
         const bool ball_moved = (mouse_report.x != 0 || mouse_report.y != 0) &&
-                                (s_td_scroll.on_hold == SCRL_MO || s_td_scroll.on_hold == SCRL_SL);
+                                curcur40_is_scroll_hold_keycode(s_td_scroll.on_hold);
         if (ball_moved || timer_elapsed(s_td_scroll.press_ms) >= s_td_scroll.term_ms) {
             s_td_scroll.held_resolved = true;
             curcur40_apply_td_hold(s_td_scroll.on_hold, true);

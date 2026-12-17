@@ -6,8 +6,8 @@
 #include QMK_KEYBOARD_H
 
 /*
- * curcur40 Custom Keycodes (mapped to QK_KB_0..6 = 0x7E00..0x7E06 for full
- * compatibility across QMK, VIA USER00..06, and Vial customKeycodes).
+ * curcur40 Custom Keycodes (mapped to QK_KB_0..7 = 0x7E00..0x7E07 for full
+ * compatibility across QMK, VIA USER00..07, and Vial customKeycodes).
  * Note: QK_KB_3 is kept reserved so AML_TOG..AML_DEC retain their existing
  * keycode indices (QK_KB_4..6) across v2 -> v3 keymap upgrades.
  */
@@ -19,7 +19,12 @@ enum curcur40_keycodes {
     AML_TOG         = QK_KB_4, // Toggle: enable/disable Auto-Mouse Layer (Layer 4), persisted in EEPROM
     AML_INC         = QK_KB_5, // Adjust: increase Auto-Mouse Layer timeout by +100 ms (up to 2500 ms), persisted
     AML_DEC         = QK_KB_6, // Adjust: decrease Auto-Mouse Layer timeout by -100 ms (down to 150 ms), persisted
+    LT5_SCRL_MO     = QK_KB_7, // Hold: activate Layer 5 + 2D trackball inertia high-speed drag-scroll (release restores layer & brakes)
 };
+
+#ifndef CURCUR40_SCROLL_LAYER
+#    define CURCUR40_SCROLL_LAYER 5
+#endif
 
 /* Optional keymap hook called after via_init() whenever EEPROM presets need seeding */
 void curcur40_apply_vial_presets(bool reset_keymap);
