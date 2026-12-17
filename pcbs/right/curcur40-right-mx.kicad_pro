@@ -518,7 +518,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "curcur40-right.kicad_pro",
+    "filename": "curcur40-right-mx.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -703,8 +703,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "curcur40-right.kicad_sch",
-        "name": "curcur40-right",
+        "filename": "curcur40-right-mx.kicad_sch",
+        "name": "curcur40-right-mx",
         "uuid": "04ecfb8d-8dc8-41d9-b176-68a9b73f1e5e"
       }
     ],
