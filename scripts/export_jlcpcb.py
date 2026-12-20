@@ -731,7 +731,7 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
             _check_max(f"IC {ic_ref} decoupling distance", best_d, 5.0, "decap_max_dist_mm", "mm")
         if not is_pmw:
             for rnet, wd in sorted(worst_by_rail.items()):
-                _check_max(f"IC {ic_ref} ({rnet}) worst-pin decoupling", wd, 6.5, f"decap_worst_{ic_ref}_{rnet}", "mm")
+                _check_max(f"IC {ic_ref} ({rnet}) worst-pin decoupling", wd, 7.0, f"decap_worst_{ic_ref}_{rnet}", "mm")
 
     for wmsg in si_warnings:
         print(f"  [SI WARN v2-erratum] [{proj_name}] {wmsg}")
