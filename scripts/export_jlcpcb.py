@@ -132,6 +132,12 @@ def get_part_info(ref, is_right=False, is_pmw=False, is_panel=False, custom_map=
 
 def export_gerber_zip(pcb_path, zip_path):
     os.makedirs(os.path.dirname(zip_path), exist_ok=True)
+    cu_cnt = pcbnew.LoadBoard(str(pcb_path)).GetCopperLayerCount()
+    layers_arg = (
+        "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+        if cu_cnt == 4
+        else "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+    )
     with tempfile.TemporaryDirectory() as tmp_dir:
         subprocess.run(
             [
@@ -140,7 +146,7 @@ def export_gerber_zip(pcb_path, zip_path):
                 "export",
                 "gerbers",
                 "--layers",
-                "F.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts",
+                layers_arg,
                 "--use-drill-file-origin",
                 "-o",
                 tmp_dir,
@@ -292,6 +298,9 @@ def verify_screw_hole_copper_keepouts(board, proj_name: str, is_pmw: bool = Fals
             pcbnew.F_Cu: 1.98 if is_pmw_hole else 2.28,
             pcbnew.B_Cu: 1.98,
         }
+        if board.GetCopperLayerCount() == 4:
+            req_radii[pcbnew.In1_Cu] = 1.98
+            req_radii[pcbnew.In2_Cu] = 1.98
         for lid, min_r in req_radii.items():
             lname = board.GetLayerName(lid)
             matched_keepout = False
@@ -520,13 +529,17 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
 
     segs_by_net = {}
     len_by_net = {}
+    in2_sig_len = 0.0
     vias_by_net = {}
     for t in board.GetTracks():
         nn = t.GetNetname()
         if t.Type() == pcbnew.PCB_VIA_T:
             vias_by_net[nn] = vias_by_net.get(nn, 0) + 1
         else:
-            len_by_net[nn] = len_by_net.get(nn, 0.0) + pcbnew.ToMM(t.GetLength())
+            seg_l = pcbnew.ToMM(t.GetLength())
+            len_by_net[nn] = len_by_net.get(nn, 0.0) + seg_l
+            if t.GetLayer() == pcbnew.In2_Cu and nn not in ("GND", "GNDR"):
+                in2_sig_len += seg_l
             segs_by_net.setdefault(nn, []).append(
                 (
                     pcbnew.ToMM(t.GetStart().x),
@@ -534,6 +547,7 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
                     pcbnew.ToMM(t.GetEnd().x),
                     pcbnew.ToMM(t.GetEnd().y),
                     pcbnew.ToMM(t.GetWidth()),
+                    t.GetLayer(),
                 )
             )
 
@@ -563,11 +577,19 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
 
     if not is_pmw:
         pfx = "r" if f"rU1" in fps else ""
+        gnd_net = "GNDR" if pfx == "r" else "GND"
 
-        # 1. Filled GND/GNDR copper reference plane check
+        # 1. 4-layer stackup + unbroken In2.Cu GND reference plane (0.21 mm below B.Cu components!) + stitching vias
+        if board.GetCopperLayerCount() != 4:
+            si_errors.append(f"Expected 4-layer copper stackup (F.Cu / In1.Cu Power / In2.Cu GND / B.Cu), got {board.GetCopperLayerCount()} layers")
         cu_zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
         if not cu_zones or not all(z.IsFilled() for z in cu_zones):
             si_errors.append("Missing or unfilled GND/GNDR copper reference plane zone")
+        in2_gnd_zones = [z for z in cu_zones if z.GetLayer() == pcbnew.In2_Cu and z.GetNetname() == gnd_net and z.IsFilled()]
+        if not in2_gnd_zones:
+            si_errors.append(f"Missing filled {gnd_net} reference plane zone on In2.Cu")
+        _check_max("In2.Cu non-GND signal trace length (must keep GND plane unbroken)", in2_sig_len, 0.0, "in2_sig_max_mm", "mm")
+        _check_min(f"{gnd_net} stitching via count", float(vias_by_net.get(gnd_net, 0)), 50.0, "gnd_min_vias", "vias")
 
         # 2. USB 2.0 Full-Speed (12 Mbps) Host differential pair
         dp_mcu = f"Net-({pfx}U1-USB_DP)"
@@ -580,7 +602,7 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
         _check_max("USB Host |D+ - D-| skew", abs(l_dp - l_dm), 5.5, "usb_max_skew_mm", "mm")
         _check_max("USB Host max vias/line", float(max(v_dp, v_dm)), 2.0, "usb_max_vias", "vias")
 
-        # 3. 12 MHz XOSC (XIN / XOUT) length, vias, high-speed separation & DNP load caps
+        # 3. 12 MHz XOSC (XIN / XOUT) length, vias, high-speed signal separation & DNP load caps
         xin_net = f"Net-({pfx}U1-XIN)"
         xout_net = f"Net-({pfx}U1-XOUT)"
         l_xin = len_by_net.get(xin_net, 0.0)
@@ -593,9 +615,9 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
         min_hs_clr = float("inf")
         nearest_hs = ""
         for nn, slist in segs_by_net.items():
-            if nn.startswith("/QSPI") or nn in ("/D+", "/D-", dp_mcu, dm_mcu, "/SCLK", "/MOSI", "/MISO"):
-                for ax, ay, bx, by, w1 in xosc_segs:
-                    for cx, cy, dx, dy, w2 in slist:
+            if nn.startswith("/QSPI") or nn in ("/D+", "/D-", dp_mcu, dm_mcu, "/SCLK", "/MOSI", "/MISO", "/NCS"):
+                for ax, ay, bx, by, w1, _ in xosc_segs:
+                    for cx, cy, dx, dy, w2, _ in slist:
                         clr = max(0.0, _seg_seg_dist_2d(ax, ay, bx, by, cx, cy, dx, dy) - 0.5 * (w1 + w2))
                         if clr < min_hs_clr:
                             min_hs_clr = clr
@@ -630,6 +652,14 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
                 _check_max(f"SPI1 {spi_net} length", len_by_net.get(spi_net, 0.0), 45.0, "spi_max_len_mm", "mm")
                 _check_max(f"SPI1 {spi_net} vias", float(vias_by_net.get(spi_net, 0)), 2.0, "spi_max_vias", "vias")
 
+        # 5b. Power trunk width checks (widened safely up to 0.40 mm on 4-layer stackup)
+        pwr_nets = (f"VBUS{'R' if pfx == 'r' else ''}", f"+5V{'R' if pfx == 'r' else ''}", f"Net-({pfx}D1-K)")
+        for pn in pwr_nets:
+            if pn not in segs_by_net:
+                continue
+            max_w = max((w for _, _, _, _, w, _ in segs_by_net[pn]), default=0.0)
+            _check_min(f"Power {pn} max trunk width", max_w, 0.35, f"pwr_{pn}_max_w_mm", "mm")
+
     # 6. IC local decoupling capacitor proximity check
     cap_fps = [
         fp
@@ -646,17 +676,28 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
             p
             for p in ic_fp.Pads()
             if any(k in p.GetNetname() for k in ("+3V3", "+1V1", "VBUS", "+5V", "VDD", "1.8V"))
+            and p.GetNetname() != "/USB_VBUS_PIN"
         ]
-        best_d = float("inf")
+        # Group pads by (pin_number, net) so multi-pad pins like SOT-223 U2.2 (leg + tab) take their closest pad!
+        pads_by_pin = {}
         for p in pwr_pads:
-            px, py = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
-            pnet = p.GetNetname()
-            for cf in cap_fps:
-                for cp in cf.Pads():
-                    if cp.GetNetname() == pnet:
-                        d = math.hypot(px - pcbnew.ToMM(cp.GetPosition().x), py - pcbnew.ToMM(cp.GetPosition().y))
-                        if d < best_d:
-                            best_d = d
+            pads_by_pin.setdefault((p.GetNumber(), p.GetNetname()), []).append(p)
+        worst_by_rail = {}
+        best_d = float("inf")
+        for (pnum, pnet), plist in pads_by_pin.items():
+            pin_best = float("inf")
+            for p in plist:
+                px, py = pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y)
+                for cf in cap_fps:
+                    for cp in cf.Pads():
+                        if cp.GetNetname() == pnet:
+                            d = math.hypot(px - pcbnew.ToMM(cp.GetPosition().x), py - pcbnew.ToMM(cp.GetPosition().y))
+                            if d < pin_best:
+                                pin_best = d
+                            if d < best_d:
+                                best_d = d
+            if pin_best != float("inf"):
+                worst_by_rail[pnet] = max(worst_by_rail.get(pnet, 0.0), pin_best)
         if best_d != float("inf"):
             _check_max(f"IC {ic_ref} decoupling distance", best_d, 5.0, "decap_max_dist_mm", "mm")
 
@@ -822,6 +863,9 @@ def verify_jlcpcb_preflight(
     ]
     for suf in required_suffixes:
         assert any(n.endswith(suf) for n in znames), f"[{proj_name}] Missing {suf} in {zip_path}!"
+    if board.GetCopperLayerCount() == 4:
+        for inner_tok in ("-In1_Cu.", "-In2_Cu."):
+            assert any(inner_tok in n for n in znames), f"[{proj_name}] Missing {inner_tok}* inner layer Gerber in {zip_path}!"
 
     if not is_plate and bom_groups is not None and cpl_rows is not None:
         bom_refs = set()
@@ -1116,7 +1160,8 @@ def _add_panel_npth_hole(
     panel.Add(fp)
 
     if zone_keepout_r_mm > 0.0:
-        for lid in (pcbnew.F_Cu, pcbnew.B_Cu):
+        klayers = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu) if panel.GetCopperLayerCount() == 4 else (pcbnew.F_Cu, pcbnew.B_Cu)
+        for lid in klayers:
             kz = pcbnew.ZONE(panel)
             kz.SetIsRuleArea(True)
             kz.SetLayer(lid)
