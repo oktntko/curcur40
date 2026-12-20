@@ -33,7 +33,7 @@
 
 1. **フラット命名によるバリアント分離（`choc` / `mx`）と共通資産マップ**:
    - フォルダ階層を増やさず、ファイル名サフィックス（`-choc` / `-mx`）で Kailh Choc V2 版と Cherry MX 版をフラットに分離する。エージェントは作業開始前に以下のマップで参照対象を絞り込み、無関係なバリアントのファイルを読まないこと：
-     - **完全共通（複製禁止）**: `pcbs/common/kbd/`, `pcbs/pmw3360/`, `plates/`, `cases/trackball-cup.step`, `cases/assemblies/{pmw3360-lens-pcb-assembly,trackball-cup-with-ball}.step`, `firmware/`, `scripts/`
+     - **完全共通（複製禁止）**: `pcbs/common/kbd/`, `pcbs/pmw3360/`, `plates/`, `cases/trackball-cup.step`, `cases/assemblies/{pmw3360-lens-pcb-assembly,trackball-cup-with-ball}.step`, `kbd_firmware/`, `scripts/`
      - **バリアント固有（`<v>` = `choc` または `mx`）**: `pcbs/{left,right,panel}/curcur40-*-<v>.*`（および配下 `jlcpcb/production_files/*-<v>.*`）, `cases/{left,right}-<v>.step`, `cases/assemblies/assembly-full-<v>.step`
 2. **エージェントのリードコスト削減・スコープ限定ルール**:
    - 片方のバリアントのみを対象とする作業では、対象サフィックス（`-choc` または `-mx`）のファイルのみ読み書きし、スクリプトも `--variant choc` / `--variant mx` を指定して実行すること（共通部分の変更時のみ `--variant all`）。

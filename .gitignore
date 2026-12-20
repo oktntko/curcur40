@@ -34,6 +34,7 @@ gerber/
 
 # Backup files (exported from Pcbnew)
 *-backups/
+.history/
 
 # Order files
 order/
