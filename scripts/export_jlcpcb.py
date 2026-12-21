@@ -579,16 +579,22 @@ def verify_pcb_routing_and_si(board, proj_name: str, is_pmw: bool = False):
         pfx = "r" if f"rU1" in fps else ""
         gnd_net = "GNDR" if pfx == "r" else "GND"
 
-        # 1. 4-layer stackup + unbroken In2.Cu GND reference plane (0.21 mm below B.Cu components!) + stitching vias
-        if board.GetCopperLayerCount() != 4:
-            si_errors.append(f"Expected 4-layer copper stackup (F.Cu / In1.Cu Power / In2.Cu GND / B.Cu), got {board.GetCopperLayerCount()} layers")
+        # 1. Copper GND reference planes + stitching vias (2-layer: F.Cu+B.Cu; 4-layer: unbroken In2.Cu)
+        cu_layers = board.GetCopperLayerCount()
         cu_zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
         if not cu_zones or not all(z.IsFilled() for z in cu_zones):
             si_errors.append("Missing or unfilled GND/GNDR copper reference plane zone")
-        in2_gnd_zones = [z for z in cu_zones if z.GetLayer() == pcbnew.In2_Cu and z.GetNetname() == gnd_net and z.IsFilled()]
-        if not in2_gnd_zones:
-            si_errors.append(f"Missing filled {gnd_net} reference plane zone on In2.Cu")
-        _check_max("In2.Cu non-GND signal trace length (must keep GND plane unbroken)", in2_sig_len, 0.0, "in2_sig_max_mm", "mm")
+        if cu_layers == 4:
+            in2_gnd_zones = [z for z in cu_zones if z.GetLayer() == pcbnew.In2_Cu and z.GetNetname() == gnd_net and z.IsFilled()]
+            if not in2_gnd_zones:
+                si_errors.append(f"Missing filled {gnd_net} reference plane zone on In2.Cu")
+            _check_max("In2.Cu non-GND signal trace length (must keep GND plane unbroken)", in2_sig_len, 0.0, "in2_sig_max_mm", "mm")
+        elif cu_layers == 2:
+            for lid, lname in ((pcbnew.F_Cu, "F.Cu"), (pcbnew.B_Cu, "B.Cu")):
+                if not any(z.GetLayer() == lid and z.GetNetname() == gnd_net and z.IsFilled() for z in cu_zones):
+                    si_errors.append(f"Missing filled {gnd_net} copper zone on {lname}")
+        else:
+            si_errors.append(f"Expected 2-layer or 4-layer copper stackup, got {cu_layers} layers")
         _check_min(f"{gnd_net} stitching via count", float(vias_by_net.get(gnd_net, 0)), 50.0, "gnd_min_vias", "vias")
 
         # 2. USB 2.0 Full-Speed (12 Mbps) Host differential pair

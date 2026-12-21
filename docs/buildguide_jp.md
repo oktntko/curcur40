@@ -30,14 +30,14 @@ JLCPCB（[https://jlcpcb.com/](https://jlcpcb.com/)）にて、以下の **★�
 
 | 対象 | 発注種別 | 最小発注数 | ガーバー (ZIP) | BOM (部品表 CSV) | CPL (座標 CSV) |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| **★① 3-in-1 統合パネル（Choc V2 版）**<br>(`curcur40-panel-3in1-choc`) | **4層 PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1-choc.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1-choc.zip) | [BOM-curcur40-panel-3in1-choc.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1-choc.csv) | [CPL-curcur40-panel-3in1-choc.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1-choc.csv) |
-| **（または Cherry MX 版パネル）**<br>(`curcur40-panel-3in1-mx`) | **4層 PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1-mx.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1-mx.zip) | [BOM-curcur40-panel-3in1-mx.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1-mx.csv) | [CPL-curcur40-panel-3in1-mx.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1-mx.csv) |
+| **★① 3-in-1 統合パネル（Choc V2 版）**<br>(`curcur40-panel-3in1-choc`) | **2層 PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1-choc.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1-choc.zip) | [BOM-curcur40-panel-3in1-choc.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1-choc.csv) | [CPL-curcur40-panel-3in1-choc.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1-choc.csv) |
+| **（または Cherry MX 版パネル）**<br>(`curcur40-panel-3in1-mx`) | **2層 PCB + PCBA**<br>(`Bottom Side` / `1.6 mm`) | 5枚<br>(PCBAは2枚〜) | [GERBER-curcur40-panel-3in1-mx.zip](../pcbs/panel/jlcpcb/production_files/GERBER-curcur40-panel-3in1-mx.zip) | [BOM-curcur40-panel-3in1-mx.csv](../pcbs/panel/jlcpcb/production_files/BOM-curcur40-panel-3in1-mx.csv) | [CPL-curcur40-panel-3in1-mx.csv](../pcbs/panel/jlcpcb/production_files/CPL-curcur40-panel-3in1-mx.csv) |
 | **★② 左トッププレート**<br>(`plate-top-left`) | **PCB のみ**<br>(`1.6 mm`) | 5枚 | [GERBER-plate-top-left.zip](../plates/pcb/jlcpcb/production_files/GERBER-plate-top-left.zip) | 不要 | 不要 |
 | **★③ 右トッププレート**<br>(`plate-top-right`) | **PCB のみ**<br>(`1.6 mm`) | 5枚 | [GERBER-plate-top-right.zip](../plates/pcb/jlcpcb/production_files/GERBER-plate-top-right.zip) | 不要 | 不要 |
 
 ### 実発注画面でのオプション指定と注意点
 1. **★① 3-in-1 統合パネル (`GERBER-curcur40-panel-3in1-{choc,mx}.zip`)**:
-   - **Base Material / Layers / PCB Thickness**: `FR-4` / **`4`** / **`1.6mm`**（標準スタックアップ `JLC04161H-7628`、Via-in-Pad ゼロのため **Via Covering は標準 `Tented` のままで追加費用不要**）
+   - **Base Material / Layers / PCB Thickness**: `FR-4` / **`2`** / **`1.6mm`**（Via-in-Pad ゼロのため **Via Covering は標準 `Tented` のままで追加費用不要**）
    - **Different Design / Delivery Format**: **`Different Design: 3`** / **`Single PCB`**
    - **Surface Finish**: 手ハンダ箇所にはんだが乗りやすい **`LeadFree HASL`** または **`HASL(with lead)`** 推奨
    - **PCBA Type / Assembly Side**: **`Standard`** / **`Bottom Side`**（`SK6812MINI-E` と `TYPE-C-31-M-13C` が `Standard Only` 指定のため）
