@@ -10,8 +10,8 @@
 2. **環境非依存の相対パス**: フルパスをハードコードせず、`WORKSPACE = Path(__file__).resolve().parent.parent` を起点に解決します。
 3. **STEP 一本化（STL・`-desk.step` 非出力）**: 3Dプリント発注および CAD 検証はすべて高精度な `.step` に統一し、重複する `.stl` や旧 `*-desk.step` は出力しません（ケース・フルアセンブリは最初から底面 `Z = 0.0000 mm` で出力）。
 4. **主な出力先**:
-   - ケース・カップ単体モデル: [`cases/`](../cases/)（`left-choc.step`, `right-choc.step`, `left-mx.step`, `right-mx.step`, `trackball-cup.step`）
-   - 検証・レンダリング用アセンブリ: [`cases/assemblies/`](../cases/assemblies/)（`assembly-full-choc.step`, `assembly-full-mx.step`, `pmw3360-lens-pcb-assembly.step`, `trackball-cup-with-ball.step`）
+   - ケース・カップ単体モデル: [`cases/`](../cases/)（`left-choc.step`, `right-choc.step`, `left-mx.step`, `right-mx.step`, `trackball-cup.step`, `trackball-cup-19mm.step`）
+   - 検証・レンダリング用アセンブリ: [`cases/assemblies/`](../cases/assemblies/)（`assembly-full-choc.step`, `assembly-full-mx.step`, `assembly-full-choc-19mm.step`, `assembly-full-mx-19mm.step`, `pmw3360-lens-pcb-assembly.step`, `trackball-cup-with-ball.step`, `trackball-cup-19mm-with-ball.step`）
    - トッププレート・SVG: [`plates/pcb/`](../plates/pcb/), [`plates/svg/`](../plates/svg/)
    - JLCPCB 発注データ: [`pcbs/panel/jlcpcb/production_files/`](../pcbs/panel/jlcpcb/production_files/)（`*-choc.*` / `*-mx.*`；単体基板用は `pcbs/{left,right,pmw3360}/jlcpcb/production_files/`、プレート用は `plates/pcb/jlcpcb/production_files/`）
    - 図版・プレビュー画像・動画: [`docs/assets/`](../docs/assets/)
@@ -30,9 +30,9 @@
 | スクリプト | 対応仕様書 | 役割・出力ファイル |
 | :--- | :--- | :--- |
 | **[`generate_cases.py`](./generate_cases.py)** | [`case_spec.md`](../docs/case_spec.md) | 左右の密閉ボトムケース（`left-{choc,mx}.step`, `right-{choc,mx}.step`：底面 `Z = 0.0000 mm` 水平接地）を生成し、JLC3DP 造形基準・極小隙間・薄肉チェックを実行（`--variant choc\|mx\|all`）。 |
-| **[`generate_trackball_cup.py`](./generate_trackball_cup.py)** | [`trackball_spec.md`](../docs/trackball_spec.md) | 25 mm トラックボールカップ（`trackball-cup.step`）および 25 mm 球＋光学基準面付きアセンブリ（`trackball-cup-with-ball.step`）を生成し、干渉・薄肉チェックを実行します。 |
+| **[`generate_trackball_cup.py`](./generate_trackball_cup.py)** | [`trackball_spec.md`](../docs/trackball_spec.md) | 25 mm 標準 / 19 mm ポン付け互換トラックボールカップ（`trackball-cup.step`, `trackball-cup-19mm.step`）および球＋光学基準面付きアセンブリを生成し、干渉・薄肉チェックを実行（`--ball 25\|19\|all`）。 |
 | **[`generate_sensor_assemblies.py`](./generate_sensor_assemblies.py)** | [`trackball_spec.md`](../docs/trackball_spec.md) | PMW3360 + LM19-LSI + サブ基板の光学基準アセンブリ（`pmw3360-lens-pcb-assembly.step`, `Lens_Optical_Ref_Point` 収録）を生成し、規定光学距離 `2.4000 mm` と非接触を検証します。 |
-| **[`generate_full_assembly.py`](./generate_full_assembly.py)** | [`case_spec.md`](../docs/case_spec.md) | KiCad 10.0 から全3基板＋実 3D 部品モデルを直接 STEP 出力・同期し、フルアセンブリ（`assembly-full-{choc,mx}.step`：底面 `Z = 0.0000 mm`）を生成して干渉ゼロ・最小クリアランス・全体 6-DOF 拘束を一括検証（`--variant choc\|mx\|all`）。 |
+| **[`generate_full_assembly.py`](./generate_full_assembly.py)** | [`case_spec.md`](../docs/case_spec.md) | KiCad 10.0 から全3基板＋実 3D 部品モデルを直接 STEP 出力・同期し、フルアセンブリ（`assembly-full-{choc,mx}[-19mm].step`：底面 `Z = 0.0000 mm`）を生成して干渉ゼロ・最小クリアランス・全体 6-DOF 拘束を一括検証（`--variant choc\|mx\|all --ball 25\|19\|all`）。 |
 | **[`generate_carrying_box.py`](./generate_carrying_box.py)** | [`carrying_box_spec.md`](../docs/carrying_box_spec.md) | （レガシー v2 資産）収納ボックス・スナップフタ生成スクリプト。 |
 
 ### ② KiCad 基板・プレート・JLCPCB 出力スクリプト（KiCad 10.0 Python 環境）

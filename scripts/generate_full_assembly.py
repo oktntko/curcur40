@@ -504,11 +504,48 @@ def make_jst_shr06v_plug_from_header(
     return solid
 
 
-def build_top_plate_solid(is_right=True) -> bd.Solid:
+BALL_ASSEMBLY_CONFIGS = {
+    25: {
+        "z_bottom": -23.0000,
+        "tb_dx": 0.0000,
+        "tb_cz": -16.0000,
+        "pmw_offset_z": -17.6000,
+        "tb_ins_top": -17.6100,
+        "tb_scr_seat": -13.9900,
+        "j1_z_max": -18.8000,
+        "plate_tb_r": 14.3125,
+        "ball_r": 12.5000,
+        "ball_z_rel": 18.3000,
+        "ball_label": "Trackball_25mm",
+        "cup_step": "trackball-cup.step",
+        "suffix": "",
+        "req_sensor_clr": 1.40,
+    },
+    19: {
+        "z_bottom": -23.0000,       # Drop-in inside standard v3 23.00 mm case & Ø 28.625 mm top plate!
+        "tb_dx": 0.0000,            # Concentric with 25mm ball (X=20.15, Y=52.3875); wide 5.31 mm gap to rSW8 cap
+        "tb_cz": -16.0000,
+        "pmw_offset_z": -17.6000,
+        "tb_ins_top": -17.6100,
+        "tb_scr_seat": -13.9900,
+        "j1_z_max": -18.8000,
+        "plate_tb_r": 14.3125,      # Standard 25mm Ø 28.625 mm plate cutout
+        "ball_r": 9.5000,
+        "ball_z_rel": 15.3000,
+        "ball_label": "Trackball_19mm",
+        "cup_step": "trackball-cup-19mm.step",
+        "case_suffix": "",          # Uses standard left-{variant}.step / right-{variant}.step
+        "suffix": "-19mm",
+        "req_sensor_clr": 1.40,
+    },
+}
+
+
+def build_top_plate_solid(is_right=True, plate_tb_r: float = 14.3125, tb_dx: float = 0.0) -> bd.Solid:
     """
     Constructs the FR-4 Top Plate solid (Z = -3.60 to -2.00 mm, thickness 1.60 mm)
     matching `plates/pcb/plate-top-{left,right}.kicad_pcb` (v3 compact outline),
-    with 40x switch cutouts, 12x Ø 4.40 mm screw-head clearance holes, and Right Ø 28.625 mm trackball cutout.
+    with 40x switch cutouts, 12x Ø 4.40 mm screw-head clearance holes, and Right closed circular trackball cutout.
     """
     if is_right:
         pts_plate = [
@@ -523,7 +560,7 @@ def build_top_plate_solid(is_right=True) -> bd.Solid:
         sw_step = [to_step_right(x, y) for x, y in RIGHT_SWITCHES]
         plate_holes_step = (
             [(*to_step_right(x, y), 2.20) for _, x, y in RIGHT_PERIMETER_HOLES_XY]
-            + [(*to_step_right(*TB_CENTER_PCB), 14.3125)]  # Closed Ø 28.625 mm circular trackball cutout
+            + [(*to_step_right(TB_CENTER_PCB[0] + tb_dx, TB_CENTER_PCB[1]), plate_tb_r)]
         )
     else:
         pts_plate = [
@@ -681,15 +718,15 @@ def make_insert_and_screw(sx: float, sy: float, z_ins_top: float, z_screw_seat: 
     return ins, scr
 
 
-def transform_to_desk(shape):
-    """Translate flat v3 assembly vertically so outer case bottom Z_BOTTOM (-24.50 mm) rests on Z = 0.00 mm."""
+def transform_to_desk(shape, z_bottom: float = Z_BOTTOM):
+    """Translate flat v3 assembly vertically so outer case bottom z_bottom rests on Z = 0.00 mm."""
     lbl = getattr(shape, "label", "")
     children = getattr(shape, "children", None)
     if children:
-        res = bd.Compound(children=[transform_to_desk(ch) for ch in children])
+        res = bd.Compound(children=[transform_to_desk(ch, z_bottom=z_bottom) for ch in children])
         res.label = lbl
         return res
-    loc = bd.Pos(0.0, 0.0, -Z_BOTTOM)
+    loc = bd.Pos(0.0, 0.0, -z_bottom)
     moved_wrapped = shape.wrapped.Moved(loc.wrapped)
     if isinstance(shape, bd.Solid):
         res = bd.Solid(moved_wrapped)
@@ -701,33 +738,38 @@ def transform_to_desk(shape):
     return res
 
 
-def main(variant: str = "choc", export_only: bool = False):
+def main(variant: str = "choc", ball_mm: int = 25, export_only: bool = False):
     global T0_RUN
     T0_RUN = time.monotonic()
     from generate_trackball_cup import verify_cup_wall_thickness_and_gaps
 
     cfg = VARIANTS[variant]
+    bcfg = BALL_ASSEMBLY_CONFIGS[ball_mm]
+    z_bottom = bcfg["z_bottom"]
+    suffix = bcfg["suffix"]
     pcb_bcu_z = cfg["pcb_bcu_z"]
     left_pcb_rel = f"pcbs/left/curcur40-left-{variant}.kicad_pcb"
     right_pcb_rel = f"pcbs/right/curcur40-right-{variant}.kicad_pcb"
 
     print(
-        f"=== Building & Verifying curcur40 v3 Full Assembly [{variant}: {cfg['sw_desc']}] ==="
+        f"=== Building & Verifying curcur40 v3 Full Assembly [{variant}{suffix}: {cfg['sw_desc']}, {ball_mm}mm ball, H={-z_bottom:.2f}mm] ==="
     )
 
-    # Cases are exported bottom-grounded at Z = 0.00 mm; shift by Z_BOTTOM (-23.00 mm) into internal top-rim Z = 0 frame
-    left_case = bd.import_step(str(CASES_DIR / f"left-{variant}.step")).solids()[0].moved(bd.Location((0.0, 0.0, Z_BOTTOM))).solids()[0]
+    # Cases are exported bottom-grounded at Z = 0.00 mm; shift by z_bottom into internal top-rim Z = 0 frame
+    case_suffix = bcfg.get("case_suffix", suffix)
+    left_case = bd.import_step(str(CASES_DIR / f"left-{variant}{case_suffix}.step")).solids()[0].moved(bd.Location((0.0, 0.0, z_bottom))).solids()[0]
     left_case.label = "Left_Case"
-    right_case = bd.import_step(str(CASES_DIR / f"right-{variant}.step")).solids()[0].moved(bd.Location((0.0, 0.0, Z_BOTTOM))).solids()[0]
+    right_case = bd.import_step(str(CASES_DIR / f"right-{variant}{case_suffix}.step")).solids()[0].moved(bd.Location((0.0, 0.0, z_bottom))).solids()[0]
     right_case.label = "Right_Case"
 
     # Sensor PCB alignment: U1 is at (28.5750, 47.6250) in curcur40-pmw3360.kicad_pcb;
-    # align to v3 Trackball center (tb_cx, tb_cy) = to_step_right(20.1500, 52.3875) = (34.4375, -109.5375).
-    tb_cx, tb_cy = to_step_right(*TB_CENTER_PCB)
-    tb_cz = -16.0000  # Sensor PCB F.Cu (-16.00 mm) -> Cup rim at Z = -2.00 mm (flush with Top Plate top)
+    # align to v3 Trackball center (tb_cx, tb_cy) = to_step_right(20.1500 + tb_dx, 52.3875).
+    tb_dx = bcfg["tb_dx"]
+    tb_cx, tb_cy = to_step_right(TB_CENTER_PCB[0] + tb_dx, TB_CENTER_PCB[1])
+    tb_cz = bcfg["tb_cz"]                   # Sensor PCB F.Cu -> Cup rim flush with Top Plate Z = -2.00 mm
     pmw_offset_x = tb_cx - 28.5750          # +5.8625 mm
     pmw_offset_y = tb_cy - (-47.6250)       # -61.9125 mm
-    pmw_offset_z = -17.6000                 # Sensor PCB B.Cu = -17.60 mm
+    pmw_offset_z = bcfg["pmw_offset_z"]     # Sensor PCB B.Cu
 
     print("Exporting 3D STEP boards & SMD/THT component models directly from KiCad 10.0...")
     left_pcb, left_kicad_comps = export_kicad_pcb_solids(
@@ -780,7 +822,7 @@ def main(variant: str = "choc", export_only: bool = False):
         c
         for c in pmw_kicad_comps
         if math.hypot(c.bounding_box().center().X - j1_x, c.bounding_box().center().Y - j1_y) < 5.0
-        and c.bounding_box().min.Z < -18.80
+        and c.bounding_box().min.Z < bcfg["j1_z_max"]
     ]
     assert len(j1_solids) >= 1, "Failed to locate J1 JST-SH in PMW3360 KiCad STEP"
     for idx, c in enumerate(j1_solids):
@@ -812,18 +854,18 @@ def main(variant: str = "choc", export_only: bool = False):
     assert left_trrs_solids and right_trrs_solids, "Failed to locate Split TRRS solids in KiCad STEP"
 
     left_plate = build_top_plate_solid(is_right=False)
-    right_plate = build_top_plate_solid(is_right=True)
+    right_plate = build_top_plate_solid(is_right=True, plate_tb_r=bcfg["plate_tb_r"], tb_dx=tb_dx)
 
-    cup_local = bd.import_step(str(CASES_DIR / "trackball-cup.step"))
+    cup_local = bd.import_step(str(CASES_DIR / bcfg["cup_step"]))
     cup_global = cup_local.moved(bd.Location((tb_cx, tb_cy, tb_cz))).solids()[0]
-    cup_global.label = "Trackball_Cup"
+    cup_global.label = "Trackball_Cup" if ball_mm == 25 else f"Trackball_Cup_{ball_mm}mm"
 
     ball_global = (
-        bd.Sphere(radius=12.50)
-        .moved(bd.Location((tb_cx, tb_cy, tb_cz + 18.30)))
+        bd.Sphere(radius=bcfg["ball_r"])
+        .moved(bd.Location((tb_cx, tb_cy, tb_cz + bcfg["ball_z_rel"])))
         .solids()[0]
     )
-    ball_global.label = "Trackball_25mm"
+    ball_global.label = bcfg["ball_label"]
 
     asm_parts = bd.import_step(str(ASSEMBLIES_DIR / "pmw3360-lens-pcb-assembly.step"))
     sensor_local, lens_local = None, None
@@ -861,10 +903,9 @@ def main(variant: str = "choc", export_only: bool = False):
         top_screws.append(scr)
         right_fasteners.extend([ins, scr])
 
-    for tag, px, py, z_ins_top in RIGHT_TB_HOLES_PCB:
-        sx, sy = to_step_right(px, py)
-        # Cup ears are Z_rel = 0..2.00 -> global Z = -16.00..-14.00 -> screw seat at -13.99 mm
-        ins, scr = make_insert_and_screw(sx, sy, z_ins_top, -13.99, tag)
+    for tag, px, py, _ in RIGHT_TB_HOLES_PCB:
+        sx, sy = to_step_right(px + tb_dx, py)
+        ins, scr = make_insert_and_screw(sx, sy, bcfg["tb_ins_top"], bcfg["tb_scr_seat"], tag)
         inserts.append(ins)
         top_screws.append(scr)
         right_fasteners.extend([ins, scr])
@@ -925,14 +966,14 @@ def main(variant: str = "choc", export_only: bool = False):
     )
 
     # Export single bottom-grounded STEP directly (Z_bottom = 0.0000 mm; no duplicate -desk.step)
-    grounded_parts = [transform_to_desk(p) for p in (left_group + right_group)]
-    g_ball = [p for p in grounded_parts if getattr(p, "label", "") == "Trackball_25mm"][0]
+    grounded_parts = [transform_to_desk(p, z_bottom=z_bottom) for p in (left_group + right_group)]
+    g_ball = [p for p in grounded_parts if getattr(p, "label", "") == bcfg["ball_label"]][0]
     g_ref = [p for p in grounded_parts if getattr(p, "label", "") == "Lens_Optical_Ref_Point"][0]
     assert abs(closest_points(g_ball, g_ref).distance - 2.40) < 1e-5
 
     asm_out = bd.Compound(children=grounded_parts)
-    asm_out.label = f"curcur40_Full_Assembly_{variant}"
-    out_step = ASSEMBLIES_DIR / f"assembly-full-{variant}.step"
+    asm_out.label = f"curcur40_Full_Assembly_{variant}" + ("" if ball_mm == 25 else f"_{ball_mm}mm")
+    out_step = ASSEMBLIES_DIR / f"assembly-full-{variant}{suffix}.step"
     _safe_export_step(asm_out, out_step)
     bb_l = grounded_parts[0].bounding_box()
     bb_r = grounded_parts[len(left_group)].bounding_box()
@@ -1084,7 +1125,7 @@ def main(variant: str = "choc", export_only: bool = False):
     print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Micro-Gap & Wall-Thickness (<0.80mm) Verification ---", flush=True)
     verify_case_wall_thickness_and_gaps(left_case, is_right=False)
     verify_case_wall_thickness_and_gaps(right_case, is_right=True)
-    verify_cup_wall_thickness_and_gaps(cup_local.solids()[0])
+    verify_cup_wall_thickness_and_gaps(cup_local.solids()[0], ball_mm=ball_mm)
 
     _check_timeout("before_clearances")
     print(f"\n[{time.monotonic()-T0_RUN:5.1f}s] --- Minimum Surface Clearances Verification ---", flush=True)
@@ -1135,10 +1176,10 @@ def main(variant: str = "choc", export_only: bool = False):
     print(f"Min Clearance Main rJ3 vs Right Case:       {clr_rj3_case:.4f} mm (req >= 0.50 mm)")
     print(f"Min Clearance J1 SHR-06V Plug vs Case:      {clr_j1_plug_case:.4f} mm (req >= 0.40 mm)")
     print(f"Min Clearance rJ3 SHR-06V Plug vs Case:     {clr_rj3_plug_case:.4f} mm (req >= 0.40 mm)")
-    print(f"Min Clearance PMW3360 Sensor vs Right Case: {clr_sensor_case:.4f} mm (req >= 1.40 mm)")
+    print(f"Min Clearance PMW3360 Sensor vs Right Case: {clr_sensor_case:.4f} mm (req >= {bcfg['req_sensor_clr']:.2f} mm)")
     print(f"Min Clearance LM19-LSI Pins vs Right Case:  {clr_lens_case:.4f} mm (req >= 0.40 mm)")
     print(f"Min Clearance All KiCad SMDs/SWs vs Cases:  {clr_smds_case:.4f} mm (req >= 0.30 mm)")
-    print(f"Min Clearance 25mm Ball vs Trackball Cup:   {clr_ball_cup:.4f} mm (req >= 0.25 mm)")
+    print(f"Min Clearance {ball_mm}mm Ball vs Trackball Cup:   {clr_ball_cup:.4f} mm (req >= 0.25 mm)")
     print(f"Min Clearance Trackball Cup vs Right Plate: {clr_cup_plate:.4f} mm (req >= 0.25 mm)")
     print(f"Min Clearance Trackball Cup vs Right PCB:   {clr_cup_rpcb:.4f} mm (req >= 0.25 mm)")
     print(f"Min Clearance Host USBC vs Cases:           {clr_usbc_case:.4f} mm (req >= 0.50 mm)")
@@ -1151,10 +1192,10 @@ def main(variant: str = "choc", export_only: bool = False):
         ("rJ3 header vs Right Case", clr_rj3_case, 0.50),
         ("Sensor_PCB_J1_SHR06V_Plug vs Right Case", clr_j1_plug_case, 0.40),
         ("Right_PCB_rJ3_SHR06V_Plug vs Right Case", clr_rj3_plug_case, 0.40),
-        ("PMW3360 vs Right Case", clr_sensor_case, 1.40),
+        ("PMW3360 vs Right Case", clr_sensor_case, bcfg["req_sensor_clr"]),
         ("LM19-LSI trimmed pins vs Right Case", clr_lens_case, 0.40),
         ("KiCad SMDs/SWs vs Case", clr_smds_case, 0.30),
-        ("25mm Ball vs Cup", clr_ball_cup, 0.25),
+        (f"{ball_mm}mm Ball vs Cup", clr_ball_cup, 0.25),
         ("Cup vs Right Plate", clr_cup_plate, 0.25),
         ("Cup vs Right PCB", clr_cup_rpcb, 0.25),
         ("Host USB-C vs Case", clr_usbc_case, 0.50),
@@ -1210,8 +1251,16 @@ if __name__ == "__main__":
         default="all",
         help="Switch variant to build/verify (default: all).",
     )
+    parser.add_argument(
+        "--ball",
+        choices=("25", "19", "all"),
+        default="25",
+        help="Trackball diameter in mm (default: 25).",
+    )
     parser.add_argument("--export-only", action="store_true", help="Skip interference/clearance checks.")
     args = parser.parse_args()
     target_variants = ("choc", "mx") if args.variant == "all" else (args.variant,)
-    for v in target_variants:
-        main(variant=v, export_only=args.export_only)
+    target_balls = (25, 19) if args.ball == "all" else (int(args.ball),)
+    for b in target_balls:
+        for v in target_variants:
+            main(variant=v, ball_mm=b, export_only=args.export_only)

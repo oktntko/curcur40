@@ -46,9 +46,9 @@ PixArt 公式データシート（PMW3360DM-T2QU / LM19-LSI Figure 4 SECTION B-B
 ### 2.3 3D CAD 検証用 光学距離基準面（`Lens_Optical_Ref_Point`）
 CAD ビューア上で 25 mm ボール最下面（`Trackball_25mm`）との規定光学距離（**`2.4000 mm`**）を直接クリック計測できるよう、以下の 4つの検証用アセンブリ STEP モデルには光軸中心のレンズフランジ着座面に独立オブジェクト **`Lens_Optical_Ref_Point`**（`⌀0.70 mm` 円形基準面）を含めています：
 - [`pmw3360-lens-pcb-assembly.step`](../cases/assemblies/pmw3360-lens-pcb-assembly.step) — `(0.0000, 0.0000, +3.4000) mm`
-- [`trackball-cup-with-ball.step`](../cases/assemblies/trackball-cup-with-ball.step) — `(0.0000, 0.0000, +3.4000) mm`
-- [`assembly-full-choc.step`](../cases/assemblies/assembly-full-choc.step) — Choc V2 フルアセンブリ（机上面基準 `Z = +10.4000 mm`）
-- [`assembly-full-mx.step`](../cases/assemblies/assembly-full-mx.step) — Cherry MX フルアセンブリ（机上面基準 `Z = +10.4000 mm`）
+- [`trackball-cup-with-ball.step`](../cases/assemblies/trackball-cup-with-ball.step) / [`trackball-cup-19mm-with-ball.step`](../cases/assemblies/trackball-cup-19mm-with-ball.step) — `(0.0000, 0.0000, +3.4000) mm`
+- [`assembly-full-choc.step`](../cases/assemblies/assembly-full-choc.step) / [`assembly-full-choc-19mm.step`](../cases/assemblies/assembly-full-choc-19mm.step) — Choc V2 フルアセンブリ（机上面基準 `Z = +10.4000 mm`）
+- [`assembly-full-mx.step`](../cases/assemblies/assembly-full-mx.step) / [`assembly-full-mx-19mm.step`](../cases/assemblies/assembly-full-mx-19mm.step) — Cherry MX フルアセンブリ（机上面基準 `Z = +10.4000 mm`）
 
 ---
 
@@ -83,6 +83,12 @@ CAD ビューア上で 25 mm ボール最下面（`Trackball_25mm`）との規�
 ![Trackball 4-Hole Fastening Diagram](assets/trackball_cup_fastening_diagram.png)
 
   カップ固定耳（厚さ `2.00 mm`、ストレート穴 `⌀2.40 mm`、カップ中心相対 `(±12.00, ±11.30) mm`）とセンサーサブ基板（厚さ `1.60 mm`、穴 `⌀2.40 mm`）を重ね、ケース下段ボス天面（`Z = -17.60 mm`、盲穴深さ `3.80 mm`）の真鍮ヒートセットインサートへ上から統一 **`M2 × 6.0 mm` ネジ 4本** で一括締結します（有効螺合長 `2.40 mm` ＝ 6.0山、穴底余裕 `1.40 mm`）。
+
+### 3.4 19 mm ボール ポン付け互換カップオプション (`trackball-cup-19mm.step`)
+現行の `23.00 mm` ケース・`⌀28.625 mm` 右トッププレート・`curcur40-pmw3360` サブ基板・`TB1`〜`TB4` 締結をそのまま流用し、カップ単体の交換のみで `⌀19.0 mm` 球へ着せ替えられるオプションです（`scripts/generate_trackball_cup.py --ball 19`）：
+- **外形・ツライチ互換**: 外周スカートを 25 mm 版と同一の **`⌀28.00 mm`・高さ `Z_rel = +14.00 mm`**（グローバル `Z = -2.00 mm`）とし、現行トッププレート開口を全周 `0.3125 mm` ギャップで塞ぎます。
+- **内側環状バネ溝と 19 mm 保持爪**: 外周スカート内側に `1.60 mm` 幅の環状溝（`R = 11.00 〜 12.60 mm`、底 `Z_rel = +11.30 mm`、外壁厚 `1.40 mm`）を設け、内球面 `⌀19.50 mm`（`+0.25 mm` ギャップ）・T字3本爪（幅 `4.00 mm`、頂点 `Z_rel = +19.30 mm`、スロート径 `⌀18.59 mm`、バネ長 `7.0 mm`）で素手着脱性と落下防止を両立しています。
+- **光学距離・支持球・高さバランス**: 規定光学距離 **`2.4000 mm`**（ボール最下面 `Z_rel = +5.80 mm`）および `55.0°` セラミック支持球（`R_orbit = 10.50 mm`、`Z_rel = +9.28 mm`、方位 `90° / 210° / 330°`）を維持。ボール頂点は `Z = +8.80 mm`（Choc V2 キーキャップ天面 `+3.60 mm` 比 **`+5.20 mm`**、`rSW8` キーキャップ左端まで水平クリアランス `5.31 mm`；Cherry MX 天面 `+10.20 mm` 比 `-1.40 mm` のため主に Choc V2 版向け）。
 
 ---
 

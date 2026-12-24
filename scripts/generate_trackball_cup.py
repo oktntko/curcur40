@@ -18,52 +18,102 @@ CASES_DIR = WORKSPACE / "cases"
 ASSEMBLIES_DIR = CASES_DIR / "assemblies"
 CASES_DIR.mkdir(parents=True, exist_ok=True)
 
-def build_trackball_cup() -> bd.Solid:
+BALL_CONFIGS = {
+    25: {
+        "ball_radius": 12.50,
+        "r_outer": 14.00,
+        "r_inner": 12.75,
+        "r_claw_outer": 14.00,
+        "z_rim": 14.00,
+        "z_ball_center": 18.30,
+        "z_claw_top": 22.80,
+        "w_claw": 4.50,
+        "th_claw": 2.40,
+        "claw_z_start": 13.00,
+        "cone_z_bot": 21.40,
+        "cone_r_bot": 12.05,
+        "cone_r_at_top": 13.30,
+        "cone_height": 1.60,
+        "r_orbit": 13.50,
+        "use_annular_flex_groove": False,
+        "group_a_z": (9.8, 12.0),
+        "group_a_d": (0.440, 0.470),
+        "group_d_z": (21.0, 22.9),
+        "group_d_d": (0.690, 0.710),
+        "cup_step_name": "trackball-cup.step",
+        "assy_step_name": "trackball-cup-with-ball.step",
+        "ball_label": "Trackball_25mm",
+    },
+    19: {
+        "ball_radius": 9.50,
+        "r_outer": 14.00,        # Drop-in compatible with existing 25mm Ø 28.625 mm Top Plate & 23.00 mm Case!
+        "r_inner": 9.75,         # Ø 19.50 mm inner bowl (+0.25 mm uniform radial ball gap)
+        "r_claw_outer": 11.00,   # Slim Ø 22.00 mm inner claw ring inside Ø 28.00 mm flush outer skirt
+        "z_rim": 14.00,          # Outer skirt rim flush with Top Plate Z = -2.00 mm (Sensor PCB F.Cu = -16.00 mm)
+        "z_ball_center": 15.30,  # 5.80 (nav surface) + 9.50 (ball radius) -> Global Z = -0.70 mm, top +8.80 mm (+5.20 mm over Choc)
+        "z_claw_top": 19.30,     # +4.00 mm above equator; Ø 18.59 mm snap throat (-0.41 mm retention)
+        "w_claw": 4.00,
+        "th_claw": 2.40,
+        "claw_z_start": 10.30,
+        "cone_z_bot": 18.10,
+        "cone_r_bot": 9.15,
+        "cone_r_at_top": 10.30,
+        "cone_height": 1.40,
+        "r_orbit": 10.50,        # 9.50 + 1.00 (Ø 2.00 mm ceramic bearing ball, 55.0 deg anti-ride-up)
+        "use_annular_flex_groove": True,  # 1.60 mm annular flex moat (R=11.00..12.60, Z=11.30..14.00) preserves 7.0 mm claw spring length
+        "groove_r_in": 11.00,
+        "groove_r_out": 12.60,   # 1.40 mm outer skirt wall (>= 0.80 mm JLC3DP)
+        "groove_z_bot": 11.30,   # >= 0.84 mm wall above 55 deg bearing throats
+        "group_a_z": (8.5, 10.8),
+        "group_a_d": (0.440, 0.500),
+        "group_d_z": (17.5, 19.5),
+        "group_d_d": (0.680, 0.720),
+        "cup_step_name": "trackball-cup-19mm.step",
+        "assy_step_name": "trackball-cup-19mm-with-ball.step",
+        "ball_label": "Trackball_19mm",
+    },
+}
+
+
+def build_trackball_cup(ball_mm: int = 25) -> bd.Solid:
     """
-    Parametric CAD model for curcur40 Trackball Cup:
-    - Ball diameter: Ø 25.0 mm (R = 12.50 mm)
-    - Ball center: (0, 0, 18.30 mm)
-    - Navigation Surface (Ball Bottom): Z = +5.80 mm
-    - Cup uniform outer rim: Z = +14.00 mm (flush with Top Plate Z = -2.00 mm; preserves 7.67 mm claw flex & lower-hemisphere finger access)
-    - Outer body radius: R = 14.00 mm (Ø 28.00 mm)
-    - Inner spherical bowl radius: R = 12.75 mm (Ø 25.50 mm; +0.25 mm uniform radial ball gap)
-    - 4 Mounting Ears at (+/-12.00, +/-11.30 mm):
-        - Height = 2.00 mm (Z = 0.00 to 2.00 mm; clamped with Sensor PCB 1.60 mm by top-down M2 x 6.0 mm screws into case M2 brass heat-set inserts)
-        - Straight through-hole: Ø 2.40 mm M2 screw clearance hole (Z = 0.00 to 2.00 mm)
-        - Outer boss radius = 3.00 mm (Ø 6.00 mm; radial wall 1.80 mm)
-    - 3 Retention Claws (T-shape orthogonal):
-        - North 90.0 deg, West 180.0 deg, East 0.0 deg
-        - Width = 4.50 mm
-        - Outer back face: Perfectly cylindrical matching R = 14.00 mm body (seamless, zero step)
-        - Rounded dome tips & smooth spherical wrap retention (Ø 24.59 mm snap throat, no local nubs needed)
-    - South 270.0 deg: Claw-free, uniform circular rim at Z = 14.00 mm (keeps thumb access & tool-free ball pinch removal unobstructed)
-    - 3 Ceramic Bearing Balls (Ø 2.00 mm, anti-ride-up geometry):
-        - Polar angle = 55.0 deg from bottom nadir (Elevation = 35.0 deg down from horizontal; Z = 10.56 mm, R_xy = 11.06 mm)
-        - Azimuth = 90.0 deg (North), 210.0 deg (SW), 330.0 deg (SE)
-        - Pocket radius = 1.03 mm, with Ø 1.95 mm entrance throat (blind bottom, radial outer wall 1.91 mm >= 0.80 mm)
-    - LM19 Lens Pocket (2-Stage Design, Zero Collision):
-        - Main lens chamber (19.60 x 22.20 mm): Z = 0.00 to +4.85 mm (accommodates 18.85 x 21.15 mm flange)
-        - Flange bottom at Z = +3.40 mm ensures exact 2.40 mm optical tracking distance to ball bottom (Z = +5.80 mm)
-        - Central peephole (8.00 x 11.00 mm): Z = +4.85 to 6.58 mm (optical path)
+    Parametric CAD model for curcur40 Trackball Cup (25mm or drop-in 19mm ball).
+    Maintains exact 2.4000 mm optical distance (Navigation Surface Z_rel = +5.80 mm),
+    55.0 deg anti-ride-up ceramic bearing balls (90/210/330 deg), and 4x TB1..TB4 mounting ears.
+    Both 25mm and 19mm cups share identical Ø 28.00 mm outer body & Z_rim = 14.00 mm for drop-in swap
+    inside the standard v3 23.00 mm case and Ø 28.625 mm top plate.
     """
+    cfg = BALL_CONFIGS[ball_mm]
     z_base = 0.00
     z_ear = 2.00
-    z_rim = 14.00
-    z_claw_top = 22.80
-    r_outer = 14.00
-    r_inner = 12.75
-    z_ball_center = 18.30
-    w_claw = 4.50
-    th_claw = 2.40
+    z_rim = cfg["z_rim"]
+    z_claw_top = cfg["z_claw_top"]
+    r_outer = cfg["r_outer"]
+    r_inner = cfg["r_inner"]
+    r_claw_outer = cfg["r_claw_outer"]
+    z_ball_center = cfg["z_ball_center"]
+    w_claw = cfg["w_claw"]
+    th_claw = cfg["th_claw"]
+    claw_z_start = cfg["claw_z_start"]
 
-    # 1. Main cylindrical body (clean uniform circular rim at Z = 14.00 mm)
+    # 1. Main cylindrical body (clean uniform Ø 28.00 mm circular rim flush with Top Plate Z = -2.00 mm)
     cup = bd.Cylinder(
         radius=r_outer,
         height=z_rim - z_base,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
     ).moved(bd.Location((0, 0, z_base)))
 
-    # 2. Add 4 mounting ears at (+/-12.00, +/-11.30 mm) with thickness = 2.40 mm
+    # 1b. For drop-in 19mm cup, cut annular flex groove (R=11.00..12.60, Z=11.30..14.00) and recess
+    #     inner rim to Z=11.30 so the 3 claws retain ~7.0 mm flex length & easy thumb access
+    if cfg["use_annular_flex_groove"]:
+        recess = bd.Cylinder(
+            radius=cfg["groove_r_out"],
+            height=(z_rim + 1.0) - cfg["groove_z_bot"],
+            align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN),
+        ).moved(bd.Location((0, 0, cfg["groove_z_bot"])))
+        cup = cup - recess
+
+    # 2. Add 4 mounting ears at (+/-12.00, +/-11.30 mm) with thickness = 2.00 mm
     ear_coords = [
         ( 12.00,  11.30),  # NE (#1)
         (-12.00,  11.30),  # NW (#2)
@@ -83,33 +133,23 @@ def build_trackball_cup() -> bd.Solid:
     cup = cup + ears_bp.part
 
     # 3. Add 3 SLIM claw pillars with CYLINDRICAL outer back face (North 90°, West 180°, East 0°)
-    # Outer back face trimmed to match the cup's outer cylinder (R = 14.00 mm, Ø 28.00 mm) perfectly.
-    # Claws rise seamlessly from the cup body up to Z = 22.80 mm (+4.50 mm above equator).
-    # Retention is achieved naturally by the spherical inner surface (Step 6) curving inward over
-    # the ball's northern hemisphere:
-    # - Equator (Z = 18.30 mm): Opening Ø = 25.50 mm (+0.50 mm diametral / +0.25 mm radial clearance)
-    # - Throat (Z = 21.67 mm): Opening Ø = 24.59 mm (narrows down below Ø 25.00 mm equator!)
-    # - Seated clearance = +0.25 mm uniform across the entire ball (ZERO contact during operation).
-    # - Catch on lift = Ø 24.59 mm throat blocks Ø 25.00 mm equator, preventing drop-out.
-    r_claw_mid = 12.75
+    r_claw_mid = r_inner
     claw_angles = (90.0, 180.0, 0.0)
     claw_trim_cyl = bd.Cylinder(
-        radius=r_outer,
-        height=z_claw_top - 13.00,
+        radius=r_claw_outer,
+        height=z_claw_top - claw_z_start,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-    ).moved(bd.Location((0, 0, 13.00)))
+    ).moved(bd.Location((0, 0, claw_z_start)))
 
     for th_deg in claw_angles:
         th_rad = math.radians(th_deg)
         cx = r_claw_mid * math.cos(th_rad)
         cy = r_claw_mid * math.sin(th_rad)
         with bd.BuildPart() as claw_bp:
-            with bd.BuildSketch(bd.Plane.XY.offset(13.00)):
+            with bd.BuildSketch(bd.Plane.XY.offset(claw_z_start)):
                 with bd.Locations([(cx, cy)]):
-                    # Width = 4.50 mm, radial thickness extended slightly outward so cylinder trimming
-                    # creates an exact, seamless continuation of the R = 14.00 mm cup outer wall
                     bd.Rectangle(th_claw + 0.80, w_claw, rotation=th_deg)
-            bd.extrude(amount=z_claw_top - 13.00)
+            bd.extrude(amount=z_claw_top - claw_z_start)
         trimmed_claw = claw_bp.part.intersect(claw_trim_cyl)
         cup = cup + trimmed_claw
 
@@ -156,22 +196,23 @@ def build_trackball_cup() -> bd.Solid:
             arch_bp.part = arch_bp.part - cyl
         cup = cup - arch_bp.part
 
-    # 8. Inner smooth lead-in chamfer for easy ball insertion (preserves Ø 24.59 mm throat & 0.700 mm Group D tip)
-    cone_top_r = 12.05 + (13.30 - 12.05) * (1.60 / 1.40)  # 13.47857 mm -> exact r=13.30 at Z=22.80
+    # 8. Inner smooth lead-in chamfer for easy ball insertion (preserves snap throat & ~0.700 mm Group D tip)
+    cone_z_bot = cfg["cone_z_bot"]
+    cone_r_bot = cfg["cone_r_bot"]
+    cone_r_at_top = cfg["cone_r_at_top"]
+    cone_h = cfg["cone_height"]
+    cone_top_r = cone_r_bot + (cone_r_at_top - cone_r_bot) * (cone_h / (z_claw_top - cone_z_bot))
     cone = bd.Cone(
-        bottom_radius=12.05,
+        bottom_radius=cone_r_bot,
         top_radius=cone_top_r,
-        height=1.60,
+        height=cone_h,
         align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MIN)
-    ).moved(bd.Location((0, 0, 21.40)))
+    ).moved(bd.Location((0, 0, cone_z_bot)))
     cup = cup - cone
 
     # 9. 3x Bearing ball pockets (Ø 2.00 mm ceramic balls — anti-ride-up 55° polar / 35° elevation)
     # Azimuths: 90.0 deg (#1 North), 210.0 deg (#2 SW), 330.0 deg (#3 SE)
-    # Elevation: 35.0 deg down from horizontal (55.0 deg from bottom nadir; Z = 10.56 mm, R_xy = 11.06 mm)
-    # Spherical dimple (radius 1.03 mm, blind bottom) + Ø 1.95 mm (radius 0.975 mm) entrance throat
-    # extending inward toward the ball center (0, 0, z_ball_center) for crack-free snap-in assembly
-    r_orbit = 13.50
+    r_orbit = cfg["r_orbit"]
     elev_rad = math.radians(35.0)
     for az_deg in (90.0, 210.0, 330.0):
         az_rad = math.radians(az_deg)
@@ -197,20 +238,20 @@ def build_trackball_cup() -> bd.Solid:
         cup = cup - screw_hole
 
     cup_solid = cup.solids()[0]
-    cup_solid.label = "Trackball_Cup"
+    cup_solid.label = "Trackball_Cup" if ball_mm == 25 else f"Trackball_Cup_{ball_mm}mm"
     return cup_solid
 
 
-def verify_cup_wall_thickness_and_gaps(cup: bd.Solid):
+def verify_cup_wall_thickness_and_gaps(cup: bd.Solid, ball_mm: int = 25):
     """
-    Automated JLC3DP (SLA / MJF / SLS) pre-order DFM & B-rep check on Trackball_Cup:
-      1) Watertight manifold single solid (`is_valid`, `is_sound`, `len(solids) == 1`, `volume > 0`)
-      2) JLC3DP build envelope (<= 380 x 284 x 380 mm), min part size (>= 5 x 5 x 2 mm), and flat bottom Z_min = 0.0000 mm
-      3) Minimum concave hole/bore diameter >= Ø 1.50 mm (actual min Ø 1.95 mm bearing snap-in throat)
-      4) Minimum wall thickness >= 0.80 mm & zero micro-gaps outside 2 documented intentional features:
-         - Group A (~0.455 mm, Z in [9.8, 12.0] mm): 3x Ø 2.00 mm bearing ball snap-in retention lips
-         - Group D (0.700 mm, Z in [21.0, 22.9] mm): 3x ball retention claw top lead-in chamfer edges
+    Automated JLC3DP (SLA / MJF / SLS) pre-order DFM & B-rep check on Trackball_Cup.
     """
+    cfg = BALL_CONFIGS[ball_mm]
+    ga_z0, ga_z1 = cfg["group_a_z"]
+    ga_d0, ga_d1 = cfg["group_a_d"]
+    gd_z0, gd_z1 = cfg["group_d_z"]
+    gd_d0, gd_d1 = cfg["group_d_d"]
+    tag = f"trackball-cup-{ball_mm}mm" if ball_mm != 25 else "trackball-cup"
     assert cup.is_valid and is_sound(cup), "[trackball-cup] Solid is not watertight/manifold!"
     assert len(cup.solids()) == 1 and cup.volume > 0, "[trackball-cup] Must be a single positive-volume solid!"
 
@@ -263,8 +304,8 @@ def verify_cup_wall_thickness_and_gaps(cup: bd.Solid):
                     my = 0.5 * (p1.Y() + p2.Y())
                     mz = 0.5 * (p1.Z() + p2.Z())
 
-                    is_group_a = 9.8 <= mz <= 12.0 and 0.440 <= d <= 0.470
-                    is_group_d = 21.0 <= mz <= 22.9 and 0.690 <= d <= 0.710
+                    is_group_a = ga_z0 <= mz <= ga_z1 and ga_d0 <= d <= ga_d1
+                    is_group_d = gd_z0 <= mz <= gd_z1 and gd_d0 <= d <= gd_d1
 
                     if is_group_a or is_group_d:
                         excluded_count += 1
@@ -272,67 +313,81 @@ def verify_cup_wall_thickness_and_gaps(cup: bd.Solid):
                         unexpected.append((d, (mx, my, mz), i, j))
 
     print(
-        f"[trackball-cup] JLC3DP preflight & <0.80mm check: "
+        f"[{tag}] JLC3DP preflight & <0.80mm check: "
         f"bbox={sx:.2f}x{sy:.2f}x{sz:.2f}mm, min_hole_diam={min_concave_diam:.2f}mm (>=1.50mm), "
         f"{len(unexpected)} unexpected violations ({excluded_count} known excluded pairs)"
     )
     if unexpected:
         for d, (mx, my, mz), i, j in unexpected:
             print(f"  UNEXPECTED: d={d:.4f} mm at ({mx:.2f}, {my:.2f}, {mz:.2f}) [F{i}-F{j}]")
-    assert len(unexpected) == 0, f"Trackball cup has {len(unexpected)} unexpected <0.80mm wall/gap violations!"
+    assert len(unexpected) == 0, f"[{tag}] has {len(unexpected)} unexpected <0.80mm wall/gap violations!"
 
 
-def build_trackball_assembly() -> bd.Compound:
+def build_trackball_assembly(ball_mm: int = 25) -> bd.Compound:
     """
-    Assembly of Trackball Cup with 25mm Trackball centered at (0, 0, 18.30 mm)
-    and Lens_Optical_Ref_Point at (0, 0, +3.40 mm) (exact 2.40 mm optical tracking distance).
+    Assembly of Trackball Cup with Ball and Lens_Optical_Ref_Point at (0, 0, +3.40 mm)
+    (exact 2.4000 mm optical tracking distance).
     """
-    cup = build_trackball_cup()
-    ball = bd.Sphere(radius=12.50).moved(bd.Location((0, 0, 18.30)))
+    cfg = BALL_CONFIGS[ball_mm]
+    cup = build_trackball_cup(ball_mm=ball_mm)
+    ball = bd.Sphere(radius=cfg["ball_radius"]).moved(bd.Location((0, 0, cfg["z_ball_center"])))
     ball_solid = ball.solids()[0]
-    ball_solid.label = "Trackball_25mm"
+    ball_solid.label = cfg["ball_label"]
 
     ref_point = bd.Pos(0.0, 0.0, 3.40) * bd.Circle(0.35).face()
     ref_point.label = "Lens_Optical_Ref_Point"
 
     assembly = bd.Compound(children=[cup, ball_solid, ref_point])
-    assembly.label = "Trackball_Cup_With_Ball"
+    assembly.label = "Trackball_Cup_With_Ball" if ball_mm == 25 else f"Trackball_Cup_{ball_mm}mm_With_Ball"
     return assembly
 
 if __name__ == "__main__":
+    import argparse
     from cadgen.geometry import overlap_volume
-    t0 = time.time()
-    print("Building curcur40 Trackball Cup per case_spec.md Section 4...")
-    cup = build_trackball_cup()
-    print(f"Trackball Cup solid: valid={cup.is_valid}, sound={is_sound(cup)}, volume={cup.volume:.2f} mm^3 in {time.time() - t0:.2f}s")
-    verify_cup_wall_thickness_and_gaps(cup)
-    
-    bbox = cup.bounding_box()
-    print(f"Bounding box: X=[{bbox.min.X:.2f}, {bbox.max.X:.2f}], Y=[{bbox.min.Y:.2f}, {bbox.max.Y:.2f}], Z=[{bbox.min.Z:.2f}, {bbox.max.Z:.2f}]")
 
-    # Verify zero contact with seated 25mm ball
-    ball = bd.Sphere(radius=12.50).moved(bd.Location((0, 0, 18.30))).solids()[0]
-    ov = overlap_volume(cup, ball)
-    print(f"Overlap volume with seated 25mm ball: {ov:.8f} mm^3 (ZERO CONTACT = {ov == 0.0})")
+    parser = argparse.ArgumentParser(description="Generate curcur40 Trackball Cup STEP models.")
+    parser.add_argument(
+        "--ball",
+        choices=("25", "19", "all"),
+        default="25",
+        help="Ball diameter in mm (default: 25).",
+    )
+    args = parser.parse_args()
+    target_balls = (25, 19) if args.ball == "all" else (int(args.ball),)
 
-    # Verify zero collision with LM19 optical lens
-    lens_step = ASSEMBLIES_DIR / "pmw3360-lens-pcb-assembly.step"
-    if lens_step.exists():
-        assy = bd.import_step(str(lens_step))
-        lens = assy.solids()[2]
-        ov_lens = overlap_volume(cup, lens)
-        print(f"Overlap volume with LM19 lens: {ov_lens:.8f} mm^3 (ZERO COLLISION = {ov_lens == 0.0})")
+    for ball_mm in target_balls:
+        cfg = BALL_CONFIGS[ball_mm]
+        t0 = time.time()
+        print(f"Building curcur40 {ball_mm}mm Trackball Cup...")
+        cup = build_trackball_cup(ball_mm=ball_mm)
+        print(f"Trackball Cup ({ball_mm}mm) solid: valid={cup.is_valid}, sound={is_sound(cup)}, volume={cup.volume:.2f} mm^3 in {time.time() - t0:.2f}s")
+        verify_cup_wall_thickness_and_gaps(cup, ball_mm=ball_mm)
 
-    out_step = CASES_DIR / "trackball-cup.step"
-    bd.export_step(cup, str(out_step))
-    print(f"Successfully generated:")
-    print(f" - {out_step}")
+        bbox = cup.bounding_box()
+        print(f"Bounding box: X=[{bbox.min.X:.2f}, {bbox.max.X:.2f}], Y=[{bbox.min.Y:.2f}, {bbox.max.Y:.2f}], Z=[{bbox.min.Z:.2f}, {bbox.max.Z:.2f}]")
 
-    # Build and export Trackball Cup + 25mm Ball Assembly
-    print("\nBuilding Trackball Cup with 25mm Ball Assembly...")
-    ASSEMBLIES_DIR.mkdir(parents=True, exist_ok=True)
-    assembly = build_trackball_assembly()
-    out_assembly_step = ASSEMBLIES_DIR / "trackball-cup-with-ball.step"
-    bd.export_step(assembly, str(out_assembly_step))
-    print(f"Successfully generated Assembly:")
-    print(f" - {out_assembly_step}")
+        # Verify zero contact with seated ball
+        ball = bd.Sphere(radius=cfg["ball_radius"]).moved(bd.Location((0, 0, cfg["z_ball_center"]))).solids()[0]
+        ov = overlap_volume(cup, ball)
+        print(f"Overlap volume with seated {ball_mm}mm ball: {ov:.8f} mm^3 (ZERO CONTACT = {ov == 0.0})")
+        assert ov == 0.0, f"Cup overlaps {ball_mm}mm ball ({ov:.8f} mm^3)!"
+
+        # Verify zero collision with LM19 optical lens
+        lens_step = ASSEMBLIES_DIR / "pmw3360-lens-pcb-assembly.step"
+        if lens_step.exists():
+            assy = bd.import_step(str(lens_step))
+            lens = assy.solids()[2]
+            ov_lens = overlap_volume(cup, lens)
+            print(f"Overlap volume with LM19 lens: {ov_lens:.8f} mm^3 (ZERO COLLISION = {ov_lens == 0.0})")
+            assert ov_lens == 0.0, f"Cup overlaps LM19 lens ({ov_lens:.8f} mm^3)!"
+
+        out_step = CASES_DIR / cfg["cup_step_name"]
+        bd.export_step(cup, str(out_step))
+        print(f"Successfully generated:\n - {out_step}")
+
+        print(f"\nBuilding Trackball Cup with {ball_mm}mm Ball Assembly...")
+        ASSEMBLIES_DIR.mkdir(parents=True, exist_ok=True)
+        assembly = build_trackball_assembly(ball_mm=ball_mm)
+        out_assembly_step = ASSEMBLIES_DIR / cfg["assy_step_name"]
+        bd.export_step(assembly, str(out_assembly_step))
+        print(f"Successfully generated Assembly:\n - {out_assembly_step}")
