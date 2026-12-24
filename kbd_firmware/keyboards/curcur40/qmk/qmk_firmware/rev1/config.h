@@ -47,9 +47,9 @@
  */
 #define CURCUR40_TRACKBALL_INVERT_Y 1
 
-/* Auto-Mouse Layer (Layer 4, 650 ms default timeout, physical trackball trigger) */
+/* Auto-Mouse Layer (Layer 1, 650 ms default timeout, physical trackball trigger) */
 #define POINTING_DEVICE_AUTO_MOUSE_ENABLE
-#define AUTO_MOUSE_DEFAULT_LAYER 4
+#define AUTO_MOUSE_DEFAULT_LAYER 1
 #define AUTO_MOUSE_TIME 650
 #define AUTO_MOUSE_DEBOUNCE 5
 #define AUTO_MOUSE_THRESHOLD 6

@@ -16,7 +16,7 @@ enum curcur40_keycodes {
     SCRL_TG         = QK_KB_1, // Toggle: hands-free 2D trackball inertia high-speed drag-scroll
     SCRL_SL         = QK_KB_2, // Hold: precision slow 2D trackball drag-scroll (inertia disabled)
     CURCUR40_RSVD_3 = QK_KB_3, // Reserved (formerly v2 WHL_HRZ)
-    AML_TOG         = QK_KB_4, // Toggle: enable/disable Auto-Mouse Layer (Layer 4), persisted in EEPROM
+    AML_TOG         = QK_KB_4, // Toggle: enable/disable Auto-Mouse Layer (Layer 1), persisted in EEPROM
     AML_INC         = QK_KB_5, // Adjust: increase Auto-Mouse Layer timeout by +100 ms (up to 2500 ms), persisted
     AML_DEC         = QK_KB_6, // Adjust: decrease Auto-Mouse Layer timeout by -100 ms (down to 150 ms), persisted
     LT5_SCRL_MO     = QK_KB_7, // Hold: activate Layer 5 + 2D trackball inertia high-speed drag-scroll (release restores layer & brakes)

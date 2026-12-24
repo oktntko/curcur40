@@ -44,10 +44,10 @@ make update-all
      - `SCRL_MO` (`QK_KB_0` / `USER00`): Hold for 2D inertia high-speed scroll; releasing immediately brakes and restores normal cursor tracking.
      - `SCRL_TG` (`QK_KB_1` / `USER01`): Toggle hands-free 2D inertia high-speed scroll.
      - `SCRL_SL` (`QK_KB_2` / `USER02`): Hold for slow precision 2D drag-scroll (inertia disabled).
-     - `AML_TOG` (`QK_KB_4` / `USER04`): Toggle Auto-Mouse Layer (`Layer 4`, default ON) and save to EEPROM.
+     - `AML_TOG` (`QK_KB_4` / `USER04`): Toggle Auto-Mouse Layer (`Layer 1`, default ON) and save to EEPROM.
      - `AML_INC` / `AML_DEC` (`QK_KB_5..6` / `USER05..06`): Adjust Auto-Mouse Layer timeout by `+100 ms` / `-100 ms` (`150..2500 ms`, default `650 ms`) and save to EEPROM.
      - `LT5_SCRL_MO` (`QK_KB_7` / `USER07`): Hold to activate `Layer 5` together with 2D inertia high-speed scroll; releasing turns off `Layer 5`, brakes inertia, and restores normal cursor tracking.
-   - **Auto-Mouse Layer & Instant Tap-Dance Scroll**: Physical trackball motion activates `Layer 4` (`650 ms` default timeout; normal typing keys exit immediately, modifiers stay active for `Ctrl`/`Shift`+click, and layer-switch keys prioritize the target layer and return cleanly to `Layer 0` on release). Any Vial `Tap Dance` (`TD(n)`) configured with `On Hold = SCRL_MO / SCRL_SL / LT5_SCRL_MO` resolves immediately into Hold on the first ball count (`0 ms` delay).
+   - **Auto-Mouse Layer & Instant Tap-Dance Scroll**: Physical trackball motion activates `Layer 1` (`650 ms` default timeout; normal typing keys exit immediately, modifiers stay active for `Ctrl`/`Shift`+click, and because `Layer 1` sits below `Layer 2..5`, standard QMK multi-layer priority lets switched layers naturally take precedence without custom layer-state overrides). Any Vial `Tap Dance` (`TD(n)`) configured with `On Hold = SCRL_MO / SCRL_SL / LT5_SCRL_MO` resolves immediately into Hold on the first ball count (`0 ms` delay).
    - **Touch-to-Stop & Zoom Guard**: Touching the trackball (or clicking a mouse button) during inertia coasting immediately stops movement; pressing `Ctrl`/`Alt`/`GUI` during coasting cancels inertia to prevent accidental OS zoom.
    - Tuning parameters can be overridden in `rev1/config.h` (see `rev1/curcur40_scroll.h`).
 3. **v3 Split Serial Driver & Dual-Side Host Support (`rev1/curcur40_serial_rp2040.c`)**:

@@ -27,7 +27,7 @@
         },
         {
             "name": "Auto Mouse Toggle",
-            "title": "Toggle Auto-Mouse Layer (Layer 4) ON/OFF (saved to EEPROM)",
+            "title": "Toggle Auto-Mouse Layer (Layer 1) ON/OFF (saved to EEPROM)",
             "shortName": "AML_TOG"
         },
         {
