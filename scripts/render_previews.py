@@ -81,14 +81,16 @@ def render_assembly_step(variant="choc"):
 
 
 def render_option_gallery():
-    """Render gallery images for Choc x 19mm, MX x 25mm, horizontal front-elevation profiles, and 19mm cup."""
+    """Render gallery images for Choc x 19mm, MX x 25mm (ISO / Top / Front), and 19mm cup."""
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     option_jobs = [
         # Variant & ball option isometric views
         (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc-19mm.step", "iso", ASSETS_DIR / "render_full_assembly_choc_19mm_iso.png", 1600, 1000),
         (WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step", "iso", ASSETS_DIR / "render_full_assembly_mx_iso.png", 1600, 1000),
+        # Variant & ball option top views
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc-19mm.step", "top", ASSETS_DIR / "render_full_assembly_choc_19mm_top.png", 1600, 1000),
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step", "top", ASSETS_DIR / "render_full_assembly_mx_top.png", 1600, 1000),
         # Horizontal front-elevation views (shows keycap top vs trackball apex heights clearly)
-        (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc.step", "front", ASSETS_DIR / "render_full_assembly_choc_front.png", 1600, 600),
         (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc-19mm.step", "front", ASSETS_DIR / "render_full_assembly_choc_19mm_front.png", 1600, 600),
         (WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step", "front", ASSETS_DIR / "render_full_assembly_mx_front.png", 1600, 600),
         # 19mm drop-in trackball cup renders
