@@ -41,6 +41,33 @@ def render_kicad_pcb(pcb_path: Path, out_path: Path, side="top", rotate=None, wi
     subprocess.run(cmd, check=True)
 
 
+def _run_cadgen_snapshot(step_path: Path, view_name: str, out_path: Path, w: int, h: int):
+    print(f"Rendering {out_path.name} from {step_path.name} ({view_name})...", flush=True)
+    subprocess.run(
+        [
+            str(UVX_EXE),
+            "--no-config",
+            "--managed-python",
+            "--python",
+            "3.13",
+            "--from",
+            "cadgen==0.7.26",
+            "cadgen",
+            "step",
+            "snapshot",
+            str(step_path),
+            str(out_path),
+            "--camera",
+            view_name,
+            "--width",
+            str(w),
+            "--height",
+            str(h),
+        ],
+        check=True,
+    )
+
+
 def render_assembly_step(variant="choc"):
     step_jobs = [
         (WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step", "iso", ASSETS_DIR / "render_full_assembly_iso.png", 1600, 1000),
@@ -50,30 +77,26 @@ def render_assembly_step(variant="choc"):
         (WORKSPACE / "cases" / "assemblies" / "trackball-cup-with-ball.step", "iso", ASSETS_DIR / "trackball_cup_with_ball_render.png", 1200, 1000),
     ]
     for step_path, view_name, out_path, w, h in step_jobs:
-        print(f"Rendering {out_path.name} from {step_path.name} ({view_name})...")
-        subprocess.run(
-            [
-                str(UVX_EXE),
-                "--no-config",
-                "--managed-python",
-                "--python",
-                "3.13",
-                "--from",
-                "cadgen==0.7.26",
-                "cadgen",
-                "step",
-                "snapshot",
-                str(step_path),
-                str(out_path),
-                "--camera",
-                view_name,
-                "--width",
-                str(w),
-                "--height",
-                str(h),
-            ],
-            check=True,
-        )
+        _run_cadgen_snapshot(step_path, view_name, out_path, w, h)
+
+
+def render_option_gallery():
+    """Render gallery images for Choc x 19mm, MX x 25mm, horizontal front-elevation profiles, and 19mm cup."""
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    option_jobs = [
+        # Variant & ball option isometric views
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc-19mm.step", "iso", ASSETS_DIR / "render_full_assembly_choc_19mm_iso.png", 1600, 1000),
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step", "iso", ASSETS_DIR / "render_full_assembly_mx_iso.png", 1600, 1000),
+        # Horizontal front-elevation views (shows keycap top vs trackball apex heights clearly)
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc.step", "front", ASSETS_DIR / "render_full_assembly_choc_front.png", 1600, 600),
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-choc-19mm.step", "front", ASSETS_DIR / "render_full_assembly_choc_19mm_front.png", 1600, 600),
+        (WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step", "front", ASSETS_DIR / "render_full_assembly_mx_front.png", 1600, 600),
+        # 19mm drop-in trackball cup renders
+        (WORKSPACE / "cases" / "trackball-cup-19mm.step", "iso", ASSETS_DIR / "trackball_cup_19mm_render.png", 1200, 1000),
+        (WORKSPACE / "cases" / "assemblies" / "trackball-cup-19mm-with-ball.step", "iso", ASSETS_DIR / "trackball_cup_19mm_with_ball_render.png", 1200, 1000),
+    ]
+    for step_path, view_name, out_path, w, h in option_jobs:
+        _run_cadgen_snapshot(step_path, view_name, out_path, w, h)
 
 
 def main(variant="choc"):
@@ -117,5 +140,10 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Render curcur40 3D preview images.")
     parser.add_argument("--variant", choices=("choc", "mx"), default="choc")
+    parser.add_argument("--options-only", action="store_true", help="Render only option gallery images (Choc 19mm, MX 25mm, front profiles, 19mm cup).")
     args = parser.parse_args()
-    main(variant=args.variant)
+    if args.options_only:
+        render_option_gallery()
+    else:
+        main(variant=args.variant)
+        render_option_gallery()

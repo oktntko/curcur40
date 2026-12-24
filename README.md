@@ -12,17 +12,31 @@
 
 ### 1.1 ギャラリー (Gallery)
 
-#### 本体外観（上面・底面）
+#### 本体外観（上面・底面・バリアント／ボール構成）
 
-| 上面ビュー（40キー・右手親指パターンC・25mm トラボ） | 底面ビュー（左右同一 `23.0 mm` 密閉フラット底面） |
+| 上面ビュー（Choc V2 × 25mm） | 底面ビュー（左右同一 `23.0 mm` 密閉フラット底面） |
 | :---: | :---: |
 | ![Full Assembly Top](./docs/assets/render_full_assembly_top.png) | ![Full Assembly Bottom](./docs/assets/render_full_assembly_bottom.png) |
 
-#### 25mm トラックボールカップ・光学系
-
-| トラックボールカップ単体 | 25mm ボール・光学系組込 |
+| Choc V2 × 19mm（ポン付けカップ） | Cherry MX × 25mm |
 | :---: | :---: |
-| ![Trackball Cup](./docs/assets/trackball_cup_render.png) | ![Trackball Cup with Ball](./docs/assets/trackball_cup_with_ball_render.png) |
+| ![Full Assembly Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_iso.png) | ![Full Assembly MX 25mm](./docs/assets/render_full_assembly_mx_iso.png) |
+
+#### 正面水平ビュー（キーキャップ頂点 vs ボール頂点 高さ比較）
+
+| Choc V2 × 25mm<br>（キー `26.6 mm` / 球 `37.8 mm`・`+11.2 mm`） | Choc V2 × 19mm<br>（キー `26.6 mm` / 球 `31.8 mm`・`+5.2 mm`） | Cherry MX × 25mm<br>（キー `33.2 mm` / 球 `37.8 mm`・`+4.6 mm`） |
+| :---: | :---: | :---: |
+| ![Front Choc 25mm](./docs/assets/render_full_assembly_choc_front.png) | ![Front Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_front.png) | ![Front MX 25mm](./docs/assets/render_full_assembly_mx_front.png) |
+
+#### トラックボールカップ・光学系（25mm 標準 / 19mm ポン付けオプション）
+
+| 25mm カップ単体 | 25mm ボール・光学系組込 |
+| :---: | :---: |
+| ![Trackball Cup 25mm](./docs/assets/trackball_cup_render.png) | ![Trackball Cup 25mm with Ball](./docs/assets/trackball_cup_with_ball_render.png) |
+
+| 19mm ポン付けカップ単体 | 19mm ボール組込 |
+| :---: | :---: |
+| ![Trackball Cup 19mm](./docs/assets/trackball_cup_19mm_render.png) | ![Trackball Cup 19mm with Ball](./docs/assets/trackball_cup_19mm_with_ball_render.png) |
 
 #### 基板・トッププレート外観
 
