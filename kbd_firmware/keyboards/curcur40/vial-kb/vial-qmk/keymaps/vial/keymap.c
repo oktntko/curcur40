@@ -68,10 +68,13 @@ void curcur40_apply_vial_presets(bool reset_keymap) {
     }
 
     /* Macro M0: down(LGUI, LALT) -> tap(SPACE) -> up(LGUI, LALT)
-     * Macro M1: tap(BTN1) -> delay(30ms) -> tap(BTN1) */
+     * Macro M1: tap(BTN1) -> delay(30ms) -> tap(BTN1)
+     * Note: Vial decodes SS_DELAY_CODE (0x01, 0x04) as two 1-based base-255 bytes
+     *   d0 = (ms % 255) + 1, d1 = (ms / 255) + 1  (30 ms -> 0x1F, 0x01),
+     *   unlike QMK's ASCII SS_DELAY(30) ("30|") which decodes as 12035 ms + "|". */
     static const uint8_t default_macros[] =
         SS_DOWN(X_LGUI) SS_DOWN(X_LALT) SS_TAP(X_SPC) SS_UP(X_LGUI) SS_UP(X_LALT) "\0"
-        SS_TAP(X_MS_BTN1) SS_DELAY(30) SS_TAP(X_MS_BTN1) "\0";
+        SS_TAP(X_MS_BTN1) "\x01\x04\x1f\x01" SS_TAP(X_MS_BTN1) "\0";
     dynamic_keymap_macro_set_buffer(0, sizeof(default_macros), (uint8_t *)default_macros);
 
 #    ifdef VIAL_TAP_DANCE_ENABLE
