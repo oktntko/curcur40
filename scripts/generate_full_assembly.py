@@ -119,8 +119,8 @@ RIGHT_SWITCHES = [
     (  33.3375,  28.57500),
     (  14.2875,   0.00000),   # 40th key rEXSW1 (replaces inertia wheel)
     (  14.2875,  19.05000),
-    (  43.9625,  52.38750),   # rSW8 (Pattern C)
-    (  63.0125,  52.38750),   # rSW9 (Pattern C)
+    (  14.2875,  57.18750),   # rSW8 (Inner thumb, mirrors Left EXSW3)
+    (  33.3375,  52.38750),   # rSW9 (Inner thumb 2, mirrors Left SW1)
 ]
 
 VARIANTS = {
@@ -159,17 +159,17 @@ RIGHT_PERIMETER_HOLES_XY = [
     ("R2",  100.7500,  2.3500),
     ("R3",  100.7500, 21.4000),
     ("R4",   42.1500, 19.0500),
-    ("R5",   53.4875, 62.6000),
-    ("R6",   60.4500, 38.5000),
+    ("R5",   27.0000, 62.2000),
+    ("R6",   81.5000, 36.0000),
 ]
 
-# v3 Trackball center: (20.1500, 52.3875) in Right PCB coords, raised +3.00 mm (Sensor PCB B.Cu = -17.60 mm)
-TB_CENTER_PCB = (20.1500, 52.3875)
+# Trackball center: (58.0000, 52.3875) in Right PCB coords (pinky-side), raised +3.00 mm (Sensor PCB B.Cu = -17.60 mm)
+TB_CENTER_PCB = (58.0000, 52.3875)
 RIGHT_TB_HOLES_PCB = [
-    ("TB1",  8.1500, 41.0875, -17.61),
-    ("TB2", 32.1500, 41.0875, -17.61),
-    ("TB3",  8.1500, 63.6875, -17.61),
-    ("TB4", 32.1500, 63.6875, -17.61),
+    ("TB1", 46.0000, 41.0875, -17.61),
+    ("TB2", 70.0000, 41.0875, -17.61),
+    ("TB3", 46.0000, 63.6875, -17.61),
+    ("TB4", 70.0000, 63.6875, -17.61),
 ]
 
 

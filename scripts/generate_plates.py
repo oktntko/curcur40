@@ -31,8 +31,8 @@ RIGHT_MOUNTING_HOLES = [
     ( 100.7500,   2.3500, 2.20),  # R2: Pinky North 4-key valley (rSW13/14/17/18)
     ( 100.7500,  21.4000, 2.20),  # R3: Pinky South 4-key valley (rSW14/15/16/17)
     (  42.1500,  19.0500, 2.20),  # R4: Index South 4-key valley (rSW2/3/6/7)
-    (  53.4875,  62.6000, 2.20),  # R5: South Thumb valley between rSW8 & rSW9
-    (  60.4500,  38.5000, 2.20),  # R6: Outer Thumb valley (North of rSW8/rSW9)
+    (  27.0000,  62.2000, 2.20),  # R5: Inner Thumb valley between rSW8 & rSW9 (mirrors L5)
+    (  81.5000,  36.0000, 2.20),  # R6: Outer South valley (South of rSW10/rSW15, East of TB cutout)
 ]
 
 LEFT_SWITCHES = [
@@ -82,12 +82,12 @@ RIGHT_SWITCHES = [
     # Inner 2 keys (Corne v4.1 / v1.0.0, mirror symmetric with Left EXSW1 / EXSW2)
     (  14.2875,   0.00000),  # rEXSW1 (4,6)
     (  14.2875,  19.05000),  # rEXSW2 (5,6)
-    # Thumb 2 keys (Pattern C at v1 J-to-thumb distance ΔY = 45.24375 mm = 2.375u -> Y = 52.38750 mm)
-    (  43.9625,  52.38750),  # rSW8  (7,4)
-    (  63.0125,  52.38750),  # rSW9  (7,3)
+    # Thumb 2 keys (Inner, mirrored from Left EXSW3 & SW1) + Pinky-side Trackball at X=58.00
+    (  14.2875,  57.18750),  # rSW8  (7,4) — mirrors Left EXSW3
+    (  33.3375,  52.38750),  # rSW9  (7,3) — mirrors Left SW1
 ]
 
-RIGHT_TRACKBALL_CIRCLE = (20.1500, 52.3875, 14.3125)  # Closed Ø 28.625 mm circular cutout (0.3125 mm uniform gap to Ø 28.00 mm cup, 1.2750 mm West & 1.0000 mm South solid FR-4 webs)
+RIGHT_TRACKBALL_CIRCLE = (58.0000, 52.3875, 14.3125)  # Closed Ø 28.625 mm circular cutout (0.3125 mm uniform gap to Ø 28.00 mm cup)
 
 
 def round_polygon_with_fillets(pts_and_radii):

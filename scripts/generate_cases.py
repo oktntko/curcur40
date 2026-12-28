@@ -149,15 +149,15 @@ def get_case_hole_specs(is_right=True, variant="choc"):
             ("R2", 100.7500,  2.3500, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
             ("R3", 100.7500, 21.4000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
             ("R4",  42.1500, 19.0500, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
-            ("R5",  53.4875, 62.6000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
-            ("R6",  60.4500, 38.5000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("R5",  27.0000, 62.2000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
+            ("R6",  81.5000, 36.0000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
         ]
-        # Trackball center in v3 PCB coords: (20.1500, 52.3875), mounting ears at (+/-12.00, +/-11.30)
+        # Trackball center in Right PCB coords: (58.0000, 52.3875), mounting ears at (+/-12.00, +/-11.30)
         tb_pcb = [
-            ("TB1",  8.1500, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
-            ("TB2", 32.1500, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
-            ("TB3",  8.1500, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
-            ("TB4", 32.1500, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB1", 46.0000, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB2", 70.0000, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB3", 46.0000, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB4", 70.0000, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
         ]
         return [
             (tag, x + 14.2875, -(y + 57.1500), z_top, z_bot, z_ins, r_b)

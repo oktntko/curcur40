@@ -1320,16 +1320,16 @@ def build_and_export_panel_3in1(variant="choc"):
         ("V_EDGE",  22.0 + dy_l,   8.0000, -1, 0.10),
         ("V_EDGE", cfg["l_v_east_top"] + dy_l, 122.3000, +1, 0.10),
         ("V_EDGE",  52.0 + dy_l, 122.3000, +1, 0.10),
-        # Right Main PCB (9 tabs)
+        # Right Main PCB (9 tabs — updated for inner-thumb south edge X=[5.76..42.90] & inner west edge Y=[35.05..66.50])
         ("H_EDGE", cfg["r_h_top_west"] + dx_r, 201.3250, +1, 0.10),
         ("H_EDGE", -21.0 + dx_r, 201.3250, +1, 0.10),
-        ("H_EDGE", -70.0 + dx_r, 109.5125, -1, 0.10),
-        ("H_EDGE", -44.0 + dx_r, 109.5125, -1, 0.10),
+        ("H_EDGE", -36.0 + dx_r, 109.5125, -1, 0.10),
+        ("H_EDGE", -14.0 + dx_r, 109.5125, -1, 0.10),
         ("H_EDGE", -101.0 + dx_r, 135.63125, -1, 0.10),
         ("V_EDGE",  16.0 + dy_r,   8.0000, -1, 0.10),
         ("V_EDGE", cfg["r_v_west_bot"] + dy_r,   8.0000, -1, 0.10),
         ("V_EDGE", -10.0 + dy_r, 122.3000, +1, 0.10),
-        ("V_EDGE", -52.0 + dy_r, 122.3000, +1, 0.10),
+        ("V_EDGE", -45.0 + dy_r, 122.3000, +1, 0.10),
         # PMW3360 Sensor Sub-PCB (4 tabs)
         ("H_EDGE", 27.7 + dx_p,  90.4125, -1, 0.10),
         ("H_EDGE", 17.7 + dx_p, 119.6125, +1, 0.10),
