@@ -12,8 +12,8 @@ and verify zero B-rep interference + minimum clearances + 6-DOF retention across
 - Left & Right FR-4 Top Plates (Z = -3.60 to -2.00 mm, retained via 40x Kailh Choc V2 switch snap-fit,
   with 12x Ø 4.40 mm screw-head clearance holes & Right Ø 28.625 mm closed circular trackball cutout)
 - 40x Kailh Choc V2 Low-Profile Keyswitches (21 Left + 19 Right, including 40th key rEXSW1) + 40x Keycaps
-- Raised Trackball Cup placed on Sensor PCB F.Cu at (34.4375, -109.5375, -16.00 mm), Rim at Z = -2.00 mm (flush with Top Plate top)
-- 25mm Trackball Sphere at (34.4375, -109.5375, +2.30 mm) + `Lens_Optical_Ref_Point` at Z = -12.60 mm (exact 2.4000 mm optical gap)
+- Raised Trackball Cup placed on Sensor PCB F.Cu at (72.2875, -109.5375, -16.00 mm), Rim at Z = -2.00 mm (flush with Top Plate top)
+- 25mm Trackball Sphere at (72.2875, -109.5375, +2.30 mm) + `Lens_Optical_Ref_Point` at Z = -12.60 mm (exact 2.4000 mm optical gap)
 - PMW3360 Sensor IC & LM19-LSI Optical Lens (with trimmed Z_rel = -4.50 mm round positioning guide pins at Z = -20.50 mm)
 - 16x Unified M2 Brass Heat-Set Inserts (M2 x L=3.0 x OD=3.2 mm) + 16x Unified M2 x 6.0 mm Screws:
     - 12x Key-Valley (6 Left L1-L6 + 6 Right R1-R6, clamping Main PCB F.Cu Z = -4.20 mm into Ø 5.20 mm Case Bosses at Z = -5.80 mm)
@@ -523,7 +523,7 @@ BALL_ASSEMBLY_CONFIGS = {
     },
     19: {
         "z_bottom": -23.0000,       # Drop-in inside standard v3 23.00 mm case & Ø 28.625 mm top plate!
-        "tb_dx": 0.0000,            # Concentric with 25mm ball (X=20.15, Y=52.3875); wide 5.31 mm gap to rSW8 cap
+        "tb_dx": 0.0000,            # Concentric with 25mm ball (X=58.00, Y=52.3875); wide 5.91 mm gap to rSW9 cap
         "tb_cz": -16.0000,
         "pmw_offset_z": -17.6000,
         "tb_ins_top": -17.6100,

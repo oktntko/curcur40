@@ -211,7 +211,7 @@ def annotate_front_view(img_path: Path, key_top_mm: float, ball_top_mm: float, b
 
     # 3. Ball apex height (right outside; label placed above-left of arrow top so it never clips)
     x_b = rb[2] + 24
-    ball_top_bb = _find_fg_bbox(img, rb[0], rb[0] + int(0.45 * (rb[2] - rb[0])), max(0, y_ball - 2), y_ball + 6)
+    ball_top_bb = _find_fg_bbox(img, rb[0] + int(0.30 * (rb[2] - rb[0])), rb[0] + int(0.65 * (rb[2] - rb[0])), max(0, y_ball - 2), y_ball + 6)
     x_ball_cx = 0.5 * (ball_top_bb[0] + ball_top_bb[2]) if ball_top_bb else (rb[0] + 60)
     _draw_dim_segment(
         draw, (x_b, y_bot), (x_b, y_ball),

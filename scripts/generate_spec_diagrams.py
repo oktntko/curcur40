@@ -291,39 +291,39 @@ def generate_ports_and_screws_diagram():
 def generate_trackball_optical_diagram():
     fig, ax = plt.subplots(figsize=(12, 7.8), dpi=200)
     ax.set_xlim(-26, 26)
-    ax.set_ylim(-12.5, 32)
+    ax.set_ylim(-10.5, 32)
     ax.set_facecolor('#f8f9fa')
     fig.patch.set_facecolor('#ffffff')
 
     ball_center = (0, 18.30)
     ball = patches.Circle(ball_center, 12.50, linewidth=1.5, edgecolor='#0077b6', facecolor='#90e0ef', alpha=0.35)
     ax.add_patch(ball)
-    ax.text(0, 18.30, "Ø 25 mm Trackball Sphere\n(Center Z_rel = +18.30 / Global Z = -0.70 mm)", ha='center', va='center', fontsize=10, fontweight='bold', color='#03045e')
+    ax.text(0, 18.30, "Ø 25 mm Trackball Sphere\n(Center Z_rel = +18.30 / Global Z = +2.30 mm)", ha='center', va='center', fontsize=10, fontweight='bold', color='#03045e')
 
     cup_outline = patches.Arc(ball_center, 27.0, 27.0, theta1=200, theta2=340, linewidth=3, color='#023e8a')
     ax.add_patch(cup_outline)
-    ax.text(-18.2, 11.8, "Trackball Cup Body\n(Rim Z_rel=+14.0 / Global -5.0\nEnclosed by Ø28.625 Plate Hole!)", ha='center', va='center', fontsize=8.6, fontweight='bold', color='#023e8a')
+    ax.text(-18.2, 11.8, "Trackball Cup Body\n(Rim Z_rel=+14.0 / Global -2.0\nFlush with Ø28.625 Plate Hole!)", ha='center', va='center', fontsize=8.6, fontweight='bold', color='#023e8a')
 
     lens_body = patches.Rectangle((-8.25, 0.0), 16.5, 3.4, linewidth=1.2, edgecolor='#f77f00', facecolor='#ffd166', alpha=0.75)
     lens_flange = patches.Rectangle((-10.5, 3.40), 21.0, 1.4, linewidth=1.5, edgecolor='#f77f00', facecolor='#fcbf49', alpha=0.85)
     ax.add_patch(lens_body)
     ax.add_patch(lens_flange)
-    ax.text(0, 4.1, "LM19 Lens Flange (Z_rel = +3.40..+4.80 / Global Z = -15.60..-14.20 mm)", ha='center', va='center', fontsize=8.2, fontweight='bold', color='#7f4f24')
-    ax.annotate('2.40 mm Optical Tracking Distance\n(Flange Z=-15.60 to Ball Bottom Z=-13.20)',
+    ax.text(0, 4.1, "LM19 Lens Flange (Z_rel = +3.40..+4.80 / Global Z = -12.60..-11.20 mm)", ha='center', va='center', fontsize=8.2, fontweight='bold', color='#7f4f24')
+    ax.annotate('2.40 mm Optical Tracking Distance\n(Flange Z=-12.60 to Ball Bottom Z=-10.20)',
                 xy=(0, 5.80), xytext=(8.5, 8.2),
                 arrowprops=dict(facecolor='#0077b6', shrink=0.05, width=1, headwidth=4),
                 fontsize=8, fontweight='bold', color='#0077b6',
                 bbox=dict(boxstyle="round,pad=0.2", fc="#e0f2fe", ec="#0077b6", lw=0.8))
 
-    # Uncut transparent round positioning guide pins (Z_rel = -6.50 .. 0.00 mm) passing through PMW3360 ear holes!
-    pin_guide = patches.Rectangle((-0.95, -6.50), 1.90, 6.50, linewidth=1.3, edgecolor='#d97706', facecolor='#fde68a', alpha=0.92, zorder=6)
+    # Trimmed round positioning guide pins (Z_rel = -4.50 .. 0.00 mm, ~2.0mm trimmed below PMW3360)
+    pin_guide = patches.Rectangle((-0.95, -4.50), 1.90, 4.50, linewidth=1.3, edgecolor='#d97706', facecolor='#fde68a', alpha=0.92, zorder=6)
     ax.add_patch(pin_guide)
     leg_left = patches.Rectangle((-7.1, -3.35), 1.0, 3.35, linewidth=1.2, edgecolor='#d48b00', facecolor='#ffb703')
     leg_right = patches.Rectangle((6.2, -3.35), 1.0, 3.35, linewidth=1.2, edgecolor='#d48b00', facecolor='#ffb703')
     ax.add_patch(leg_left)
     ax.add_patch(leg_right)
-    ax.annotate('Uncut LM19 Guide Pins (Z_rel = -6.50)\npass through PMW3360 ear holes\n(NO pin cutting required!)',
-                xy=(0.95, -5.6), xytext=(-24.2, -5.6),
+    ax.annotate('Trimmed LM19 Guide Pins (Z_rel = -4.50)\nFlush-cut ~2.0 mm below PMW3360\n(Global Z = -20.50 mm)',
+                xy=(0.95, -4.3), xytext=(-24.2, -4.8),
                 arrowprops=dict(facecolor='#d97706', shrink=0.05, width=1, headwidth=4),
                 fontsize=7.8, fontweight='bold', color='#92400e',
                 bbox=dict(boxstyle="round,pad=0.2", fc="#fef3c7", ec="#d97706", lw=0.9))
@@ -332,8 +332,8 @@ def generate_trackball_optical_diagram():
     pcb_right = patches.Rectangle((8.45, -1.6), 15.55, 1.6, linewidth=1.5, edgecolor='#2d6a4f', facecolor='#52b788', alpha=0.85)
     ax.add_patch(pcb_left)
     ax.add_patch(pcb_right)
-    ax.text(-16, -0.8, "Sensor PCB (-20.6..-19.0)", ha='center', va='center', fontsize=8.3, fontweight='bold', color='#ffffff')
-    ax.text(16, -0.8, "Sensor PCB (-20.6..-19.0)", ha='center', va='center', fontsize=8.3, fontweight='bold', color='#ffffff')
+    ax.text(-16, -0.8, "Sensor PCB (-17.6..-16.0)", ha='center', va='center', fontsize=8.3, fontweight='bold', color='#ffffff')
+    ax.text(16, -0.8, "Sensor PCB (-17.6..-16.0)", ha='center', va='center', fontsize=8.3, fontweight='bold', color='#ffffff')
     ax.text(0, -0.8, "PCB Cutout (16.9 x 8.7 mm)", ha='center', va='center', fontsize=7.5, fontweight='bold', color='#1b4332')
 
     pmw_body = patches.Rectangle((-8.1, -4.01), 16.2, 2.41, linewidth=1.5, edgecolor='#14213d', facecolor='#2b2d42', alpha=0.95, zorder=4)
@@ -348,15 +348,15 @@ def generate_trackball_optical_diagram():
                 fontsize=8, fontweight='bold', color='#cca000',
                 bbox=dict(boxstyle="round,pad=0.2", fc="#fff9db", ec="#cca000", lw=0.8))
 
-    floor = patches.Rectangle((-24, -11.6), 48, 2.4, linewidth=2, edgecolor='#495057', facecolor='#ced4da', alpha=0.7)
+    floor = patches.Rectangle((-24, -7.0), 48, 1.5, linewidth=2, edgecolor='#495057', facecolor='#ced4da', alpha=0.7)
     ax.add_patch(floor)
-    ax.text(0, -10.4, "11.80° Continuous Tilted Sealed Case Floor (6.60 mm Slab / >=1.09..1.26 mm Pocket Ceiling)\n(Zero Interior Relief Pocket or Lens Pin Cutting Needed!)", ha='center', va='center', fontsize=8.4, fontweight='bold', color='#212529')
+    ax.text(0, -6.25, "23.00 mm Flat Sealed Case Bottom (1.50 mm Solid Wall: Z = -21.50 .. -23.00 mm)", ha='center', va='center', fontsize=8.4, fontweight='bold', color='#212529')
 
-    ax.annotate('', xy=(2.5, -6.50), xytext=(2.5, -9.20),
+    ax.annotate('', xy=(2.5, -4.50), xytext=(2.5, -5.50),
                 arrowprops=dict(arrowstyle='<->', color='#d90429', lw=1.8))
-    ax.text(3.5, -7.85, "Clearance: >= 0.71 mm below Uncut Pins & >= 0.47 mm below J1!\n(11.80° Tenting gives continuous step-free floor)", ha='left', va='center', fontsize=8.0, fontweight='bold', color='#d90429')
+    ax.text(3.5, -5.00, "Clearance: 1.00 mm below Trimmed Pins & 0.855 mm below J1!", ha='left', va='center', fontsize=8.0, fontweight='bold', color='#d90429')
 
-    ax.set_title("Trackball & Optical Sensor Stackup (-3.00mm Sunken Cup & Uncut LM19-LSI Guide Pins)", fontsize=12.6, fontweight='bold', pad=15)
+    ax.set_title("curcur40 v3 Trackball & Optical Sensor Stackup (Flush Rim Z=-2.00mm & 23.00mm Flat Case)", fontsize=12.4, fontweight='bold', pad=15)
     ax.axis('off')
 
     plt.tight_layout()
@@ -369,30 +369,27 @@ def generate_trackball_optical_diagram():
 def generate_trackball_cup_fastening_diagram():
     fig, ax = plt.subplots(figsize=(13, 8.8), dpi=200)
     ax.set_xlim(-16, 26)
-    ax.set_ylim(-8.5, 5.2)
+    ax.set_ylim(-8.0, 5.2)
     ax.set_facecolor('#f8f9fa')
     fig.patch.set_facecolor('#ffffff')
 
     # Center axis (X = 0)
-    ax.plot([0, 0], [-8.0, 4.5], linestyle='-.', color='#888888', lw=1.2, zorder=1)
+    ax.plot([0, 0], [-7.5, 4.5], linestyle='-.', color='#888888', lw=1.2, zorder=1)
     ax.text(0, 4.6, "Center Line (CL)", ha='center', va='bottom', fontsize=9, color='#666666', fontweight='bold')
 
-    # -------------------------------------------------------------
     # Layer 3: Case Boss at TB1..TB4 (Boss Top Z_rel = -1.60 / Global Z = -17.60 mm)
     # OD Ø6.00 mm (X = ±3.00), Blind Ø2.85 mm pilot bore 3.80 mm deep to Z_rel = -5.40 (Global Z = -21.40 mm)
-    # Rising from 100% Sealed 2.40 mm Tilted Case Floor!
-    # -------------------------------------------------------------
     case_boss = patches.Polygon(
         [
-            (-14.0, -7.80), (14.0, -7.80), (14.0, -5.40),
-            (3.00, -5.40), (3.00, -1.60), (1.425, -1.60), (1.425, -5.40),
-            (-1.425, -5.40), (-1.425, -1.60), (-3.00, -1.60), (-3.00, -5.40),
-            (-14.0, -5.40),
+            (-14.0, -7.00), (14.0, -7.00), (14.0, -5.50),
+            (3.00, -5.50), (3.00, -1.60), (1.425, -1.60), (1.425, -5.40),
+            (-1.425, -5.40), (-1.425, -1.60), (-3.00, -1.60), (-3.00, -5.50),
+            (-14.0, -5.50),
         ],
         closed=True, linewidth=1.5, edgecolor='#343a40', facecolor='#adb5bd', alpha=0.92, zorder=2
     )
     ax.add_patch(case_boss)
-    ax.text(0, -6.65, "100% Sealed Case Bottom Wall (>=1.09 mm Solid above 5.20 mm Stand Pocket)",
+    ax.text(0, -6.25, "100% Sealed Flat Case Bottom Wall (1.50 mm Solid: Z = -21.50 .. -23.00 mm)",
             ha='center', va='center', fontsize=8.7, fontweight='bold', color='#212529', zorder=3)
 
     # Brass Heat-Set Insert (M2 x L=3.0 x OD=3.2 mm: Z_rel = -4.60 to -1.60 mm)
@@ -401,26 +398,19 @@ def generate_trackball_cup_fastening_diagram():
     ax.add_patch(ins_l)
     ax.add_patch(ins_r)
 
-    # -------------------------------------------------------------
     # Layer 2: Sensor PCB (Z_rel = -1.60 to 0.00, Thickness 1.60 mm, Straight Ø2.40 mm hole)
-    # -------------------------------------------------------------
     pcb_left = patches.Rectangle((-14, -1.60), 12.80, 1.60, linewidth=1.5, edgecolor='#1b4332', facecolor='#52b788', alpha=0.90, zorder=2)
     pcb_right = patches.Rectangle((1.20, -1.60), 12.80, 1.60, linewidth=1.5, edgecolor='#1b4332', facecolor='#52b788', alpha=0.90, zorder=2)
     ax.add_patch(pcb_left)
     ax.add_patch(pcb_right)
 
-    # -------------------------------------------------------------
     # Layer 1: Cup Flat Mounting Ear (Z_rel = 0.00 to +2.00, Height 2.00 mm, Straight Ø2.40 mm hole)
-    # -------------------------------------------------------------
     ear_left = patches.Rectangle((-9.0, 0.00), 7.80, 2.00, linewidth=1.5, edgecolor='#1d3557', facecolor='#457b9d', alpha=0.90, zorder=2)
     ear_right = patches.Rectangle((1.20, 0.00), 7.80, 2.00, linewidth=1.5, edgecolor='#1d3557', facecolor='#457b9d', alpha=0.90, zorder=2)
     ax.add_patch(ear_left)
     ax.add_patch(ear_right)
 
-    # -------------------------------------------------------------
     # Top-Down Unified M2 x 6.0mm Screw
-    # Head rests at Z_rel = +2.00, shank Ø2.0 x 6.0mm reaches Z_rel = -4.00 (engages 2.40mm into 3.0mm insert!)
-    # -------------------------------------------------------------
     top_head = patches.Rectangle((-1.95, 2.00), 3.90, 1.15, linewidth=1.5, edgecolor='#212529', facecolor='#6c757d', zorder=6)
     top_shaft = patches.Rectangle((-1.00, -4.00), 2.00, 6.00, linewidth=1.5, edgecolor='#212529', facecolor='#495057', zorder=5)
     ax.add_patch(top_head)
@@ -441,38 +431,38 @@ def generate_trackball_cup_fastening_diagram():
     dim_left(2.00, 0.00, "1. Flat Cup Ear:\n2.00 mm (Ø2.4)", -10.2, '#1d3557')
     dim_left(0.00, -1.60, "2. Sensor PCB:\n1.60 mm (Ø2.4)", -10.2, '#1b4332')
     dim_left(-1.60, -4.60, "3. Brass Insert:\n3.00 mm (M2)", -10.2, '#7f5539')
-    dim_left(-5.40, -7.80, "4. Sealed Floor:\n2.40 mm Solid", -10.2, '#343a40')
+    dim_left(-5.50, -7.00, "4. Sealed Floor:\n1.50 mm Solid", -10.2, '#343a40')
 
     # Right Annotations
-    ax.annotate('Unified Top-Down M2 × 6.0mm Screw\n• Same screw length as all 19 fastening points!\n• Clamps 2.00mm Cup Ear + 1.60mm Sensor PCB\n• Engages 2.40mm (6 full threads) into Brass Insert',
+    ax.annotate('Unified Top-Down M2 × 6.0mm Screw\n• Same screw length across all 16 fastening points!\n• Clamps 2.00mm Cup Ear + 1.60mm Sensor PCB\n• Engages 2.40mm (6 full threads) into Brass Insert',
                 xy=(1.95, 2.55), xytext=(8.5, 2.7),
                 arrowprops=dict(facecolor='#212529', shrink=0.05, width=1.1, headwidth=5),
                 fontsize=8.3, fontweight='bold', color='#212529',
                 bbox=dict(boxstyle="round,pad=0.25", fc="#e9ecef", ec="#212529", lw=0.8))
 
-    ax.annotate('Simplified Flat Cup Ear (Height: 2.00 mm)\n• Straight Ø2.40mm clearance hole (zero stepped bore!)\n• Eliminates 5.50mm standoffs & <0.80mm ear steps',
+    ax.annotate('Simplified Flat Cup Ear (Height: 2.00 mm)\n• Straight Ø2.40mm clearance hole (zero stepped bore!)\n• Eliminates standoffs & <0.80mm ear steps',
                 xy=(3.5, 1.0), xytext=(8.5, 0.4),
                 arrowprops=dict(facecolor='#1d3557', shrink=0.05, width=1.1, headwidth=5),
                 fontsize=8.3, fontweight='bold', color='#1d3557',
                 bbox=dict(boxstyle="round,pad=0.25", fc="#e0f2fe", ec="#1d3557", lw=0.8))
 
-    ax.annotate('Sensor PCB Sandwich (Thickness: 1.60 mm, Hole: Ø2.40 mm)\n• Sandwiched directly between Boss (-20.6) & Cup (-19.0)',
+    ax.annotate('Sensor PCB Sandwich (Thickness: 1.60 mm, Hole: Ø2.40 mm)\n• Sandwiched directly between Boss (-17.6) & Cup (-16.0)',
                 xy=(3.5, -0.8), xytext=(8.5, -1.7),
                 arrowprops=dict(facecolor='#1b4332', shrink=0.05, width=1.1, headwidth=5),
                 fontsize=8.3, fontweight='bold', color='#1b4332',
                 bbox=dict(boxstyle="round,pad=0.25", fc="#d8f3dc", ec="#1b4332", lw=0.8))
 
-    ax.annotate('Case Heat-Set Boss (Top Z = -20.60 mm, OD Ø6.00 mm)\n• Blind Ø2.85mm pilot bore (depth 3.80mm to Z = -24.40)\n• M2 × L3.0 × OD3.2mm Brass Heat-Set Insert\n• 100% sealed outer bottom (zero counterbores)',
+    ax.annotate('Case Heat-Set Boss (Top Z = -17.60 mm, OD Ø6.00 mm)\n• Blind Ø2.85mm pilot bore (depth 3.80mm to Z = -21.40)\n• M2 × L3.0 × OD3.2mm Brass Heat-Set Insert\n• 100% sealed outer bottom (1.60mm below bore)',
                 xy=(3.00, -3.20), xytext=(8.5, -4.2),
                 arrowprops=dict(facecolor='#7f5539', shrink=0.05, width=1.1, headwidth=5),
                 fontsize=8.3, fontweight='bold', color='#7f5539',
                 bbox=dict(boxstyle="round,pad=0.25", fc="#fefae0", ec="#7f5539", lw=0.8))
 
-    ax.annotate('', xy=(-3.0, -5.8), xytext=(3.0, -5.8),
+    ax.annotate('', xy=(-3.0, -5.6), xytext=(3.0, -5.6),
                 arrowprops=dict(arrowstyle='<->', color='#343a40', lw=1.0))
-    ax.text(0, -6.0, "Boss OD Ø 6.00 mm", ha='center', va='top', fontsize=8.0, color='#343a40', fontweight='bold')
+    ax.text(0, -5.8, "Boss OD Ø 6.00 mm", ha='center', va='top', fontsize=8.0, color='#343a40', fontweight='bold')
 
-    ax.set_title("Trackball Cup 4-Hole Fastening Architecture (2.00mm Flat Ear + Top-Down M2×6mm + Brass Heat-Set Insert)", fontsize=12.5, fontweight='bold', pad=15)
+    ax.set_title("curcur40 v3 Trackball Cup 4-Hole Fastening Architecture (All 16 Points Unified M2×6.0mm)", fontsize=12.4, fontweight='bold', pad=15)
     ax.axis('off')
 
     plt.tight_layout()
@@ -653,7 +643,7 @@ def generate_trackball_cup_detail_drawing():
     ax2.add_patch(claw_w_top)
     ax2.text(-14.6, 0, "West Claw\n(180°)", ha='right', va='center', fontsize=8, fontweight='bold', color='#03045e')
 
-    ax2.annotate('South (270°): Claw-Free (爪なし)\n• Uniform rim at Z_rel = +14.00 mm (Global -5.00)\n• Enclosed under Ø28.625mm Top Plate (親指開放＆着脱可能)',
+    ax2.annotate('South (270°): Claw-Free (爪なし)\n• Uniform rim at Z_rel = +14.00 mm (Global -2.00)\n• Flush inside Ø28.625mm Top Plate (親指開放＆着脱可能)',
                  xy=(0, -14.0), xytext=(0, -21.5),
                  arrowprops=dict(facecolor='#1d3557', shrink=0.05, width=1.0, headwidth=4),
                  fontsize=7.8, fontweight='bold', color='#1d3557', ha='center',
@@ -728,7 +718,7 @@ def generate_trackball_cup_detail_drawing():
     ax3.add_patch(patches.Circle((11.06, 10.56), 1.0, lw=1.2, ec='#6a040f', fc='#d90429', zorder=6))
     ax3.add_patch(patches.Circle((-5.53, 10.56), 1.0, lw=1.1, ls='--', ec='#6a040f', fc='#fca5a5', zorder=6))
 
-    ax3.annotate('South Side (270°): No Claw (爪なし)\n• Uniform rim: Z = +14.00 mm (Global -5.00)\n• Enclosed under Ø28.625mm Top Plate\n• Preserves 7.67mm claw flex & finger grip',
+    ax3.annotate('South Side (270°): No Claw (爪なし)\n• Uniform rim: Z = +14.00 mm (Global -2.00)\n• Flush inside Ø28.625mm Top Plate\n• Preserves 7.67mm claw flex & finger grip',
                  xy=(-13.0, 14.0), xytext=(-25.2, 21.8),
                  arrowprops=dict(facecolor='#1d3557', shrink=0.05, width=1.0, headwidth=4),
                  fontsize=7.3, fontweight='bold', color='#1d3557',
