@@ -631,12 +631,12 @@ def generate_trackball_cup_detail_drawing():
     cup_out = patches.Circle((0, 0), 14.0, linewidth=2.0, edgecolor='#1d3557', facecolor='#a8dadc', alpha=0.55, zorder=5)
     ax2.add_patch(cup_out)
 
-    cup_in = patches.Circle((0, 0), 12.75, linewidth=1.5, edgecolor='#0077b6', facecolor='#e0f2fe', alpha=0.7, zorder=6)
+    cup_in = patches.Circle((0, 0), 12.95, linewidth=1.5, edgecolor='#0077b6', facecolor='#e0f2fe', alpha=0.7, zorder=6)
     ax2.add_patch(cup_in)
 
     ball_top = patches.Circle((0, 0), 12.50, linewidth=1.5, edgecolor='#023e8a', facecolor='#caf0f8', alpha=0.5, linestyle='--', zorder=7)
     ax2.add_patch(ball_top)
-    ax2.text(0, 0, "Ø25.0 mm Trackball\n(Bowl R=12.75, +0.25mm gap)", ha='center', va='center', fontsize=7.6, fontweight='bold', color='#03045e', zorder=8)
+    ax2.text(0, 0, "Ø25.0 mm Trackball\n(Bowl R=12.95, +0.45mm gap)", ha='center', va='center', fontsize=7.6, fontweight='bold', color='#03045e', zorder=8)
 
     peep = patches.Rectangle((-5.5, -4.0), 11.0, 8.0, linewidth=1.2, edgecolor='#e76f51', facecolor='#fcbf49', alpha=0.85, zorder=7)
     ax2.add_patch(peep)

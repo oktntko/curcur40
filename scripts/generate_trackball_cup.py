@@ -22,7 +22,7 @@ BALL_CONFIGS = {
     25: {
         "ball_radius": 12.50,
         "r_outer": 14.00,
-        "r_inner": 12.75,
+        "r_inner": 12.95,        # Ø 25.90 mm inner bowl (+0.45 mm uniform radial ball gap; 1.05 mm claw wall >= 0.80 mm)
         "r_claw_outer": 14.00,
         "z_rim": 14.00,
         "z_ball_center": 18.30,
@@ -30,14 +30,18 @@ BALL_CONFIGS = {
         "w_claw": 4.50,
         "th_claw": 2.40,
         "claw_z_start": 13.00,
-        "cone_z_bot": 21.40,
-        "cone_r_bot": 12.05,
-        "cone_r_at_top": 13.30,
-        "cone_height": 1.60,
+        "cone_z_bot": 22.15,
+        "cone_r_bot": 11.95,
+        "cone_r_at_top": 13.30,  # Preserves Ø 24.60 mm snap throat (-0.40 mm retention) & 0.700 mm tip
+        "cone_height": 1.00,
         "r_orbit": 13.50,
+        "pocket_seat_r": 0.80,       # Ø 1.60 mm self-centering seat ring (contacts Ø 2.00 mm ball at s = +0.6000 mm)
+        "pocket_seat_s": 0.60,       # sqrt(1.00^2 - 0.80^2) = 0.6000 mm exact Pythagoras seat plane
+        "pocket_funnel_slope": 0.78, # 37.95 deg conical funnel (tangent to Ø2.00 ball is 36.87 deg -> zero-resistance self-centering!)
+        "pocket_ring_len": 0.85,     # 0.85 mm seat ring thickness (>= 0.80 mm JLC3DP)
+        "pocket_cb_r": 1.62,         # Ø 3.24 mm wide rear counterbore (0.45 mm to back of ball; >=0.82 mm wall to outer edge)
+        "pocket_cb_horizontal": False,
         "use_annular_flex_groove": False,
-        "group_a_z": (9.8, 12.0),
-        "group_a_d": (0.440, 0.470),
         "group_d_z": (21.0, 22.9),
         "group_d_d": (0.690, 0.710),
         "cup_step_name": "trackball-cup.step",
@@ -47,25 +51,29 @@ BALL_CONFIGS = {
     19: {
         "ball_radius": 9.50,
         "r_outer": 14.00,        # Drop-in compatible with existing 25mm Ø 28.625 mm Top Plate & 23.00 mm Case!
-        "r_inner": 9.75,         # Ø 19.50 mm inner bowl (+0.25 mm uniform radial ball gap)
+        "r_inner": 9.95,         # Ø 19.90 mm inner bowl (+0.45 mm uniform radial ball gap; 1.05 mm claw wall >= 0.80 mm)
         "r_claw_outer": 11.00,   # Slim Ø 22.00 mm inner claw ring inside Ø 28.00 mm flush outer skirt
         "z_rim": 14.00,          # Outer skirt rim flush with Top Plate Z = -2.00 mm (Sensor PCB F.Cu = -16.00 mm)
         "z_ball_center": 15.30,  # 5.80 (nav surface) + 9.50 (ball radius) -> Global Z = -0.70 mm, top +8.80 mm (+5.20 mm over Choc)
-        "z_claw_top": 19.30,     # +4.00 mm above equator; Ø 18.59 mm snap throat (-0.41 mm retention)
+        "z_claw_top": 19.30,     # +4.00 mm above equator; Ø 18.60 mm snap throat (-0.40 mm retention)
         "w_claw": 4.00,
         "th_claw": 2.40,
         "claw_z_start": 10.30,
-        "cone_z_bot": 18.10,
-        "cone_r_bot": 9.15,
-        "cone_r_at_top": 10.30,
-        "cone_height": 1.40,
+        "cone_z_bot": 18.65,
+        "cone_r_bot": 8.95,
+        "cone_r_at_top": 10.30,  # Preserves Ø 18.60 mm snap throat & 0.700 mm tip
+        "cone_height": 1.00,
         "r_orbit": 10.50,        # 9.50 + 1.00 (Ø 2.00 mm ceramic bearing ball, 55.0 deg anti-ride-up)
-        "use_annular_flex_groove": True,  # 1.60 mm annular flex moat (R=11.00..12.60, Z=11.30..14.00) preserves 7.0 mm claw spring length
+        "pocket_seat_r": 0.80,       # Ø 1.60 mm self-centering seat ring (contacts Ø 2.00 mm ball at s = +0.6000 mm)
+        "pocket_seat_s": 0.60,
+        "pocket_funnel_slope": 0.78, # 37.95 deg conical funnel -> zero-resistance drop-in & self-centering
+        "pocket_ring_len": 1.90,     # 1.90 mm seat ring (h/Φ=1.19<=3.0) into horizontal Ø 4.00 mm side access port
+        "pocket_cb_r": 2.00,         # Ø 4.00 mm horizontal side port (>= 0.99 mm above lens ceiling, 0.838 mm ring step >= 0.80 mm)
+        "pocket_cb_horizontal": True,
+        "use_annular_flex_groove": True,  # 1.60 mm annular flex moat (R=11.00..12.60, Z=12.10..14.00) preserves 7.2 mm claw spring length
         "groove_r_in": 11.00,
         "groove_r_out": 12.60,   # 1.40 mm outer skirt wall (>= 0.80 mm JLC3DP)
-        "groove_z_bot": 11.30,   # >= 0.84 mm wall above 55 deg bearing throats
-        "group_a_z": (8.5, 10.8),
-        "group_a_d": (0.440, 0.500),
+        "groove_z_bot": 12.10,   # >= 1.10 mm wall above 55 deg conical drop-in funnels
         "group_d_z": (17.5, 19.5),
         "group_d_d": (0.680, 0.720),
         "cup_step_name": "trackball-cup-19mm.step",
@@ -211,8 +219,18 @@ def build_trackball_cup(ball_mm: int = 25) -> bd.Solid:
     cup = cup - cone
 
     # 9. 3x Bearing ball pockets (Ø 2.00 mm ceramic balls — anti-ride-up 55° polar / 35° elevation)
-    # Azimuths: 90.0 deg (#1 North), 210.0 deg (#2 SW), 330.0 deg (#3 SE)
+    #    Self-centering 37.95° conical drop-in funnel + Ø 1.60 mm through seat ring at s=+0.6000 mm
+    #    + wide rear counterbore (Ø 3.24 mm axial for 25mm / Ø 3.00 mm horizontal side port for 19mm)
+    #    for direct visual check, rear adhesive dot, and pin-out serviceability.
+    #    Azimuths: 90.0 deg (#1 North), 210.0 deg (#2 SW), 330.0 deg (#3 SE)
     r_orbit = cfg["r_orbit"]
+    seat_r = cfg["pocket_seat_r"]
+    seat_s = cfg["pocket_seat_s"]
+    funnel_slope = cfg["pocket_funnel_slope"]
+    ring_len = cfg["pocket_ring_len"]
+    cb_r = cfg["pocket_cb_r"]
+    cb_horiz = cfg["pocket_cb_horizontal"]
+    cb_s = seat_s + ring_len
     elev_rad = math.radians(35.0)
     for az_deg in (90.0, 210.0, 330.0):
         az_rad = math.radians(az_deg)
@@ -221,12 +239,39 @@ def build_trackball_cup(ball_mm: int = 25) -> bd.Solid:
         uz = -math.sin(elev_rad)
         bx = r_orbit * ux
         by = r_orbit * uy
-        bz = z_ball_center + r_orbit * uz  # 10.56 mm
-        pocket = bd.Sphere(radius=1.03).moved(bd.Location((bx, by, bz)))
+        bz = z_ball_center + r_orbit * uz  # 10.56 mm (25mm) / 9.28 mm (19mm)
+        outward_dir = bd.Vector(ux, uy, uz)
         inward_dir = bd.Vector(-ux, -uy, -uz)
-        throat_plane = bd.Plane(origin=(bx, by, bz), z_dir=inward_dir)
-        throat = bd.extrude(throat_plane * bd.Circle(radius=0.975), amount=2.50)
-        cup = cup - pocket - throat
+
+        # Stage 1: Self-centering conical drop-in funnel (s = +seat_s inward into bowl cavity)
+        funnel_h = 2.40
+        funnel_top_r = seat_r + funnel_slope * funnel_h
+        seat_origin = (bx + seat_s * ux, by + seat_s * uy, bz + seat_s * uz)
+        funnel_plane = bd.Plane(origin=seat_origin, z_dir=inward_dir)
+        drop_funnel = bd.Solid.make_cone(
+            seat_r,
+            funnel_top_r,
+            funnel_h,
+            plane=funnel_plane,
+        )
+
+        # Stage 2: Rear Ø 1.60 mm self-centering through-ring (s = +seat_s outward into counterbore)
+        ring_origin = (bx + (seat_s - 0.05) * ux, by + (seat_s - 0.05) * uy, bz + (seat_s - 0.05) * uz)
+        ring_plane = bd.Plane(origin=ring_origin, z_dir=outward_dir)
+        ring_ext = 0.80 if cb_horiz else 0.10
+        seat_ring = bd.extrude(ring_plane * bd.Circle(radius=seat_r), amount=ring_len + ring_ext)
+
+        # Stage 3: Wide rear access counterbore (axial for 25mm, horizontal radial side port for 19mm)
+        cb_origin = (bx + cb_s * ux, by + cb_s * uy, bz + cb_s * uz)
+        if cb_horiz:
+            horiz_dir = bd.Vector(math.cos(az_rad), math.sin(az_rad), 0.0)
+            cb_plane = bd.Plane(origin=cb_origin, z_dir=horiz_dir)
+            rear_cb = bd.extrude(cb_plane * bd.Circle(radius=cb_r), amount=9.00)
+        else:
+            cb_plane = bd.Plane(origin=cb_origin, z_dir=outward_dir)
+            rear_cb = bd.extrude(cb_plane * bd.Circle(radius=cb_r), amount=9.00)
+
+        cup = cup - drop_funnel - seat_ring - rear_cb
 
     # 10. 4x straight Ø 2.40 mm (radius 1.20 mm) M2 screw clearance holes in mounting ears (height = 2.00 mm)
     for sx, sy in ear_coords:
@@ -247,8 +292,6 @@ def verify_cup_wall_thickness_and_gaps(cup: bd.Solid, ball_mm: int = 25):
     Automated JLC3DP (SLA / MJF / SLS) pre-order DFM & B-rep check on Trackball_Cup.
     """
     cfg = BALL_CONFIGS[ball_mm]
-    ga_z0, ga_z1 = cfg["group_a_z"]
-    ga_d0, ga_d1 = cfg["group_a_d"]
     gd_z0, gd_z1 = cfg["group_d_z"]
     gd_d0, gd_d1 = cfg["group_d_d"]
     tag = f"trackball-cup-{ball_mm}mm" if ball_mm != 25 else "trackball-cup"
@@ -304,10 +347,9 @@ def verify_cup_wall_thickness_and_gaps(cup: bd.Solid, ball_mm: int = 25):
                     my = 0.5 * (p1.Y() + p2.Y())
                     mz = 0.5 * (p1.Z() + p2.Z())
 
-                    is_group_a = ga_z0 <= mz <= ga_z1 and ga_d0 <= d <= ga_d1
                     is_group_d = gd_z0 <= mz <= gd_z1 and gd_d0 <= d <= gd_d1
 
-                    if is_group_a or is_group_d:
+                    if is_group_d:
                         excluded_count += 1
                     else:
                         unexpected.append((d, (mx, my, mz), i, j))
@@ -343,7 +385,7 @@ def build_trackball_assembly(ball_mm: int = 25) -> bd.Compound:
 
 if __name__ == "__main__":
     import argparse
-    from cadgen.geometry import overlap_volume
+    from cadgen.geometry import overlap_volume, closest_points
 
     parser = argparse.ArgumentParser(description="Generate curcur40 Trackball Cup STEP models.")
     parser.add_argument(
@@ -366,11 +408,27 @@ if __name__ == "__main__":
         bbox = cup.bounding_box()
         print(f"Bounding box: X=[{bbox.min.X:.2f}, {bbox.max.X:.2f}], Y=[{bbox.min.Y:.2f}, {bbox.max.Y:.2f}], Z=[{bbox.min.Z:.2f}, {bbox.max.Z:.2f}]")
 
-        # Verify zero contact with seated ball
+        # Verify zero contact & expanded >= 0.45 mm clearance with seated ball
         ball = bd.Sphere(radius=cfg["ball_radius"]).moved(bd.Location((0, 0, cfg["z_ball_center"]))).solids()[0]
         ov = overlap_volume(cup, ball)
-        print(f"Overlap volume with seated {ball_mm}mm ball: {ov:.8f} mm^3 (ZERO CONTACT = {ov == 0.0})")
+        clr_ball = closest_points(cup, ball).distance
+        print(f"Overlap volume with seated {ball_mm}mm ball: {ov:.8f} mm^3, clearance={clr_ball:.4f} mm (ZERO CONTACT = {ov == 0.0})")
         assert ov == 0.0, f"Cup overlaps {ball_mm}mm ball ({ov:.8f} mm^3)!"
+        assert clr_ball >= 0.449, f"Cup-to-ball clearance {clr_ball:.4f} mm < 0.45 mm!"
+
+        # Verify all 3x Ø2.00mm ceramic support balls seat cleanly on the Ø1.60mm ring with zero overlap
+        elev_rad = math.radians(35.0)
+        for az_deg in (90.0, 210.0, 330.0):
+            az_rad = math.radians(az_deg)
+            bx = cfg["r_orbit"] * math.cos(elev_rad) * math.cos(az_rad)
+            by = cfg["r_orbit"] * math.cos(elev_rad) * math.sin(az_rad)
+            bz = cfg["z_ball_center"] - cfg["r_orbit"] * math.sin(elev_rad)
+            cer = bd.Sphere(radius=1.00).moved(bd.Location((bx, by, bz))).solids()[0]
+            ov_cer = overlap_volume(cup, cer)
+            d_cer = closest_points(cup, cer).distance
+            assert ov_cer < 1e-6, f"Ceramic ball at {az_deg}deg overlaps cup ({ov_cer:.8f} mm^3)!"
+            assert d_cer < 1e-3, f"Ceramic ball at {az_deg}deg not seated on ring (dist={d_cer:.4f} mm)!"
+        print(f"3x Ø2.00mm ceramic support balls: zero interference & exact seat-ring contact verified!")
 
         # Verify zero collision with LM19 optical lens
         lens_step = ASSEMBLIES_DIR / "pmw3360-lens-pcb-assembly.step"
