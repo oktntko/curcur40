@@ -4,7 +4,7 @@
 
 ![curcur40 全体プレビュー（斜視）](./assets/render_full_assembly_iso.png)
 
-| 上面ビュー（40キー・右手親指パターンC・25mm トラボ） | 底面ビュー（左右同一 `23.0 mm` 密閉フラット底面） |
+| 上面ビュー（40キー・右手内側2キー＋小指側25mmトラボ） | 底面ビュー（左右同一 `23.0 mm` 密閉フラット底面） |
 | :---: | :---: |
 | ![curcur40 上面プレビュー](./assets/render_full_assembly_top.png) | ![curcur40 底面プレビュー](./assets/render_full_assembly_bottom.png) |
 

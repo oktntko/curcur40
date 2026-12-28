@@ -271,8 +271,8 @@ def annotate_top_view(img_path: Path, ball_diam_mm: float, variant_label: str):
         "95.8 mm", font_sm, c_case, text_offset=(-42, -(rb[3] - rb[1]) * 0.5 - 26),
     )
 
-    # Ball diameter callout below ball (ball center is 17.3875 mm right of right-case left edge X=17.05 -> 34.4375)
-    cx_b = rb[0] + 17.3875 * px_per_mm
+    # Ball diameter callout below ball (ball center is 55.2375 mm right of right-case left edge X=17.05 -> 72.2875)
+    cx_b = rb[0] + 55.2375 * px_per_mm
     r_px = (ball_diam_mm / 2.0) * px_per_mm
     y_b = rb[3] + 34
     _draw_dim_segment(
@@ -388,6 +388,14 @@ def render_assembly_step(variant="choc"):
         },
         {
             "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step"),
+            "out": str(ASSETS_DIR / "render_full_assembly_top.png"),
+            "camera": CAM_ASM_TOP,
+            "display": DISPLAY_ORTHO,
+            "width": 1600,
+            "height": 1000,
+        },
+        {
+            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step"),
             "out": str(ASSETS_DIR / "render_full_assembly_bottom.png"),
             "camera": "bottom",
             "width": 1600,
@@ -395,6 +403,7 @@ def render_assembly_step(variant="choc"):
         },
     ]
     _run_cadgen_batch(jobs)
+    annotate_top_view(ASSETS_DIR / "render_full_assembly_top.png", 25.0, "Choc V2 x 25mm")
 
 
 def render_option_gallery():
