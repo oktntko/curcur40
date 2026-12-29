@@ -568,8 +568,8 @@ def verify_cup_wall_thickness_and_gaps(cup: bd.Solid, ball_mm: int = 25):
 
 def build_trackball_assembly(ball_mm: int = 25) -> bd.Compound:
     """
-    Assembly of Trackball Cup with Ball and Lens_Optical_Ref_Point at (0, 0, +3.40 mm)
-    (exact 2.4000 mm optical tracking distance).
+    Assembly of Trackball Cup with Ball, 3x Ø 2.00 mm Ceramic Support Balls (90°/210°/330°),
+    and Lens_Optical_Ref_Point at (0, 0, +3.40 mm) (exact 2.4000 mm optical tracking distance).
     """
     cfg = BALL_CONFIGS[ball_mm]
     cup = build_trackball_cup(ball_mm=ball_mm)
@@ -577,10 +577,21 @@ def build_trackball_assembly(ball_mm: int = 25) -> bd.Compound:
     ball_solid = ball.solids()[0]
     ball_solid.label = cfg["ball_label"]
 
+    ceramic_balls = []
+    elev_rad = math.radians(90.0 - cfg.get("pocket_polar_deg", 55.0))
+    for idx, az_deg in enumerate(cfg.get("pocket_azimuths", (90.0, 210.0, 330.0)), start=1):
+        az_rad = math.radians(az_deg)
+        bx = cfg["r_orbit"] * math.cos(elev_rad) * math.cos(az_rad)
+        by = cfg["r_orbit"] * math.cos(elev_rad) * math.sin(az_rad)
+        bz = cfg["z_ball_center"] - cfg["r_orbit"] * math.sin(elev_rad)
+        cer = bd.Sphere(radius=1.00).moved(bd.Location((bx, by, bz))).solids()[0]
+        cer.label = f"Ceramic_Support_Ball_{idx}_{int(round(az_deg))}deg"
+        ceramic_balls.append(cer)
+
     ref_point = bd.Pos(0.0, 0.0, 3.40) * bd.Circle(0.35).face()
     ref_point.label = "Lens_Optical_Ref_Point"
 
-    assembly = bd.Compound(children=[cup, ball_solid, ref_point])
+    assembly = bd.Compound(children=[cup, ball_solid, *ceramic_balls, ref_point])
     assembly.label = "Trackball_Cup_With_Ball" if ball_mm == 25 else f"Trackball_Cup_{ball_mm}mm_With_Ball"
     return assembly
 
