@@ -10,8 +10,8 @@
 2. **環境非依存の相対パス**: フルパスをハードコードせず、`WORKSPACE = Path(__file__).resolve().parent.parent` を起点に解決します。
 3. **STEP 一本化（STL・`-desk.step` 非出力）**: 3Dプリント発注および CAD 検証はすべて高精度な `.step` に統一し、重複する `.stl` や旧 `*-desk.step` は出力しません（ケース・フルアセンブリは最初から底面 `Z = 0.0000 mm` で出力）。
 4. **主な出力先**:
-   - ケース・カップ単体モデル: [`cases/`](../cases/)（`left-choc.step`, `right-choc.step`, `right-choc-19mm.step`, `left-mx.step`, `right-mx.step`, `right-mx-19mm.step`, `trackball-cup.step`, `trackball-cup-19mm.step`）
-   - 検証・レンダリング用アセンブリ: [`cases/assemblies/`](../cases/assemblies/)（`assembly-full-choc.step`, `assembly-full-mx.step`, `assembly-full-choc-19mm.step`, `assembly-full-mx-19mm.step`, `pmw3360-lens-pcb-assembly.step`, `trackball-cup-with-ball.step`, `trackball-cup-19mm-with-ball.step`）
+   - ケース・カップ単体モデル: [`cases/`](../cases/)（`left-choc.step`, `right-choc-25mm.step`, `right-choc-19mm.step`, `left-mx.step`, `right-mx-25mm.step`, `right-mx-19mm.step`, `trackball-cup-25mm.step`, `trackball-cup-19mm.step`）
+   - 検証・レンダリング用アセンブリ: [`cases/assemblies/`](../cases/assemblies/)（`assembly-full-choc-25mm.step`, `assembly-full-choc-19mm.step`, `assembly-full-mx-25mm.step`, `assembly-full-mx-19mm.step`, `pmw3360-lens-pcb-assembly.step`, `trackball-cup-25mm-with-ball.step`, `trackball-cup-19mm-with-ball.step`）
    - トッププレート・SVG: [`plates/pcb/`](../plates/pcb/), [`plates/svg/`](../plates/svg/)
    - JLCPCB 発注データ: [`pcbs/panel/jlcpcb/production_files/`](../pcbs/panel/jlcpcb/production_files/)（`*-choc.*` / `*-mx.*`；単体基板用は `pcbs/{left,right,pmw3360}/jlcpcb/production_files/`、プレート用は `plates/pcb/jlcpcb/production_files/`）
    - 図版・プレビュー画像・動画: [`docs/assets/`](../docs/assets/)
@@ -29,10 +29,10 @@
 
 | スクリプト | 対応仕様書 | 役割・出力ファイル |
 | :--- | :--- | :--- |
-| **[`generate_cases.py`](./generate_cases.py)** | [`case_spec.md`](../docs/case_spec.md) | 左右の密閉ボトムケース（`left-{choc,mx}.step`, `right-{choc,mx}.step`, 19 mm 西寄り専用 `right-{choc,mx}-19mm.step`：底面 `Z = 0.0000 mm` 水平接地）を生成し、JLC3DP 造形基準・極小隙間・薄肉チェックを実行（`--variant choc\|mx\|all --ball 25\|19\|all`）。 |
-| **[`generate_trackball_cup.py`](./generate_trackball_cup.py)** | [`trackball_spec.md`](../docs/trackball_spec.md) | 25 mm 標準 / 19 mm 西寄り偏心スカートトラックボールカップ（`trackball-cup.step`, `trackball-cup-19mm.step`）および球＋光学基準面付きアセンブリを生成し、干渉・薄肉チェックを実行（`--ball 25\|19\|all`）。 |
+| **[`generate_cases.py`](./generate_cases.py)** | [`case_spec.md`](../docs/case_spec.md) | 左右の密閉ボトムケース（`left-{choc,mx}.step`, `right-{choc,mx}-{25,19}mm.step`：底面 `Z = 0.0000 mm` 水平接地）を生成し、JLC3DP 造形基準・極小隙間・薄肉チェックを実行（`--variant choc\|mx\|all --ball 25\|19\|all`）。 |
+| **[`generate_trackball_cup.py`](./generate_trackball_cup.py)** | [`trackball_spec.md`](../docs/trackball_spec.md) | 25 mm 標準 / 19 mm 西寄り専用トラックボールカップ（`trackball-cup-{25,19}mm.step`）および球＋支持球 3個＋光学基準面付きアセンブリ（`trackball-cup-{25,19}mm-with-ball.step`）を生成し、干渉・薄肉チェックを実行（`--ball 25\|19\|all`）。 |
 | **[`generate_sensor_assemblies.py`](./generate_sensor_assemblies.py)** | [`trackball_spec.md`](../docs/trackball_spec.md) | PMW3360 + LM19-LSI + サブ基板の光学基準アセンブリ（`pmw3360-lens-pcb-assembly.step`, `Lens_Optical_Ref_Point` 収録）を生成し、規定光学距離 `2.4000 mm` と非接触を検証します。 |
-| **[`generate_full_assembly.py`](./generate_full_assembly.py)** | [`case_spec.md`](../docs/case_spec.md) | KiCad 10.0 から全3基板＋実 3D 部品モデルを直接 STEP 出力・同期し、フルアセンブリ（`assembly-full-{choc,mx}[-19mm].step`：底面 `Z = 0.0000 mm`）を生成して干渉ゼロ・最小クリアランス・全体 6-DOF 拘束を一括検証（`--variant choc\|mx\|all --ball 25\|19\|all`）。 |
+| **[`generate_full_assembly.py`](./generate_full_assembly.py)** | [`case_spec.md`](../docs/case_spec.md) | KiCad 10.0 から全3基板＋実 3D 部品モデルを直接 STEP 出力・同期し、フルアセンブリ（`assembly-full-{choc,mx}-{25,19}mm.step`：底面 `Z = 0.0000 mm`）を生成して干渉ゼロ・最小クリアランス・全体 6-DOF 拘束を一括検証（`--variant choc\|mx\|all --ball 25\|19\|all`）。 |
 | **[`generate_carrying_box.py`](./generate_carrying_box.py)** | [`carrying_box_spec.md`](../docs/carrying_box_spec.md) | （レガシー v2 資産）収納ボックス・スナップフタ生成スクリプト。 |
 
 ### ② KiCad 基板・プレート・JLCPCB 出力スクリプト（KiCad 10.0 Python 環境）
@@ -78,8 +78,8 @@
 ### 3.2 JLC3DP / JLCCNC 造形ガイドライン＆薄肉検証基準
 - **基本造形要件**: 1ファイル 1モデル（水密多様体単一ソリッド）、造形サイズ `5 × 5 × 5 〜 350 × 276 × 360 mm` 以内、最下面 `Z = 0.0000 mm` 水平接地、全凹円筒穴径 `≥ ⌀1.50 mm` かつ穴深さ比 `h/Φ ≤ 3.0`。
 - **非隣接面ペア肉厚検証と確定除外箇所**:
-  - `left-{choc,mx}.step`, `right-{choc,mx}[-19mm].step`: 壁厚 `1.50 mm` に対する上端外周 `R = 0.95 mm` フィレット残りの水平リム幅（`0.550 mm`）およびコーナー斜め距離のみを確定除外とし、その他 `< 0.80 mm` 違反 **0件**。
-  - `trackball-cup.step` / `trackball-cup-19mm.step`: ボール保持爪 3箇所の上端面取りエッジ（`0.700 mm`）のみを確定除外とし、その他 `< 0.80 mm` 違反 **0件**（支持球ポケットは自動求心すり鉢＋背面広口貫通構造により極薄リップゼロ）。
+  - `left-{choc,mx}.step`, `right-{choc,mx}-{25,19}mm.step`: 壁厚 `1.50 mm` に対する上端外周 `R = 0.95 mm` フィレット残りの水平リム幅（`0.550 mm`）およびコーナー斜め距離のみを確定除外とし、その他 `< 0.80 mm` 違反 **0件**。
+  - `trackball-cup-{25,19}mm.step`: ボール保持爪 3箇所の上端面取りエッジ（`0.700 mm`）のみを確定除外とし、その他 `< 0.80 mm` 違反 **0件**（支持球ポケットは自動求心すり鉢＋背面貫通構造により極薄リップゼロ）。
 
 ### 3.3 3D 干渉ゼロ・最小クリアランス・6-DOF 機械拘束検証 (`generate_full_assembly.py`)
 - **干渉体積ゼロ**: KiCad 実 3D 部品モデル・嵌合 JST `SHR-06V-S-B` ハウジング・ネジ・インサート・40キー（Choc V2 または Cherry MX）スイッチ＆キーキャップを含む全ソリッド間で `overlap_volume == 0.00000000 mm³`。

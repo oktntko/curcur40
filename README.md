@@ -16,25 +16,25 @@
 
 | 斜視ビュー：Choc V2 × 19mm | 斜視ビュー：Cherry MX × 25mm |
 | :---: | :---: |
-| ![ISO Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_iso.png) | ![ISO MX 25mm](./docs/assets/render_full_assembly_mx_iso.png) |
+| ![ISO Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_iso.png) | ![ISO MX 25mm](./docs/assets/render_full_assembly_mx_25mm_iso.png) |
 
 | 上面ビュー：Choc V2 × 19mm | 上面ビュー：Cherry MX × 25mm |
 | :---: | :---: |
-| ![Top Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_top.png) | ![Top MX 25mm](./docs/assets/render_full_assembly_mx_top.png) |
+| ![Top Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_top.png) | ![Top MX 25mm](./docs/assets/render_full_assembly_mx_25mm_top.png) |
 
 | 正面水平ビュー：Choc V2 × 19mm<br>（キー `26.6 mm` / 球 `31.8 mm`・`+5.2 mm`） | 正面水平ビュー：Cherry MX × 25mm<br>（キー `33.2 mm` / 球 `37.8 mm`・`+4.6 mm`） |
 | :---: | :---: |
-| ![Front Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_front.png) | ![Front MX 25mm](./docs/assets/render_full_assembly_mx_front.png) |
+| ![Front Choc 19mm](./docs/assets/render_full_assembly_choc_19mm_front.png) | ![Front MX 25mm](./docs/assets/render_full_assembly_mx_25mm_front.png) |
 
 #### トラックボールカップ（19mm / 25mm）
 
 | カップ単体：19mm | カップ単体：25mm |
 | :---: | :---: |
-| ![Trackball Cup 19mm](./docs/assets/trackball_cup_19mm_render.png) | ![Trackball Cup 25mm](./docs/assets/trackball_cup_render.png) |
+| ![Trackball Cup 19mm](./docs/assets/trackball_cup_19mm_render.png) | ![Trackball Cup 25mm](./docs/assets/trackball_cup_25mm_render.png) |
 
 | ボール組込：19mm | ボール組込：25mm |
 | :---: | :---: |
-| ![Trackball Cup 19mm with Ball](./docs/assets/trackball_cup_19mm_with_ball_render.png) | ![Trackball Cup 25mm with Ball](./docs/assets/trackball_cup_with_ball_render.png) |
+| ![Trackball Cup 19mm with Ball](./docs/assets/trackball_cup_19mm_with_ball_render.png) | ![Trackball Cup 25mm with Ball](./docs/assets/trackball_cup_25mm_with_ball_render.png) |
 
 #### 底面ビュー（Choc V2 / Cherry MX・19mm / 25mm 共通 `23.0 mm` 密閉フラット底面）
 
@@ -65,7 +65,7 @@
 | **対応キースイッチ / キャップ** | ・**Choc V2 版 (`-choc`)**: Kailh Choc V2（`CPG1353`）＋ ロープロファイル 1u キーキャップ（キー上面 `26.60 mm`）<br>・**Cherry MX 版 (`-mx`)**: Cherry MX 互換スイッチ ＋ MX 1u キーキャップ（Cherry R3 上面 `33.20 mm`）<br>※ トッププレート・トラックボールカップ・センサー基板・ファームウェアは両版完全共通 |
 | **本体外形寸法（片側）** | 幅 **`118.30 mm`** × 奥行 **`95.81 mm`** × ケース高 **`23.00 mm`**（左右・Choc V2 / Cherry MX・`25 mm` / `19 mm` 共通フラット底面） |
 | **チルト / テンティング** | フラット密閉底面（市販の後付け折りたたみスタンド・ゴム足で自由にチルト／テンティング可能） |
-| **トラックボール（右手親指）** | `PMW3360` + `LM19-LSI`（`800 CPI`、3点 `55.0°` セラミック球支持、素手着脱可能な 3本爪スナップ保持、プレート上面ツライチ）<br>・**`25 mm` 標準 (`cases/trackball-cup.step`)**: `⌀25.0 mm` 球（球頂点 `37.80 mm`：Choc 比 `+11.20 mm` / MX 比 `+4.60 mm`、Choc・MX 両対応）<br>・**`19 mm` オプション (`cases/right-{choc,mx}-19mm.step` ＋ `cases/trackball-cup-19mm.step`)**: `⌀19.0 mm` 球（球頂点 `31.80 mm`：Choc 比 `+5.20 mm` / MX 比 `-1.40 mm`、主に Choc V2 向け）。専用右ケースでセンサーごと `-3.00 mm` 西寄り配置し 25 mm 球と同じ親指距離・正対光学距離を維持しつつ、メイン基板・トッププレート・左手ケースは 100% 共用 |
+| **トラックボール（右手親指）** | `PMW3360` + `LM19-LSI`（`800 CPI`、3点セラミック球支持、素手着脱可能な 3本爪スナップ保持、プレート上面ツライチ）<br>・**`25 mm` 標準 (`cases/right-{choc,mx}-25mm.step` ＋ `cases/trackball-cup-25mm.step`)**: `⌀25.0 mm` 球（`55.0°` 支持、球頂点 `37.80 mm`：Choc 比 `+11.20 mm` / MX 比 `+4.60 mm`、Choc・MX 両対応）<br>・**`19 mm` オプション (`cases/right-{choc,mx}-19mm.step` ＋ `cases/trackball-cup-19mm.step`)**: `⌀19.0 mm` 球（`62.0°` 支持、球頂点 `31.80 mm`：Choc 比 `+5.20 mm` / MX 比 `-1.40 mm`、主に Choc V2 向け）。専用右ケースでセンサーごと `-3.00 mm` 西寄り配置し 25 mm 球と同じ親指距離・正対光学距離を維持しつつ、メイン基板・トッププレート・左手ケースは 100% 共用 |
 | **接続インターフェース** | ・**PC接続**: 北面 USB Type-C（`J1` / `rJ1`：**左手マスター・右手マスター両対応**、厳格 SI 配線済）<br>・**左右間接続**: 内側側面 3.5 mm TRRS（ミッドマウント `PJ-399B-6A`、`115.2 kbps` 半二重 PIO シリアル） |
 | **LED ライティング** | 各キー独立 RGB バックライト（計 **40灯**：左 21灯 `GP10` / 右 19灯 `GP14`、QMK RGB Matrix 対応） |
 | **締結構造** | 全 16箇所統一 `M2 × 6.0 mm` ネジ ＋ 熱圧入真鍮インサート（キー谷間 12箇所 ＋ トラックボール下段 4箇所） |

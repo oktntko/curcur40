@@ -54,7 +54,7 @@
 | **右手 `R1` ボス外径** | `⌀5.20 mm` | `⌀4.50 mm`（肉厚 `0.825 mm`、水晶 `rY1` と `0.357 mm` 離隔） |
 | **USB-C / TRRS 開口中心 Z** | `-5.85 mm`（机上面から `17.15 mm`） | `-8.65 mm`（机上面から `14.35 mm`） |
 | **キーキャップ上面高さ（机上面基準）** | `26.60 mm`（Choc ロープロ） | `33.20 mm`（Cherry R3 1u；25 mm 球頂点 `37.80 mm` より `-4.60 mm`） |
-| **出力ケース STEP** | `cases/left-choc.step`, `right-choc.step`（19 mm 専用右: `right-choc-19mm.step`） | `cases/left-mx.step`, `right-mx.step`（19 mm 専用右: `right-mx-19mm.step`） |
+| **出力ケース STEP** | `cases/left-choc.step`, `right-choc-25mm.step`, `right-choc-19mm.step` | `cases/left-mx.step`, `right-mx-25mm.step`, `right-mx-19mm.step` |
 
 ---
 
@@ -114,11 +114,11 @@ PCB 座標系 `(x_pcb, y_pcb)` からケース・アセンブリ STEP 座標系 
 
 ---
 
-## 4. ボトムケース・ポート・基板受け棚仕様 (`left-{choc,mx}.step` / `right-{choc,mx}.step`)
+## 4. ボトムケース・ポート・基板受け棚仕様 (`left-{choc,mx}.step` / `right-{choc,mx}-{25,19}mm.step`)
 
 ### 4.1 外形寸法・左右同一フラットコンパクト構造
 - **外形サイズ**: 片側フットプリント **`118.30 × 95.81 mm`**、総高 **`23.00 mm`**（左右同一・Choc V2 / Cherry MX 共通フラット高さ）、外壁厚 `1.50 mm`（外周上端フィレット `R = 0.95 mm`）、底壁厚 `1.50 mm`（100% 穴なし密閉底面）。
-- **モデル座標系**: JLC3DP 発注および CAD 検証用に、外底面を `Z = 0.0000 mm` に水平接地させた **`cases/left-{choc,mx}.step`**, **`cases/right-{choc,mx}.step`**（および 19 mm 西寄り専用右ケース **`cases/right-{choc,mx}-19mm.step`**、`Z ∈ [0.00, 23.00] mm`）を直接出力します（旧 `*-desk.step` は廃止）。
+- **モデル座標系**: JLC3DP 発注および CAD 検証用に、外底面を `Z = 0.0000 mm` に水平接地させた **`cases/left-{choc,mx}.step`**, **`cases/right-{choc,mx}-25mm.step`**, **`cases/right-{choc,mx}-19mm.step`**（`Z ∈ [0.00, 23.00] mm`）を直接出力します（旧 `*-desk.step` は廃止）。
 
 ### 4.2 ミッドマウント USB-C 最小開口 ＆ 分割 TRRS 丸開口の設計根拠
 - **PC側ホスト USB-C 開口（北壁 `Y_step = -30.8375 mm`, `J1 / rJ1` at `X_step = ∓26.5750 mm`）**:

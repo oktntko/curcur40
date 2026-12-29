@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Generate trackball-cup.step and trackball-cup.stl for curcur40.
+Generate trackball-cup-25mm.step and trackball-cup-19mm.step (and ball assemblies) for curcur40.
 Strictly adheres to docs/case_spec.md Section 4 (Trackball & Optics).
 """
 import math
@@ -42,8 +42,8 @@ BALL_CONFIGS = {
         "pocket_cb_r": 1.62,         # Ø 3.24 mm wide rear counterbore (0.45 mm to back of ball; >=0.82 mm wall to outer edge)
         "group_d_z": (21.0, 22.9),
         "group_d_d": (0.690, 0.710),
-        "cup_step_name": "trackball-cup.step",
-        "assy_step_name": "trackball-cup-with-ball.step",
+        "cup_step_name": "trackball-cup-25mm.step",
+        "assy_step_name": "trackball-cup-25mm-with-ball.step",
         "ball_label": "Trackball_25mm",
     },
     19: {
@@ -484,7 +484,7 @@ def build_trackball_cup(ball_mm: int = 25) -> bd.Solid:
         cup = cup - screw_hole
 
     cup_solid = cup.solids()[0]
-    cup_solid.label = "Trackball_Cup"
+    cup_solid.label = "Trackball_Cup_25mm"
     return cup_solid
 
 
@@ -495,7 +495,7 @@ def verify_cup_wall_thickness_and_gaps(cup: bd.Solid, ball_mm: int = 25):
     cfg = BALL_CONFIGS[ball_mm]
     gd_z0, gd_z1 = cfg["group_d_z"]
     gd_d0, gd_d1 = cfg["group_d_d"]
-    tag = f"trackball-cup-{ball_mm}mm" if ball_mm != 25 else "trackball-cup"
+    tag = f"trackball-cup-{ball_mm}mm"
     assert cup.is_valid and is_sound(cup), "[trackball-cup] Solid is not watertight/manifold!"
     assert len(cup.solids()) == 1 and cup.volume > 0, "[trackball-cup] Must be a single positive-volume solid!"
 
@@ -592,7 +592,7 @@ def build_trackball_assembly(ball_mm: int = 25) -> bd.Compound:
     ref_point.label = "Lens_Optical_Ref_Point"
 
     assembly = bd.Compound(children=[cup, ball_solid, *ceramic_balls, ref_point])
-    assembly.label = "Trackball_Cup_With_Ball" if ball_mm == 25 else f"Trackball_Cup_{ball_mm}mm_With_Ball"
+    assembly.label = f"Trackball_Cup_{ball_mm}mm_With_Ball"
     return assembly
 
 if __name__ == "__main__":

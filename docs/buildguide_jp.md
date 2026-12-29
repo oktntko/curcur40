@@ -18,7 +18,7 @@
    - 左メイン基板・右メイン基板・TBセンサーサブ基板の 3枚を 1枠にまとめた **3-in-1 統合 PCBA パネル（Choc V2 版 `-choc` または Cherry MX 版 `-mx` のいずれか 1種）** と **FR-4 トッププレート（左右 2種・両版共通）** の計 3アイテムを発注します（すべて標準板厚 `1.6 mm`）。
    - RP2040、Flash、0402/0603 微細受動部品、逆付け RGB LED（全 40個）、USB-C、TRRS、JST SH コネクタまで裏面（`Bottom Side`）に一括自動実装されて届きます（品切れしやすいホットスワップソケット 40個は PCBA データから除外しており、通販調達＋手ハンダします）。
 2. **JLC3DP（3Dプリント造形：3種）**:
-   - 左右ボトムケース（Choc V2 版は `left-choc.step` / `right-choc.step`、Cherry MX 版は `left-mx.step` / `right-mx.step`）およびトラックボールカップ（`trackball-cup.step`・共通）の 3点を造形します。
+   - 左右ボトムケース（Choc V2 版は `left-choc.step` / `right-choc-{25,19}mm.step`、Cherry MX 版は `left-mx.step` / `right-mx-{25,19}mm.step`）およびトラックボールカップ（`trackball-cup-{25,19}mm.step`・両版共通）の 3点を造形します。
 3. **市販購入パーツ（通販）**:
    - ホットスワップソケット 40個・キースイッチ 40個・1u キーキャップ 40個、25 mm 球、セラミック支持球 3個、`PMW3360`＋`LM19-LSI` レンズ、JST SH 6P ケーブル 1本、真鍮インサート 16個、統一 `M2 × 6.0 mm` ネジ 16本、TRRS ケーブル 1本、USB-C ケーブル 1本、お好みのゴム足／後付けスタンドを揃えます。手ハンダ作業は **ホットスワップソケット（2パッド SMD × 40個）と `PMW3360`（16ピン × 1個）のみ** です。
 
@@ -56,8 +56,8 @@ JLC3DP（[https://jlc3dp.com/](https://jlc3dp.com/)）にて、以下の STEP �
 | 区分 | 対象パーツ | 数量 | アップロードファイル | 推奨 3D Technology / Material / 設定 |
 | :---: | :--- | :---: | :--- | :--- |
 | 必須① | **左手ボトムケース** | **1個** | Choc版: [left-choc.step](../cases/left-choc.step)<br>MX版: [left-mx.step](../cases/left-mx.step) | **白無塗装**: `SLS(Nylon)` → **`3301PA Nylon`** (`White` / `Thread: No`)<br>**黒・グレー系**: `MJF(Nylon)` → **`PA12-HP Nylon`** (`Black` or `Natural Gray`) |
-| 必須② | **右手ボトムケース** | **1個** | 25mm標準: [right-choc.step](../cases/right-choc.step) / [right-mx.step](../cases/right-mx.step)<br>19mm西寄り専用: [right-choc-19mm.step](../cases/right-choc-19mm.step) / [right-mx-19mm.step](../cases/right-mx-19mm.step) | 同上（インサート熱圧入のため熱可塑性ナイロン必須・**SLAレジン不可**） |
-| 必須③ | **トラックボールカップ** | **1個** | 25mm標準: [trackball-cup.step](../cases/trackball-cup.step)<br>19mm西寄り専用: [trackball-cup-19mm.step](../cases/trackball-cup-19mm.step) | **靭性重視**: `MJF(Nylon)` (`PA12-HP`) または `SLS(Nylon)` (`3301PA`)<br>**滑らかさ・低価格**: `SLA(Resin)` → `Imagine Black` (**`Surface Finish: No`** 必須) |
+| 必須② | **右手ボトムケース** | **1個** | 25mm標準: [right-choc-25mm.step](../cases/right-choc-25mm.step) / [right-mx-25mm.step](../cases/right-mx-25mm.step)<br>19mm西寄り専用: [right-choc-19mm.step](../cases/right-choc-19mm.step) / [right-mx-19mm.step](../cases/right-mx-19mm.step) | 同上（インサート熱圧入のため熱可塑性ナイロン必須・**SLAレジン不可**） |
+| 必須③ | **トラックボールカップ** | **1個** | 25mm標準: [trackball-cup-25mm.step](../cases/trackball-cup-25mm.step)<br>19mm西寄り専用: [trackball-cup-19mm.step](../cases/trackball-cup-19mm.step) | **靭性重視**: `MJF(Nylon)` (`PA12-HP`) または `SLS(Nylon)` (`3301PA`)<br>**滑らかさ・低価格**: `SLA(Resin)` → `Imagine Black` (**`Surface Finish: No`** 必須) |
 
 > 19 mm 球を使う場合は、メイン基板・トッププレート・左手ケースは 25 mm 版と完全共用のまま、右手ケースとカップのみ `*-19mm.step` を造形してください（センサーごと西へ `3.0 mm` 寄り、25 mm 球と同じ親指距離・正対光学距離 `2.40 mm` を維持します）。`trackball-cup*.step` の爪先端面取りで自動チェッカーの `< 0.8mm` 警告が出る場合がありますが、構造壁厚はすべて基準以上確保されているためリスク承諾（`Accept` / `Proceed`）で進めて問題ありません。
 

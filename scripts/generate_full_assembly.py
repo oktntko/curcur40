@@ -518,10 +518,10 @@ BALL_ASSEMBLY_CONFIGS = {
         "ball_r": 12.5000,
         "ball_z_rel": 18.3000,
         "ball_label": "Trackball_25mm",
-        "cup_step": "trackball-cup.step",
+        "cup_step": "trackball-cup-25mm.step",
         "left_case_suffix": "",
-        "right_case_suffix": "",
-        "suffix": "",
+        "right_case_suffix": "-25mm",
+        "suffix": "-25mm",
         "req_sensor_clr": 1.40,
     },
     19: {
@@ -868,7 +868,7 @@ def main(variant: str = "choc", ball_mm: int = 25, export_only: bool = False):
 
     cup_local = bd.import_step(str(CASES_DIR / bcfg["cup_step"]))
     cup_global = cup_local.moved(bd.Location((tb_cx, tb_cy, tb_cz))).solids()[0]
-    cup_global.label = "Trackball_Cup" if ball_mm == 25 else f"Trackball_Cup_{ball_mm}mm"
+    cup_global.label = f"Trackball_Cup_{ball_mm}mm"
 
     ball_global = (
         bd.Sphere(radius=bcfg["ball_r"])
@@ -982,7 +982,7 @@ def main(variant: str = "choc", ball_mm: int = 25, export_only: bool = False):
     assert abs(closest_points(g_ball, g_ref).distance - 2.40) < 1e-5
 
     asm_out = bd.Compound(children=grounded_parts)
-    asm_out.label = f"curcur40_Full_Assembly_{variant}" + ("" if ball_mm == 25 else f"_{ball_mm}mm")
+    asm_out.label = f"curcur40_Full_Assembly_{variant}_{ball_mm}mm"
     out_step = ASSEMBLIES_DIR / f"assembly-full-{variant}{suffix}.step"
     _safe_export_step(asm_out, out_step)
     bb_l = grounded_parts[0].bounding_box()

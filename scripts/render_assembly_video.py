@@ -561,7 +561,7 @@ def build_scene(plotter: pv.Plotter) -> dict:
 
     # 3. Trackball Sub-Assembly Parts (in Global STEP frame: -3.00 mm sunken optical stack)
     tb_cx, tb_cy, tb_cz = 42.8625, -104.7750, -19.0000
-    cup_s = bd.import_step(str(CASES_DIR / "trackball-cup.step")).moved(bd.Location((tb_cx, tb_cy, tb_cz))).solids()[0]
+    cup_s = bd.import_step(str(CASES_DIR / "trackball-cup-25mm.step")).moved(bd.Location((tb_cx, tb_cy, tb_cz))).solids()[0]
     ball_s = bd.Sphere(radius=12.50).moved(bd.Location((tb_cx, tb_cy, tb_cz + 18.30))).solids()[0]
 
     asm_opt = bd.import_step(str(ASSEMBLIES_DIR / "pmw3360-lens-pcb-assembly.step"))

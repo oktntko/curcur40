@@ -133,7 +133,7 @@ VARIANTS = {
 
 # Trackball ball-size options for Right case (25 mm standard at X=58.00 mm; 19 mm shifted -3.00 mm west to X=55.00 mm)
 BALL_CASE_CONFIGS = {
-    25: {"tb_dx": 0.0000, "suffix": ""},
+    25: {"tb_dx": 0.0000, "suffix": "-25mm"},
     19: {"tb_dx": -3.0000, "suffix": "-19mm"},
 }
 

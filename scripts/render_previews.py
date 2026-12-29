@@ -379,7 +379,7 @@ def render_assembly_step(variant="choc"):
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     jobs = [
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}-25mm.step"),
             "out": str(ASSETS_DIR / "render_full_assembly_iso.png"),
             "camera": CAM_ASM_ISO,
             "display": DISPLAY_ORTHO,
@@ -387,7 +387,7 @@ def render_assembly_step(variant="choc"):
             "height": 1000,
         },
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}-25mm.step"),
             "out": str(ASSETS_DIR / "render_full_assembly_top.png"),
             "camera": CAM_ASM_TOP,
             "display": DISPLAY_ORTHO,
@@ -395,7 +395,7 @@ def render_assembly_step(variant="choc"):
             "height": 1000,
         },
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}.step"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / f"assembly-full-{variant}-25mm.step"),
             "out": str(ASSETS_DIR / "render_full_assembly_bottom.png"),
             "camera": "bottom",
             "width": 1600,
@@ -420,8 +420,8 @@ def render_option_gallery():
             "height": 1000,
         },
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step"),
-            "out": str(ASSETS_DIR / "render_full_assembly_mx_iso.png"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / "assembly-full-mx-25mm.step"),
+            "out": str(ASSETS_DIR / "render_full_assembly_mx_25mm_iso.png"),
             "camera": CAM_ASM_ISO,
             "display": DISPLAY_ORTHO,
             "width": 1600,
@@ -437,8 +437,8 @@ def render_option_gallery():
             "height": 1000,
         },
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step"),
-            "out": str(ASSETS_DIR / "render_full_assembly_mx_top.png"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / "assembly-full-mx-25mm.step"),
+            "out": str(ASSETS_DIR / "render_full_assembly_mx_25mm_top.png"),
             "camera": CAM_ASM_TOP,
             "display": DISPLAY_ORTHO,
             "width": 1600,
@@ -454,8 +454,8 @@ def render_option_gallery():
             "height": 560,
         },
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / "assembly-full-mx.step"),
-            "out": str(ASSETS_DIR / "render_full_assembly_mx_front.png"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / "assembly-full-mx-25mm.step"),
+            "out": str(ASSETS_DIR / "render_full_assembly_mx_25mm_front.png"),
             "camera": CAM_ASM_FRONT,
             "display": DISPLAY_ORTHO,
             "width": 1600,
@@ -471,8 +471,8 @@ def render_option_gallery():
             "height": 1000,
         },
         {
-            "target": str(WORKSPACE / "cases" / "trackball-cup.step"),
-            "out": str(ASSETS_DIR / "trackball_cup_render.png"),
+            "target": str(WORKSPACE / "cases" / "trackball-cup-25mm.step"),
+            "out": str(ASSETS_DIR / "trackball_cup_25mm_render.png"),
             "camera": CAM_CUP_ISO,
             "display": DISPLAY_ORTHO,
             "width": 1200,
@@ -487,8 +487,8 @@ def render_option_gallery():
             "height": 1000,
         },
         {
-            "target": str(WORKSPACE / "cases" / "assemblies" / "trackball-cup-with-ball.step"),
-            "out": str(ASSETS_DIR / "trackball_cup_with_ball_render.png"),
+            "target": str(WORKSPACE / "cases" / "assemblies" / "trackball-cup-25mm-with-ball.step"),
+            "out": str(ASSETS_DIR / "trackball_cup_25mm_with_ball_render.png"),
             "camera": CAM_CUP_ISO,
             "display": DISPLAY_ORTHO,
             "width": 1200,
@@ -499,13 +499,13 @@ def render_option_gallery():
 
     # Overlay exact mm dimension lines & callouts
     annotate_top_view(ASSETS_DIR / "render_full_assembly_choc_19mm_top.png", 19.0, "Choc V2 x 19mm", tb_dx=-3.0)
-    annotate_top_view(ASSETS_DIR / "render_full_assembly_mx_top.png", 25.0, "Cherry MX x 25mm")
+    annotate_top_view(ASSETS_DIR / "render_full_assembly_mx_25mm_top.png", 25.0, "Cherry MX x 25mm")
     annotate_front_view(ASSETS_DIR / "render_full_assembly_choc_19mm_front.png", 26.6, 31.8, 19.0, "Choc V2 x 19mm")
-    annotate_front_view(ASSETS_DIR / "render_full_assembly_mx_front.png", 33.2, 37.8, 25.0, "Cherry MX x 25mm")
+    annotate_front_view(ASSETS_DIR / "render_full_assembly_mx_25mm_front.png", 33.2, 37.8, 25.0, "Cherry MX x 25mm")
     annotate_cup_view(ASSETS_DIR / "trackball_cup_19mm_render.png", 19.3, 14.0, None, "19mm Cup")
-    annotate_cup_view(ASSETS_DIR / "trackball_cup_render.png", 22.8, 14.0, None, "25mm Cup")
+    annotate_cup_view(ASSETS_DIR / "trackball_cup_25mm_render.png", 22.8, 14.0, None, "25mm Cup")
     annotate_cup_view(ASSETS_DIR / "trackball_cup_19mm_with_ball_render.png", 24.8, 14.0, 19.0, "19mm Cup + Ball")
-    annotate_cup_view(ASSETS_DIR / "trackball_cup_with_ball_render.png", 30.8, 14.0, 25.0, "25mm Cup + Ball")
+    annotate_cup_view(ASSETS_DIR / "trackball_cup_25mm_with_ball_render.png", 30.8, 14.0, 25.0, "25mm Cup + Ball")
     print("All matched-scale gallery renders & dimension overlays completed!", flush=True)
 
 

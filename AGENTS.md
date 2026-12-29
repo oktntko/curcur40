@@ -33,8 +33,8 @@
 
 1. **フラット命名によるバリアント分離（`choc` / `mx`）と共通資産マップ**:
    - フォルダ階層を増やさず、ファイル名サフィックス（`-choc` / `-mx`）で Kailh Choc V2 版と Cherry MX 版をフラットに分離する。エージェントは作業開始前に以下のマップで参照対象を絞り込み、無関係なバリアントのファイルを読まないこと：
-     - **完全共通（複製禁止）**: `pcbs/common/kbd/`, `pcbs/pmw3360/`, `plates/`, `cases/trackball-cup.step`, `cases/assemblies/{pmw3360-lens-pcb-assembly,trackball-cup-with-ball}.step`, `kbd_firmware/`, `scripts/`
-     - **バリアント固有（`<v>` = `choc` または `mx`）**: `pcbs/{left,right,panel}/curcur40-*-<v>.*`（および配下 `jlcpcb/production_files/*-<v>.*`）, `cases/{left,right}-<v>.step`, `cases/assemblies/assembly-full-<v>.step`
+     - **完全共通（複製禁止）**: `pcbs/common/kbd/`, `pcbs/pmw3360/`, `plates/`, `cases/trackball-cup-{25,19}mm.step`, `cases/assemblies/{pmw3360-lens-pcb-assembly,trackball-cup-25mm-with-ball,trackball-cup-19mm-with-ball}.step`, `kbd_firmware/`, `scripts/`
+     - **バリアント固有（`<v>` = `choc` または `mx`、`<b>` = `25mm` または `19mm`）**: `pcbs/{left,right,panel}/curcur40-*-<v>.*`（および配下 `jlcpcb/production_files/*-<v>.*`）, `cases/left-<v>.step`, `cases/right-<v>-<b>.step`, `cases/assemblies/assembly-full-<v>-<b>.step`
 2. **エージェントのリードコスト削減・スコープ限定ルール**:
    - 片方のバリアントのみを対象とする作業では、対象サフィックス（`-choc` または `-mx`）のファイルのみ読み書きし、スクリプトも `--variant choc` / `--variant mx` を指定して実行すること（共通部分の変更時のみ `--variant all`）。
    - 大容量の `.step` / `.kicad_pcb` / `.kicad_sch` を直接丸読みせず、まず `docs/` の仕様表または `scripts/` 内の `VARIANTS` 設定辞書を参照すること。
@@ -81,7 +81,7 @@
 1. **実行環境**:
    - `& "$env:USERPROFILE\.local\bin\uvx.exe" --no-config --managed-python --python 3.13 --from "cadgen==0.7.26" python`
 2. **光学距離基準面 (`Lens_Optical_Ref_Point`) の維持**:
-   - 4つの検証アセンブリ STEP（`pmw3360-lens-pcb-assembly.step`, `trackball-cup-with-ball.step`, `assembly-full-choc.step`, `assembly-full-mx.step`）には、25 mm ボール最下面との規定光学距離（`2.4000 mm`）を CAD ビューアで直接計測できるよう、名前付きオブジェクト **`Lens_Optical_Ref_Point`** を必ず含めること（詳細は [`docs/trackball_spec.md`](docs/trackball_spec.md) 参照）。
+   - 検証アセンブリ STEP（`pmw3360-lens-pcb-assembly.step`, `trackball-cup-{25,19}mm-with-ball.step`, `assembly-full-{choc,mx}-{25,19}mm.step`）には、ボール最下面との規定光学距離（`2.4000 mm`）を CAD ビューアで直接計測できるよう、名前付きオブジェクト **`Lens_Optical_Ref_Point`** を必ず含めること（詳細は [`docs/trackball_spec.md`](docs/trackball_spec.md) 参照）。
 3. **JLC3DP / JLCCNC 準拠・干渉ゼロ・6-DOF 自動検証**:
    - 3D モデル更新時は対応する生成スクリプトおよび `scripts/generate_full_assembly.py` を実行し、[`scripts/README.md`](scripts/README.md) 第3節に定める全基準（造形サイズ・底面接地・穴径 `≥ ⌀1.50 mm`・穴深さ比 `h/Φ ≤ 3.0`・薄肉検証・静止＆クリック押下＆ボックス収納時の干渉体積 `0.00000000 mm³`・6-DOF 拘束）で違反 0件を確認すること。
 
