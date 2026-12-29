@@ -53,7 +53,7 @@
 | :--- | :--- |
 | **[`generate_spec_diagrams.py`](./generate_spec_diagrams.py)** | スタックアップ断面図、ファスナ配置図、トラックボールカップ詳細図面、工具クリアランスガイド等の解説図版 PNG を生成（`--with matplotlib --with pillow` を付与して実行）。 |
 | **[`render_previews.py`](./render_previews.py)** | フルアセンブリ、全3基板、左右トッププレート、トラックボールカップの 3D プレビュー画像を `docs/assets/` へ一括レンダリング。 |
-| **[`render_assembly_video.py`](./render_assembly_video.py)** | 1080p 60fps PBR 3D 組み立てアニメーション動画（`assembly_animation.mp4`）および WebP（`assembly_animation.webp`）を生成（`--with pyvista --with imageio-ffmpeg --with pillow`）。 |
+| **[`render_assembly_video.py`](./render_assembly_video.py)** | curcur40 v3 用の 1080p 60fps PBR 3D 組み立てアニメーション動画（`assembly_animation.mp4`）およびインライン用 WebP（`assembly_animation.webp`）を生成（`--variant choc\|mx --ball 25\|19` 対応、`--with pyvista --with imageio-ffmpeg --with pillow`）。 |
 
 ---
 

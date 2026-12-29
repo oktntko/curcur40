@@ -12,6 +12,12 @@
 
 ### 1.1 ギャラリー (Gallery)
 
+#### 3D 組み立てアニメーション（v3 全体フロー）
+
+[![curcur40 v3 3D 組み立てアニメーション](./docs/assets/assembly_animation.webp)](./docs/assets/assembly_animation.mp4)
+
+> トラックボールユニットの準備から密閉ケース・メイン基板・トッププレート・40キー・25 mm ボール装着までの全体フロー（クリックで 1080p 60fps 動画 [`docs/assets/assembly_animation.mp4`](./docs/assets/assembly_animation.mp4) を開きます）。
+
 #### 本体外観（Choc V2 × 19mm / Cherry MX × 25mm）
 
 | 斜視ビュー：Choc V2 × 19mm | 斜視ビュー：Cherry MX × 25mm |

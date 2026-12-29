@@ -1,6 +1,6 @@
 # curcur40 トラックボール・光学系・2D慣性スクロール設計仕様書 (`trackball_spec.md`)
 
-本書は、右手親指部に搭載される 25 mm 光学式トラックボール機構（トラックボールカップ、PMW3360DM-T2QU + LM19-LSI 光学アライメント、および QMK / Vial ファームウェアの 2D 慣性ドラッグスクロール処理）の設計仕様と設計根拠を定義します。
+本書は、右手親指部に搭載される光学式トラックボール機構（25 mm 標準 / 19 mm 西寄り専用トラックボールカップ、PMW3360DM-T2QU + LM19-LSI 光学アライメント、および QMK / Vial ファームウェアの 2D 慣性ドラッグスクロール処理）の設計仕様と設計根拠を定義します。
 
 - 対応スクリプト: [`scripts/generate_trackball_cup.py`](../scripts/generate_trackball_cup.py), [`scripts/generate_sensor_assemblies.py`](../scripts/generate_sensor_assemblies.py)
 - 対応ファームウェア: [`curcur40_scroll.c`](../kbd_firmware/keyboards/curcur40/qmk/qmk_firmware/rev1/curcur40_scroll.c), [`curcur40_scroll.h`](../kbd_firmware/keyboards/curcur40/qmk/qmk_firmware/rev1/curcur40_scroll.h)
@@ -44,7 +44,7 @@ PixArt 公式データシート（PMW3360DM-T2QU / LM19-LSI Figure 4 SECTION B-B
    - 基板裏面（`Z = -17.60 mm`）から差し込み、表面（`F.Cu`）で 16ピンをはんだ付けします。ピン先端はカップ底面の広口レンズ室（`19.60 × 22.20 mm`、天井 `Z_rel = +4.85 mm`）内で干渉しないよう短く切り揃えます。
 
 ### 2.3 3D CAD 検証用 光学距離基準面（`Lens_Optical_Ref_Point`）
-CAD ビューア上で 25 mm ボール最下面（`Trackball_25mm`）との規定光学距離（**`2.4000 mm`**）を直接クリック計測できるよう、以下の 4つの検証用アセンブリ STEP モデルには光軸中心のレンズフランジ着座面に独立オブジェクト **`Lens_Optical_Ref_Point`**（`⌀0.70 mm` 円形基準面）を含めています：
+CAD ビューア上でボール最下面（`Trackball_25mm` / `Trackball_19mm`）との規定光学距離（**`2.4000 mm`**）を直接クリック計測できるよう、以下の検証用アセンブリ STEP モデルには光軸中心のレンズフランジ着座面に独立オブジェクト **`Lens_Optical_Ref_Point`**（`⌀0.70 mm` 円形基準面）を含めています：
 - [`pmw3360-lens-pcb-assembly.step`](../cases/assemblies/pmw3360-lens-pcb-assembly.step) — `(0.0000, 0.0000, +3.4000) mm`
 - [`trackball-cup-25mm-with-ball.step`](../cases/assemblies/trackball-cup-25mm-with-ball.step) / [`trackball-cup-19mm-with-ball.step`](../cases/assemblies/trackball-cup-19mm-with-ball.step) — `(0.0000, 0.0000, +3.4000) mm`（3点セラミック支持球同梱）
 - [`assembly-full-choc-25mm.step`](../cases/assemblies/assembly-full-choc-25mm.step) / [`assembly-full-choc-19mm.step`](../cases/assemblies/assembly-full-choc-19mm.step) — Choc V2 フルアセンブリ（机上面基準 `Z = +10.4000 mm`）

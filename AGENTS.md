@@ -83,7 +83,7 @@
 2. **光学距離基準面 (`Lens_Optical_Ref_Point`) の維持**:
    - 検証アセンブリ STEP（`pmw3360-lens-pcb-assembly.step`, `trackball-cup-{25,19}mm-with-ball.step`, `assembly-full-{choc,mx}-{25,19}mm.step`）には、ボール最下面との規定光学距離（`2.4000 mm`）を CAD ビューアで直接計測できるよう、名前付きオブジェクト **`Lens_Optical_Ref_Point`** を必ず含めること（詳細は [`docs/trackball_spec.md`](docs/trackball_spec.md) 参照）。
 3. **JLC3DP / JLCCNC 準拠・干渉ゼロ・6-DOF 自動検証**:
-   - 3D モデル更新時は対応する生成スクリプトおよび `scripts/generate_full_assembly.py` を実行し、[`scripts/README.md`](scripts/README.md) 第3節に定める全基準（造形サイズ・底面接地・穴径 `≥ ⌀1.50 mm`・穴深さ比 `h/Φ ≤ 3.0`・薄肉検証・静止＆クリック押下＆ボックス収納時の干渉体積 `0.00000000 mm³`・6-DOF 拘束）で違反 0件を確認すること。
+   - 3D モデル更新時は対応する生成スクリプトおよび `scripts/generate_full_assembly.py` を実行し、[`scripts/README.md`](scripts/README.md) 第3節に定める全基準（造形サイズ・底面接地・穴径 `≥ ⌀1.50 mm`・穴深さ比 `h/Φ ≤ 3.0`・薄肉検証・干渉体積 `0.00000000 mm³`・最小クリアランス・6-DOF 拘束）で違反 0件を確認すること。
 
 ---
 
@@ -91,4 +91,4 @@
 
 以下の設計は実部品データシート・公差計算・実機検証に基づく確定仕様である。変更やレビューを行う際は誤認による改変を行わず、必ず各仕様書の設計根拠を確認すること：
 - 短胴 USB-C `TYPE-C-31-M-13C` におけるプラグ金属シェル露出と最小ケース開口（`10.20 × 4.40 mm`）、ミッドマウント TRRS `PJ-399B-6A` 開口（`⌀6.80 mm`）、スイッチ嵌合プレート保持、キー谷間 `⌀5.20 mm` フラットボス＋内壁受け棚: [`docs/case_spec.md`](docs/case_spec.md)
-- `PMW3360` / `LM19-LSI` の非対称丸ガイドポスト座標と `55.0°` セラミック支持球配置: [`docs/trackball_spec.md`](docs/trackball_spec.md)
+- `PMW3360` / `LM19-LSI` の非対称丸ガイドポスト座標とセラミック支持球配置（25 mm: `55.0°` / 19 mm: `62.0°`）: [`docs/trackball_spec.md`](docs/trackball_spec.md)

@@ -37,9 +37,9 @@ make update-all
 ## 4. v3 Hardware, Trackball 2D Inertia Scroll & Split Transport (`rev1/`)
 
 1. **40-Key Direct-Pin Matrix & 40-LED Per-Half RGB Matrix (`keyboard.json` / `config.h`)**:
-   - All 40 keys (`21` Left + `19` Right, including `rEXSW1` `[4, 6]` on `GP29` with per-key `rEXLED1`) use Kailh Choc V2 hotswap switches and `SK6812MINI-E` RGB LEDs.
+   - All 40 keys (`21` Left + `19` Right, including `rEXSW1` `[4, 6]` on `GP29` with per-key `rEXLED1`) use Kailh Choc V2 or Cherry MX hotswap switches and `SK6812MINI-E` RGB LEDs.
    - `WS2812_DI_PIN` automatically selects `GP10` on Left and `GP14` on Right via `is_keyboard_left()`, allowing a single unified `.uf2` firmware image for both halves.
-2. **PMW3360 25mm Trackball 2D Inertia Drag-Scroll (`rJ3`, Right Half SPI1 `SCK=GP10 / MOSI=GP11 / MISO=GP8 / CS=GP6`)**:
+2. **PMW3360 25mm / 19mm Trackball 2D Inertia Drag-Scroll (`rJ3`, Right Half SPI1 `SCK=GP10 / MOSI=GP11 / MISO=GP8 / CS=GP6`)**:
    - **Custom Keycodes** (available in Vial / VIA **User / Custom** tab for assigning to any key/layer):
      - `SCRL_MO` (`QK_KB_0` / `USER00`): Hold for 2D inertia high-speed scroll; releasing immediately brakes and restores normal cursor tracking.
      - `SCRL_TG` (`QK_KB_1` / `USER01`): Toggle hands-free 2D inertia high-speed scroll.
