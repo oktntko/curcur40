@@ -56,10 +56,10 @@ JLC3DP（[https://jlc3dp.com/](https://jlc3dp.com/)）にて、以下の STEP �
 | 区分 | 対象パーツ | 数量 | アップロードファイル | 推奨 3D Technology / Material / 設定 |
 | :---: | :--- | :---: | :--- | :--- |
 | 必須① | **左手ボトムケース** | **1個** | Choc版: [left-choc.step](../cases/left-choc.step)<br>MX版: [left-mx.step](../cases/left-mx.step) | **白無塗装**: `SLS(Nylon)` → **`3301PA Nylon`** (`White` / `Thread: No`)<br>**黒・グレー系**: `MJF(Nylon)` → **`PA12-HP Nylon`** (`Black` or `Natural Gray`) |
-| 必須② | **右手ボトムケース** | **1個** | Choc版: [right-choc.step](../cases/right-choc.step)<br>MX版: [right-mx.step](../cases/right-mx.step) | 同上（インサート熱圧入のため熱可塑性ナイロン必須・**SLAレジン不可**） |
-| 必須③ | **25mm トラックボールカップ** | **1個** | [trackball-cup.step](../cases/trackball-cup.step) | **靭性重視**: `MJF(Nylon)` (`PA12-HP`) または `SLS(Nylon)` (`3301PA`)<br>**滑らかさ・低価格**: `SLA(Resin)` → `Imagine Black` (**`Surface Finish: No`** 必須) |
+| 必須② | **右手ボトムケース** | **1個** | 25mm標準: [right-choc.step](../cases/right-choc.step) / [right-mx.step](../cases/right-mx.step)<br>19mm西寄り専用: [right-choc-19mm.step](../cases/right-choc-19mm.step) / [right-mx-19mm.step](../cases/right-mx-19mm.step) | 同上（インサート熱圧入のため熱可塑性ナイロン必須・**SLAレジン不可**） |
+| 必須③ | **トラックボールカップ** | **1個** | 25mm標準: [trackball-cup.step](../cases/trackball-cup.step)<br>19mm西寄り専用: [trackball-cup-19mm.step](../cases/trackball-cup-19mm.step) | **靭性重視**: `MJF(Nylon)` (`PA12-HP`) または `SLS(Nylon)` (`3301PA`)<br>**滑らかさ・低価格**: `SLA(Resin)` → `Imagine Black` (**`Surface Finish: No`** 必須) |
 
-> `trackball-cup.step` の爪先端面取りで自動チェッカーの `< 0.8mm` 警告が出る場合がありますが、構造壁厚はすべて基準以上確保されているためリスク承諾（`Accept` / `Proceed`）で進めて問題ありません。
+> 19 mm 球を使う場合は、メイン基板・トッププレート・左手ケースは 25 mm 版と完全共用のまま、右手ケースとカップのみ `*-19mm.step` を造形してください（センサーごと西へ `3.0 mm` 寄り、25 mm 球と同じ親指距離・正対光学距離 `2.40 mm` を維持します）。`trackball-cup*.step` の爪先端面取りで自動チェッカーの `< 0.8mm` 警告が出る場合がありますが、構造壁厚はすべて基準以上確保されているためリスク承諾（`Accept` / `Proceed`）で進めて問題ありません。
 
 ---
 

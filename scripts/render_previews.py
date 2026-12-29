@@ -239,7 +239,7 @@ def annotate_front_view(img_path: Path, key_top_mm: float, ball_top_mm: float, b
     Image.alpha_composite(img, overlay).convert("RGB").save(img_path)
 
 
-def annotate_top_view(img_path: Path, ball_diam_mm: float, variant_label: str):
+def annotate_top_view(img_path: Path, ball_diam_mm: float, variant_label: str, tb_dx: float = 0.0):
     from PIL import Image, ImageDraw
     img = Image.open(img_path).convert("RGBA")
     overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -271,8 +271,8 @@ def annotate_top_view(img_path: Path, ball_diam_mm: float, variant_label: str):
         "95.8 mm", font_sm, c_case, text_offset=(-42, -(rb[3] - rb[1]) * 0.5 - 26),
     )
 
-    # Ball diameter callout below ball (ball center is 55.2375 mm right of right-case left edge X=17.05 -> 72.2875)
-    cx_b = rb[0] + 55.2375 * px_per_mm
+    # Ball diameter callout below ball (ball center is 55.2375 + tb_dx mm right of right-case left edge X=17.05)
+    cx_b = rb[0] + (55.2375 + tb_dx) * px_per_mm
     r_px = (ball_diam_mm / 2.0) * px_per_mm
     y_b = rb[3] + 34
     _draw_dim_segment(
@@ -498,7 +498,7 @@ def render_option_gallery():
     _run_cadgen_batch(jobs)
 
     # Overlay exact mm dimension lines & callouts
-    annotate_top_view(ASSETS_DIR / "render_full_assembly_choc_19mm_top.png", 19.0, "Choc V2 x 19mm")
+    annotate_top_view(ASSETS_DIR / "render_full_assembly_choc_19mm_top.png", 19.0, "Choc V2 x 19mm", tb_dx=-3.0)
     annotate_top_view(ASSETS_DIR / "render_full_assembly_mx_top.png", 25.0, "Cherry MX x 25mm")
     annotate_front_view(ASSETS_DIR / "render_full_assembly_choc_19mm_front.png", 26.6, 31.8, 19.0, "Choc V2 x 19mm")
     annotate_front_view(ASSETS_DIR / "render_full_assembly_mx_front.png", 33.2, 37.8, 25.0, "Cherry MX x 25mm")

@@ -131,13 +131,21 @@ VARIANTS = {
 }
 
 
-def get_case_hole_specs(is_right=True, variant="choc"):
+# Trackball ball-size options for Right case (25 mm standard at X=58.00 mm; 19 mm shifted -3.00 mm west to X=55.00 mm)
+BALL_CASE_CONFIGS = {
+    25: {"tb_dx": 0.0000, "suffix": ""},
+    19: {"tb_dx": -3.0000, "suffix": "-19mm"},
+}
+
+
+def get_case_hole_specs(is_right=True, variant="choc", tb_dx: float = 0.0):
     """
     Returns list of (tag, cx, cy, z_boss_top, z_bore_bottom, z_insert_top, r_boss) in internal STEP coordinates:
     - 12x Compact Flat-Topped Key-Valley PCB Bosses L1..L6, R1..R6:
         flat boss to z_boss_top = pcb_bcu_z (-5.80 choc / -8.60 mx), blind bores 6.00 mm deep
     - 4x Trackball Bosses TB1..TB4 (shared, cup rim flush with Top Plate Z = -2.00 mm):
         Ø 6.00 mm (R = 3.00 mm) boss to z_boss_top = -17.60 mm (Sensor PCB B.Cu), blind bores to -21.40 mm
+        (shifted by tb_dx = -3.00 mm on dedicated 19 mm right case so 19 mm ball & sensor align at X = 55.00 mm)
     """
     cfg = VARIANTS[variant]
     zb = cfg["pcb_bcu_z"]
@@ -152,12 +160,12 @@ def get_case_hole_specs(is_right=True, variant="choc"):
             ("R5",  27.0000, 62.2000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
             ("R6",  81.5000, 36.0000, zb, zb_bot, zb, PERIM_BOSS_RADIUS),
         ]
-        # Trackball center in Right PCB coords: (58.0000, 52.3875), mounting ears at (+/-12.00, +/-11.30)
+        # Trackball center in Right PCB coords: (58.0000 + tb_dx, 52.3875), mounting ears at (+/-12.00, +/-11.30)
         tb_pcb = [
-            ("TB1", 46.0000, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
-            ("TB2", 70.0000, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
-            ("TB3", 46.0000, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
-            ("TB4", 70.0000, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB1", 46.0000 + tb_dx, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB2", 70.0000 + tb_dx, 41.0875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB3", 46.0000 + tb_dx, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
+            ("TB4", 70.0000 + tb_dx, 63.6875, -17.60, -21.40, -17.60, BOSS_OUTER_RADIUS),
         ]
         return [
             (tag, x + 14.2875, -(y + 57.1500), z_top, z_bot, z_ins, r_b)
@@ -298,13 +306,16 @@ def verify_case_wall_thickness_and_gaps(solid: bd.Solid, is_right: bool):
     assert len(unexpected) == 0, f"{side_str} case has {len(unexpected)} unexpected <0.80mm wall/gap violations!"
 
 
-def build_case(is_right=True, variant="choc") -> bd.Solid:
+def build_case(is_right=True, variant="choc", ball_mm: int = 25) -> bd.Solid:
     cfg = VARIANTS[variant]
+    bcfg = BALL_CASE_CONFIGS[ball_mm] if is_right else {"tb_dx": 0.0000, "suffix": ""}
+    tb_dx = bcfg["tb_dx"]
+    suffix = bcfg["suffix"]
     side_str = "right" if is_right else "left"
-    _check_timeout(f"build_case:{side_str}-{variant}:start")
+    _check_timeout(f"build_case:{side_str}-{variant}{suffix}:start")
     print(
-        f"[{time.monotonic()-T0_RUN:5.1f}s] --- Building {side_str}-{variant} v3 flat compact case "
-        f"(H={-Z_BOTTOM:.2f} mm, PCB B.Cu={cfg['pcb_bcu_z']:.2f} mm) ---",
+        f"[{time.monotonic()-T0_RUN:5.1f}s] --- Building {side_str}-{variant}{suffix} v3 flat compact case "
+        f"(H={-Z_BOTTOM:.2f} mm, PCB B.Cu={cfg['pcb_bcu_z']:.2f} mm, TB_dx={tb_dx:+.2f} mm) ---",
         flush=True,
     )
 
@@ -336,7 +347,7 @@ def build_case(is_right=True, variant="choc") -> bd.Solid:
     body = outer_solid - cavity_volume
 
     # 3. Add Compact Flat-Topped Cylindrical Heat-Set Insert Boss Pillars + Hidden Inner-Wall Support Shelves
-    hole_specs = get_case_hole_specs(is_right, variant=variant)
+    hole_specs = get_case_hole_specs(is_right, variant=variant, tb_dx=tb_dx)
     for tag, cx, cy, z_boss_top, _z_bore_bot, _z_ins_top, r_boss in hole_specs:
         boss_cyl = bd.Cylinder(
             radius=r_boss,
@@ -389,8 +400,8 @@ def build_case(is_right=True, variant="choc") -> bd.Solid:
 
     # 6. Export flat bottom-grounded STEP directly (outer bottom flat on Z = 0.0000 mm; no duplicate -desk.step)
     grounded_solid = solid.moved(bd.Location((0.0, 0.0, -Z_BOTTOM))).solids()[0]
-    grounded_solid.label = f"curcur40_case_{side_str}_{variant}"
-    step_path = OUT_DIR / f"{side_str}-{variant}.step"
+    grounded_solid.label = f"curcur40_case_{side_str}_{variant}{suffix.replace('-', '_')}"
+    step_path = OUT_DIR / f"{side_str}-{variant}{suffix}.step"
     bd.export_step(grounded_solid, str(step_path))
     bb = grounded_solid.bounding_box()
     assert abs(bb.min.Z - 0.0) < 1e-4, f"[{step_path.name}] Bottom Z={bb.min.Z:.4f} mm is not flat on Z=0.0000 mm!"
@@ -413,10 +424,19 @@ if __name__ == "__main__":
         default="all",
         help="Switch variant to build (default: all).",
     )
+    parser.add_argument(
+        "--ball",
+        choices=("25", "19", "all"),
+        default="all",
+        help="Right-case trackball option: 25 (standard), 19 (TB -3.00mm west), or all (default: all).",
+    )
     args = parser.parse_args()
     target_variants = ("choc", "mx") if args.variant == "all" else (args.variant,)
+    target_balls = (25, 19) if args.ball == "all" else (int(args.ball),)
 
     for v in target_variants:
-        build_case(is_right=False, variant=v)
-        build_case(is_right=True, variant=v)
+        if 25 in target_balls:
+            build_case(is_right=False, variant=v, ball_mm=25)
+        for b in target_balls:
+            build_case(is_right=True, variant=v, ball_mm=b)
     print(f"[{time.monotonic()-T0_RUN:5.1f}s] All requested v3 flat cases generated successfully!", flush=True)

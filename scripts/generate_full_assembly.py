@@ -508,6 +508,7 @@ BALL_ASSEMBLY_CONFIGS = {
     25: {
         "z_bottom": -23.0000,
         "tb_dx": 0.0000,
+        "plate_tb_dx": 0.0000,
         "tb_cz": -16.0000,
         "pmw_offset_z": -17.6000,
         "tb_ins_top": -17.6100,
@@ -518,12 +519,15 @@ BALL_ASSEMBLY_CONFIGS = {
         "ball_z_rel": 18.3000,
         "ball_label": "Trackball_25mm",
         "cup_step": "trackball-cup.step",
+        "left_case_suffix": "",
+        "right_case_suffix": "",
         "suffix": "",
         "req_sensor_clr": 1.40,
     },
     19: {
-        "z_bottom": -23.0000,       # Drop-in inside standard v3 23.00 mm case & Ø 28.625 mm top plate!
-        "tb_dx": 0.0000,            # Concentric with 25mm ball (X=58.00, Y=52.3875); wide 5.91 mm gap to rSW9 cap
+        "z_bottom": -23.0000,       # Shared 23.00 mm height & shared Top Plate / Main PCB!
+        "tb_dx": -3.0000,           # Dedicated right-*-19mm case shifts sensor + TB1..TB4 + 19mm ball -3.00 mm west to X=55.00 mm (west ball edge 45.50 mm = 25mm!)
+        "plate_tb_dx": 0.0000,      # Shared Top Plate Ø 28.625 mm hole stays at X=58.00 mm (filled by eccentric-skirt 19mm cup!)
         "tb_cz": -16.0000,
         "pmw_offset_z": -17.6000,
         "tb_ins_top": -17.6100,
@@ -534,7 +538,8 @@ BALL_ASSEMBLY_CONFIGS = {
         "ball_z_rel": 15.3000,
         "ball_label": "Trackball_19mm",
         "cup_step": "trackball-cup-19mm.step",
-        "case_suffix": "",          # Uses standard left-{variant}.step / right-{variant}.step
+        "left_case_suffix": "",          # Shared left-{variant}.step
+        "right_case_suffix": "-19mm",    # Dedicated right-{variant}-19mm.step
         "suffix": "-19mm",
         "req_sensor_clr": 1.40,
     },
@@ -756,10 +761,11 @@ def main(variant: str = "choc", ball_mm: int = 25, export_only: bool = False):
     )
 
     # Cases are exported bottom-grounded at Z = 0.00 mm; shift by z_bottom into internal top-rim Z = 0 frame
-    case_suffix = bcfg.get("case_suffix", suffix)
-    left_case = bd.import_step(str(CASES_DIR / f"left-{variant}{case_suffix}.step")).solids()[0].moved(bd.Location((0.0, 0.0, z_bottom))).solids()[0]
+    left_case_suffix = bcfg.get("left_case_suffix", "")
+    right_case_suffix = bcfg.get("right_case_suffix", suffix)
+    left_case = bd.import_step(str(CASES_DIR / f"left-{variant}{left_case_suffix}.step")).solids()[0].moved(bd.Location((0.0, 0.0, z_bottom))).solids()[0]
     left_case.label = "Left_Case"
-    right_case = bd.import_step(str(CASES_DIR / f"right-{variant}{case_suffix}.step")).solids()[0].moved(bd.Location((0.0, 0.0, z_bottom))).solids()[0]
+    right_case = bd.import_step(str(CASES_DIR / f"right-{variant}{right_case_suffix}.step")).solids()[0].moved(bd.Location((0.0, 0.0, z_bottom))).solids()[0]
     right_case.label = "Right_Case"
 
     # Sensor PCB alignment: U1 is at (28.5750, 47.6250) in curcur40-pmw3360.kicad_pcb;
@@ -854,7 +860,11 @@ def main(variant: str = "choc", ball_mm: int = 25, export_only: bool = False):
     assert left_trrs_solids and right_trrs_solids, "Failed to locate Split TRRS solids in KiCad STEP"
 
     left_plate = build_top_plate_solid(is_right=False)
-    right_plate = build_top_plate_solid(is_right=True, plate_tb_r=bcfg["plate_tb_r"], tb_dx=tb_dx)
+    right_plate = build_top_plate_solid(
+        is_right=True,
+        plate_tb_r=bcfg["plate_tb_r"],
+        tb_dx=bcfg.get("plate_tb_dx", tb_dx),
+    )
 
     cup_local = bd.import_step(str(CASES_DIR / bcfg["cup_step"]))
     cup_global = cup_local.moved(bd.Location((tb_cx, tb_cy, tb_cz))).solids()[0]
@@ -1064,7 +1074,7 @@ def main(variant: str = "choc", ball_mm: int = 25, export_only: bool = False):
     print(f"Cup vs Right Plate:        {ov_cup_plate:.8f} mm^3")
     print(f"Cup vs Right Main PCB:     {ov_cup_rpcb:.8f} mm^3")
     print(f"Cup vs Sensor PCB:         {ov_cup_spcb:.8f} mm^3")
-    print(f"Cup vs 25mm Ball:          {ov_cup_ball:.8f} mm^3")
+    print(f"Cup vs {ball_mm}mm Ball:          {ov_cup_ball:.8f} mm^3")
     print(f"Cup vs LM19 Lens:          {ov_cup_lens:.8f} mm^3")
     print(f"Sensor vs Right Case:      {ov_sensor_case:.8f} mm^3")
     print(f"LM19 Lens vs Right Case:   {ov_lens_case:.8f} mm^3")
